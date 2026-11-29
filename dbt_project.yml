@@ -15,6 +15,11 @@ clean-targets:
   - "target"
   - "dbt_packages"
 
+vars:
+  # Millésime du Code officiel géographique lu dans data/raw/cog/<millésime>/.
+  # Pour passer au suivant : python extract/extract_communes.py, puis changer cette valeur.
+  millesime_cog: 2026
+
 # Couches du pipeline (médaillon) :
 #   raw          = bronze : fichiers chargés tels quels par les scripts Python (extract/)
 #   staging      = silver : typé, renommé, minimisé (une vue par source)
