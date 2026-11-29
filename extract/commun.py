@@ -89,7 +89,15 @@ def ecrire_journal(ligne):
 
 
 def deposer_dans_raw(source, nom_fichier, url):
-    """Télécharge `url` vers data/raw/<source>/<nom_fichier>, sans écraser un fichier identique.
+    """Télécharge `url` vers data/raw/<source>/<nom_fichier>, sans écraser un fichier identique."""
+    return deposer_contenu(source, nom_fichier, telecharger_contenu(url), url)
+
+
+def deposer_contenu(source, nom_fichier, contenu, url):
+    """Écrit `contenu` dans data/raw/<source>/<nom_fichier>, sans écraser un fichier identique.
+
+    Séparé de deposer_dans_raw pour les sources qui ne se téléchargent pas en un seul appel
+    (ex. BDIFF : formulaire puis archive ZIP dont on extrait le CSV).
 
     Statuts notés dans le journal :
       - nouveau  : le fichier n'existait pas ;
@@ -97,7 +105,6 @@ def deposer_dans_raw(source, nom_fichier, url):
       - inchangé : même empreinte, le fichier n'est pas réécrit.
     """
     destination = RAW / source / nom_fichier
-    contenu = telecharger_contenu(url)
     nouvelle_empreinte = empreinte(contenu)
 
     if not destination.exists():
