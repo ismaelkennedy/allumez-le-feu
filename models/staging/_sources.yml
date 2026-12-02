@@ -1,0 +1,74 @@
+version: 2
+
+# Couche raw : les fichiers déposés tels quels par les scripts extract/*.py.
+# dbt ne les copie pas : DuckDB les lit directement sur le disque (external_location).
+# Les options de lecture sont écrites ici, une seule fois, pour que les modèles staging
+# n'aient plus à s'en soucier.
+
+sources:
+  - name: meteo_des_forets
+    description: >
+      Archives de la Météo des forêts (Météo-France, data.gouv.fr, Licence Ouverte 2.0).
+      Un bulletin par jour et par département de métropole, publié l'après-midi,
+      avec le niveau de danger prévu pour le lendemain (niveau_j1) et le surlendemain (niveau_j2).
+      Extraction : extract/extract_meteo_des_forets.py
+    tables:
+      - name: bulletins
+        description: >
+          Un fichier par saison (mdf_AAAA.csv.gz), lus ensemble. Le format change selon l'année
+          (séparateur, nom de la colonne du nom de département) : union_by_name aligne les colonnes,
+          tout est lu en texte et typé dans stg_meteo_des_forets.
+        config:
+          meta:
+            external_location: "read_csv('data/raw/meteo_des_forets/mdf_*.csv.gz', union_by_name = true, all_varchar = true, filename = true)"
+
+  - name: bdiff
+    description: >
+      BDIFF, base de données sur les incendies de forêt en France (bdiff.agriculture.gouv.fr,
+      Licence Ouverte 2.0). Un feu de forêt par ligne, France entière.
+      Extraction : extract/extract_bdiff.py (procédure : docs/procedures/bdiff.md)
+    tables:
+      - name: incendies
+        description: >
+          Export CSV du portail. Avant les titres, 2 ou 3 lignes d'informations selon l'export,
+          et les fins de ligne mélangent LF et CRLF. On lit donc toutes les lignes avec des
+          colonnes nommées c01 à c24 (ordre de l'export), et stg_bdiff_incendies ne garde que
+          les lignes qui commencent par une année.
+        config:
+          meta:
+            # Pas d'accolades ici : dbt-duckdb les prendrait pour des variables. D'où names = [...].
+            external_location: >-
+              read_csv('data/raw/bdiff/incendies_france_*.csv', header = false, all_varchar = true,
+              delim = ';', quote = '"', escape = '"', null_padding = true, strict_mode = false, filename = true,
+              names = ['c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'c11', 'c12',
+              'c13', 'c14', 'c15', 'c16', 'c17', 'c18', 'c19', 'c20', 'c21', 'c22', 'c23', 'c24'])
+
+  - name: cog
+    description: >
+      Code officiel géographique de l'INSEE (data.gouv.fr, Licence Ouverte), millésime choisi
+      par la variable dbt `millesime_cog` (dbt_project.yml).
+      Extraction : extract/extract_communes.py
+    tables:
+      - name: communes
+        description: Communes, communes déléguées et associées, arrondissements municipaux au 1er janvier du millésime.
+        config:
+          meta:
+            external_location: "read_csv('data/raw/cog/{{ var('millesime_cog') }}/v_commune_{{ var('millesime_cog') }}.csv', all_varchar = true)"
+      - name: communes_depuis_1943
+        description: Chaque commune avec ses périodes de validité (nom, existence) depuis 1943.
+        config:
+          meta:
+            external_location: "read_csv('data/raw/cog/{{ var('millesime_cog') }}/v_commune_depuis_1943.csv', all_varchar = true)"
+      - name: mouvements
+        description: Événements sur les communes (fusions, changements de nom, de code...) depuis 1943.
+        config:
+          meta:
+            external_location: "read_csv('data/raw/cog/{{ var('millesime_cog') }}/v_mvt_commune_{{ var('millesime_cog') }}.csv', all_varchar = true)"
+      - name: departements
+        config:
+          meta:
+            external_location: "read_csv('data/raw/cog/{{ var('millesime_cog') }}/v_departement_{{ var('millesime_cog') }}.csv', all_varchar = true)"
+      - name: regions
+        config:
+          meta:
+            external_location: "read_csv('data/raw/cog/{{ var('millesime_cog') }}/v_region_{{ var('millesime_cog') }}.csv', all_varchar = true)"

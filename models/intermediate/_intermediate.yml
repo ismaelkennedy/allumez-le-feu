@@ -1,0 +1,108 @@
+version: 2
+
+# Couche intermediate : les sources reliées entre elles.
+# Règle : aucun feu n'est perdu entre les couches (tests/intermediate/).
+
+models:
+
+  - name: int_feux_rattachement_communes
+    description: >
+      Correspondance entre le code commune déclaré dans la BDIFF (valable à la date du feu) et la
+      commune actuelle du COG, en suivant les fusions et changements de code postérieurs au feu.
+      Grain : un couple (code commune déclaré, date du feu).
+    columns:
+      - name: code_commune_declare
+        data_tests:
+          - not_null
+      - name: date_alerte
+        data_tests:
+          - not_null
+      - name: code_commune
+        description: Code de la commune actuelle. Vide si le rattachement est impossible ou ambigu.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_cog_communes')
+                field: code_commune
+      - name: nb_etapes
+        description: Nombre d'événements du COG suivis (0 = le code est toujours valable).
+      - name: code_perime
+        description: Vrai si la BDIFF utilise un code qui n'existait déjà plus à la date du feu.
+      - name: statut_rattachement
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - 'code actuel'
+                  - 'rattaché via les mouvements du COG'
+                  - 'code périmé à la date du feu, rattaché'
+                  - 'commune introuvable'
+                  - 'commune scindée : rattachement ambigu'
+
+  - name: int_feux_communes
+    description: >
+      Feux rattachés à leur commune, leur département et leur région actuels (COG).
+      Grain : un feu. Base des faits feux du schéma en étoile.
+    columns:
+      - name: id_feu
+        data_tests:
+          - unique
+          - not_null
+      - name: code_commune
+        description: Commune actuelle du feu (COG du millésime choisi).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_cog_communes')
+                field: code_commune
+      - name: code_departement
+        description: Département actuel de la commune.
+        data_tests:
+          - not_null
+      - name: code_region
+        description: Région actuelle de la commune.
+        data_tests:
+          - not_null
+      - name: code_departement_declare
+        description: Département noté dans la BDIFF (sert à la jointure avec la Météo des forêts).
+      - name: statut_rattachement
+        description: Comment la commune a été trouvée (voir int_feux_rattachement_communes).
+
+  - name: int_feux_rejets
+    description: >
+      Feux écartés avec le motif du rejet. Grain : un feu rejeté.
+      Vide pour la BDIFF 2016-2025 avec le COG 2026.
+    columns:
+      - name: id_feu
+        data_tests:
+          - unique
+          - not_null
+      - name: motif_rejet
+        data_tests:
+          - not_null
+
+  - name: int_feux_niveau_danger
+    description: >
+      Chaque feu avec le niveau de danger Météo des forêts de son département le jour de l'alerte.
+      Grain : un feu (niveau vide si aucun bulletin ne couvrait ce jour).
+    columns:
+      - name: id_feu
+        data_tests:
+          - unique
+          - not_null
+      - name: niveau_danger
+        description: Niveau de danger du jour du feu (1 à 4), vide si non couvert.
+      - name: couverture_indice
+        description: >
+          Pourquoi le niveau est présent ou absent. La valeur « département absent du bulletin »
+          n'est pas autorisée : un jour couvert doit l'être pour tous les départements de métropole.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - 'couvert'
+                  - 'outre-mer : hors indice'
+                  - 'jour sans bulletin (hors saison ou avant juin 2024)'

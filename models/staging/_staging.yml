@@ -1,0 +1,242 @@
+version: 2
+
+# Documentation et tests de la couche staging.
+# Les tests traduisent les règles qualité (ISO 25012) :
+#   unicité / non-nullité      -> exactitude et complétude des clés
+#   accepted_values             -> valeurs dans le domaine attendu
+#   relationships               -> cohérence entre sources (chaque code existe dans le référentiel)
+# Tests sur plusieurs colonnes ou plusieurs tables : tests/staging/*.sql
+
+models:
+
+  - name: stg_meteo_des_forets
+    description: >
+      Niveau de danger feux de forêt (Météo des forêts) par département de métropole et par jour.
+      Grain : un département x un jour. Le niveau du jour J vient du bulletin publié la veille
+      (niveau_j1), d'où date_niveau = date_bulletin + 1.
+    columns:
+      - name: code_departement
+        description: Code INSEE du département sur 2 caractères (01..95, 2A, 2B).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_cog_departements')
+                field: code_departement
+      - name: nom_departement
+        description: Nom du département tel que publié par Météo-France.
+      - name: date_niveau
+        description: Jour auquel s'applique le niveau de danger.
+        data_tests:
+          - not_null
+      - name: niveau_danger
+        description: Niveau de danger du jour, de 1 (faible) à 4 (très élevé).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+                quote: false
+      - name: libelle_niveau_danger
+        description: Libellé du niveau (faible, modéré, élevé, très élevé).
+      - name: niveau_danger_lendemain
+        description: Niveau prévu à J+1 par le même bulletin (prévision à 2 jours).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+                quote: false
+      - name: date_bulletin
+        description: Date de publication du bulletin (en UTC).
+      - name: horodatage_bulletin
+        description: Heure exacte de publication du bulletin.
+      - name: fichier_source
+        description: Fichier raw d'origine (traçabilité).
+
+  - name: stg_bdiff_incendies
+    description: >
+      Feux de forêt de la BDIFF, France entière, typés et renommés. Grain : un feu.
+      Surfaces converties de m² en hectares.
+    columns:
+      - name: id_feu
+        description: Identifiant du feu = année-département-numéro (le numéro seul n'est pas unique).
+        data_tests:
+          - unique
+          - not_null
+      - name: annee
+        description: Année du feu.
+        data_tests:
+          - not_null
+      - name: numero
+        description: Numéro du feu dans la BDIFF (unique par année et département).
+      - name: code_departement
+        description: Code INSEE du département (2 caractères, ou 3 pour l'outre-mer).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_cog_departements')
+                field: code_departement
+      - name: code_commune_declare
+        description: >
+          Code INSEE de la commune à la date du feu. Peut désigner une commune fusionnée depuis :
+          le rattachement à la commune actuelle se fait dans la couche intermediate.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_cog_communes_historique')
+                field: code_commune
+      - name: date_heure_alerte
+        description: Date et heure de la première alerte.
+        data_tests:
+          - not_null
+      - name: date_alerte
+        description: Jour de la première alerte (clé de jointure avec le niveau de danger).
+      - name: surface_parcourue_ha
+        description: Surface totale parcourue par le feu, en hectares.
+        data_tests:
+          - not_null
+      - name: surface_foret_ha
+        description: Dont surface de forêt, en hectares.
+      - name: surface_maquis_garrigues_ha
+        description: Dont maquis et garrigues, en hectares.
+      - name: surface_autres_naturelles_ha
+        description: Dont autres surfaces naturelles hors forêt, en hectares.
+      - name: surface_agricole_ha
+        description: Dont surfaces agricoles, en hectares.
+      - name: surface_autres_ha
+        description: Dont autres surfaces, en hectares.
+      - name: precision_surfaces
+        description: Surfaces « estimées » ou « mesurées » (souvent vide).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['estimées', 'mesurées']
+      - name: code_type_peuplement
+        description: Type de peuplement forestier (code 1 à 6, voir la documentation BDIFF).
+      - name: cause
+        description: Nature de la cause. Vide = non renseignée (environ la moitié des feux).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Malveillance', 'Involontaire (particulier)', 'Involontaire (travaux)', 'Accidentelle', 'Naturelle']
+      - name: deces_ou_batiments_touches
+        description: Le feu a-t-il fait des victimes ou touché des bâtiments (souvent vide).
+      - name: nb_deces
+      - name: nb_batiments_detruits
+      - name: nb_batiments_partiellement_detruits
+      - name: donnees_partielles
+        description: Vrai si la BDIFF signale des données partielles ou non valides pour ce feu.
+      - name: est_outre_mer
+        description: Vrai pour les départements d'outre-mer (non couverts par la Météo des forêts).
+      - name: fichier_source
+        description: Fichier raw d'origine (traçabilité).
+
+  - name: stg_cog_communes
+    description: "Communes de plein exercice au 1er janvier du millésime du COG. Grain : une commune."
+    columns:
+      - name: code_commune
+        description: Code INSEE de la commune (5 caractères).
+        data_tests:
+          - unique
+          - not_null
+      - name: nom_commune
+        data_tests:
+          - not_null
+      - name: code_departement
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_cog_departements')
+                field: code_departement
+      - name: code_region
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_cog_regions')
+                field: code_region
+      - name: millesime_cog
+        description: Millésime du COG dont viennent les données.
+
+  - name: stg_cog_communes_historique
+    description: >
+      Périodes de validité de chaque commune depuis 1943 (base de la dimension historisée SCD2).
+      Grain : une commune x une période. Une période s'étend de date_debut (incluse) à date_fin (exclue).
+    columns:
+      - name: code_commune
+        data_tests:
+          - not_null
+      - name: nom_commune
+        description: Nom de la commune pendant la période.
+        data_tests:
+          - not_null
+      - name: date_debut
+        data_tests:
+          - not_null
+      - name: date_fin
+        description: Fin de la période (exclue). Vide = période en cours.
+      - name: est_en_cours
+        description: Vrai pour la période actuelle de la commune.
+
+  - name: stg_cog_mouvements
+    description: >
+      Événements sur les communes depuis 1943 (fusions, changements de nom, de code...).
+      Grain : une ligne avant -> après d'un événement.
+    columns:
+      - name: code_evenement
+        description: Type d'événement (code MOD de l'INSEE).
+        data_tests:
+          - not_null
+      - name: date_effet
+        data_tests:
+          - not_null
+      - name: type_commune_avant
+      - name: code_commune_avant
+        description: Vide pour une création de commune (code_evenement 20), pas d'« avant ».
+        data_tests:
+          - not_null:
+              config:
+                where: "code_evenement <> 20"
+      - name: nom_commune_avant
+      - name: type_commune_apres
+      - name: code_commune_apres
+        description: Vide pour une suppression de commune (code_evenement 30), pas d'« après ».
+        data_tests:
+          - not_null:
+              config:
+                where: "code_evenement <> 30"
+      - name: nom_commune_apres
+
+  - name: stg_cog_departements
+    description: "Départements au 1er janvier du millésime du COG. Grain : un département."
+    columns:
+      - name: code_departement
+        data_tests:
+          - unique
+          - not_null
+      - name: nom_departement
+        data_tests:
+          - not_null
+      - name: code_region
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_cog_regions')
+                field: code_region
+      - name: code_commune_chef_lieu
+
+  - name: stg_cog_regions
+    description: "Régions au 1er janvier du millésime du COG. Grain : une région."
+    columns:
+      - name: code_region
+        data_tests:
+          - unique
+          - not_null
+      - name: nom_region
+        data_tests:
+          - not_null
+      - name: code_commune_chef_lieu
