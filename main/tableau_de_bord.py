@@ -40,7 +40,7 @@ def fr(x, decimales=0):
 
 
 def pc(part, decimales=0):
-    return f"{fr(100 * part, decimales)} %"
+    return f"{fr(100 * part, decimales)} %"  # espace insécable : « 52 % » ne se coupe pas en fin de ligne
 
 
 @st.cache_data
@@ -293,14 +293,20 @@ def afficher(noms_departements):
         width="stretch",
         column_config={
             "Intercommunalité": "Massif (intercommunalité)",
-            "departs": st.column_config.NumberColumn("Départs de feu"),
-            "plus_1ha": st.column_config.NumberColumn("Feux de 1 ha ou plus"),
-            "part_1ha": st.column_config.NumberColumn("Part de 1 ha ou plus", format="%.0f %%"),
-            "plus_10ha": st.column_config.NumberColumn("Feux de plus de 10 ha"),
-            "ha": st.column_config.NumberColumn("Surface brûlée (ha)", format="%.1f"),
-            "pins": st.column_config.NumberColumn("Résineux et landes autour des feux", format="%.0f %%"),
-            "eau": st.column_config.NumberColumn("Feux à moins de 2 km d'un point d'eau de massif", format="%.0f %%"),
-            "minutes": st.column_config.NumberColumn("Trajet médian depuis la caserne (min)", format="%.0f"),
+            "departs": st.column_config.NumberColumn("Départs"),
+            "plus_1ha": st.column_config.NumberColumn("1 ha ou plus", help="Feux de 1 ha ou plus"),
+            "part_1ha": st.column_config.NumberColumn("Part", format="%.0f %%", help="Part des départs qui atteignent 1 ha"),
+            "plus_10ha": st.column_config.NumberColumn("Plus de 10 ha", help="Feux de plus de 10 ha"),
+            "ha": st.column_config.NumberColumn("Surface (ha)", format="%.1f", help="Surface brûlée"),
+            "pins": st.column_config.NumberColumn(
+                "Résineux", format="%.0f %%", help="Résineux et landes autour des communes touchées (BD Forêt)"
+            ),
+            "eau": st.column_config.NumberColumn(
+                "Eau à 2 km", format="%.0f %%", help="Feux à moins de 2 km d'un point d'eau de massif (OpenStreetMap)"
+            ),
+            "minutes": st.column_config.NumberColumn(
+                "Trajet (min)", format="%.0f", help="Trajet médian par la route depuis la caserne la plus proche (OSRM)"
+            ),
         },
     )
     st.caption(
@@ -318,9 +324,9 @@ def afficher(noms_departements):
         echappes = (feux["ha"] > 10).sum()
         colonnes = st.columns(3)
         colonnes[0].metric(
-            "Feux éteints à moins de 1 ha",
+            "Éteints avant 1 ha",
             pc((feux["ha"] < 1).mean()),
-            help="L'objectif de la problématique : arrêter le feu avant 1 ha.",
+            help="Part des départs de feu éteints à moins de 1 ha, l'objectif de la problématique.",
         )
         colonnes[1].metric(
             "Taux d'échappement",
@@ -410,10 +416,10 @@ def afficher(noms_departements):
     colonnes = st.columns(3)
     with colonnes[0]:
         barres(mois, f"{pic[0].capitalize()} et {pic[1]} : {pc(mois[pic].sum() / len(feux))} des départs", rouges=pic,
-               ordonne=True, nom_valeur="Départs de feu")
+               ordonne=True, horizontal=True, nom_valeur="Départs de feu")
     with colonnes[1]:
         barres(heures, f"{heures.idxmax()} : {pc(heures.max() / len(feux))} des départs", rouges=[heures.idxmax()],
-               ordonne=True, nom_valeur="Départs de feu")
+               ordonne=True, horizontal=True, nom_valeur="Départs de feu")
     with colonnes[2]:
         titre = f"{pc(causes.get('Inconnue', 0) / len(feux))} de causes inconnues"
         if not connues.empty:
