@@ -28,6 +28,39 @@ Les scripts qui dépendent d'une année prennent 2025 par défaut. Pour une autr
 
 `commun.py` contient ce que les scripts partagent : téléchargement avec nouvel essai quand le serveur est surchargé, chemins du projet, liste des départements.
 
+## Colonnes utilisées
+
+L'app (`main/donnees.py`, `main/app.py`, `main/tableau_de_bord.py`) ne lit que les colonnes ci-dessous. Les autres colonnes des fichiers ne servent pas encore.
+
+### BDIFF (`data/Incendies.csv`)
+
+| Colonne | Sert à |
+|---|---|
+| `Année` | Choisir l'année (carte, tableau de bord) |
+| `Département` | Filtrer le territoire, regrouper par département, joindre la météo du jour |
+| `Code INSEE` | Placer le feu au centre de sa commune, joindre le temps de trajet (aussi lu par `calculer_temps_trajet.py`) |
+| `Nom de la commune` | Infobulle de la carte, tableaux par commune |
+| `Date de première alerte` | Jour et mois du feu, jointure avec la météo et la Météo des forêts |
+| `Surface parcourue (m2)` | Surface brûlée, convertie en hectares (`ha`) |
+| `Précision des surfaces` | Part des surfaces estimées |
+| `Décès ou bâtiments touchés`, `Nombre de bâtiments totalement détruits`, `Nombre de bâtiments partiellement détruits`, `Nombre de décès` | Dégâts aux habitations |
+| `Surface forêt (m2)`, `Surface maquis garrigues (m2)`, `Autres surfaces naturelles hors forêt (m2)`, `Surfaces agricoles (m2)`, `Autres surfaces (m2)` | Type de végétation brûlée |
+
+### Autres sources
+
+| Fichier | Colonnes lues | Sert à |
+|---|---|---|
+| `main/geo/communes-nouvelle-aquitaine.csv` | `Code INSEE`, `lon`, `lat` | Position de chaque feu (centre de sa commune) |
+| `main/geo/departements-nouvelle-aquitaine.geojson` | `properties.code`, `properties.nom`, `geometry` | Zones météo de la carte, liste des territoires |
+| `main/geo/region-nouvelle-aquitaine.geojson` | `geometry` | Voile sur ce qui est hors de la région |
+| `data/meteo/Q_*_RR-T-Vent.csv.gz` | `NUM_POSTE`, `AAAAMMJJ`, `TX` (température max) | Moyenne des stations par département et par jour ; les 2 premiers chiffres de `NUM_POSTE` donnent le département |
+| `data/meteo/Q_*_autres-parametres.csv.gz` | `NUM_POSTE`, `AAAAMMJJ`, `UN` (humidité min) | Idem |
+| `data/meteo_des_forets/mdf_*.csv.gz` | `date`, `num_dep`, `niveau_j1` | Niveau de danger rangé au lendemain de `date`, jour où il s'applique |
+| `data/osm/secours_nouvelle_aquitaine.csv` | `categorie`, `type`, `nom`, `lat`, `lon` | Casernes et points d'eau ; les points d'eau de massif sont tous les `type` sauf `fire_hydrant` |
+| `data/osrm/temps_trajet_communes.csv` | `Code INSEE`, `minutes` | Temps de trajet depuis la caserne ; `caserne` et `km_route` sont écrites mais pas lues |
+| `data/ign/foret.json` (avec `foret_nouvelle_aquitaine.png`) | `bornes`, `classes[].nom`, `classes[].couleur` | Placement de l'image de végétation et sa légende |
+| `data/firms/viirs-snpp_<année>_France.csv` | Aucune | Pas encore utilisé |
+
 ## La BDIFF se télécharge à la main
 
 Le site de la BDIFF passe par un formulaire, sans lien de téléchargement direct :
@@ -38,3 +71,24 @@ Le site de la BDIFF passe par un formulaire, sans lien de téléchargement direc
 4. Enregistrer le fichier sous `data/Incendies.csv`.
 
 Le fichier commence par 2 lignes de métadonnées (nombre de feux, critères) avant les titres de colonnes : l'app et le notebook les sautent.
+
+## Colonnes utilisées
+
+Les fichiers ont plus de colonnes que l'app n'en lit. Le staging dbt ne gardera que celles-ci (minimisation, voir `docs/decisions/choix-techno.md`).
+
+| Fichier | Colonnes lues | Pour quoi faire |
+|---|---|---|
+| `data/Incendies.csv` (BDIFF) | `Année`, `Département`, `Code INSEE`, `Nom de la commune`, `Date de première alerte` | Filtrer par année et par territoire, placer le feu au centre de sa commune, le ranger au jour de son départ |
+| | `Surface parcourue (m2)`, `Précision des surfaces` | Hectares brûlés, part des surfaces estimées |
+| | `Surface forêt (m2)`, `Surface maquis garrigues (m2)`, `Autres surfaces naturelles hors forêt (m2)`, `Surfaces agricoles (m2)`, `Autres surfaces (m2)` | Ce qui brûle (tableau de bord) |
+| | `Nombre de décès`, `Nombre de bâtiments totalement détruits`, `Nombre de bâtiments partiellement détruits` | Décès et bâtiments touchés |
+| `main/geo/communes-nouvelle-aquitaine.csv` | `Code INSEE`, `lon`, `lat` | Position du feu (centre de la commune) |
+| `main/geo/departements-nouvelle-aquitaine.geojson` | `properties.code`, `properties.nom`, `geometry` | Zones météo par département, liste des territoires |
+| `main/geo/region-nouvelle-aquitaine.geojson` | `geometry` | Voile grisé hors de la région |
+| `data/meteo/Q_*_RR-T-Vent.csv.gz` | `NUM_POSTE`, `AAAAMMJJ`, `TX` | Température maximale du jour. Le département vient des 2 premiers chiffres de `NUM_POSTE` |
+| `data/meteo/Q_*_autres-parametres.csv.gz` | `NUM_POSTE`, `AAAAMMJJ`, `UN` | Humidité minimale du jour |
+| `data/meteo_des_forets/mdf_*.csv.gz` | `date`, `num_dep`, `niveau_j1` | Niveau de danger prévu pour le lendemain, rangé au jour où il s'applique |
+| `data/osm/secours_nouvelle_aquitaine.csv` | `categorie`, `type`, `nom`, `lat`, `lon` | Casernes et points d'eau sur la carte, distance au point d'eau le plus proche (sans les poteaux `fire_hydrant` pour les points d'eau de massif) |
+| `data/osrm/temps_trajet_communes.csv` | `Code INSEE`, `minutes` | Trajet depuis la caserne (infobulle, KPI). `caserne` et `km_route` sont écrites mais pas lues |
+| `data/ign/foret.json` | `bornes`, `classes` (`nom`, `couleur`) | Position de l'image de végétation et sa légende |
+| `data/firms/viirs-snpp_*_France.csv` | Aucune pour l'instant | |
