@@ -74,7 +74,7 @@ Organisé selon nos KPIs de : un KPI de décision, des KPIs de pilotage (Q1, Q2)
 | **La BDIFF s'exporte à la main** dans `data/Incendies.csv` | Le site passe par un formulaire, sans lien direct. Les 2 lignes de métadonnées en tête sont sautées à la lecture |
 | **BD Forêt V2 de l'IGN retirée** : plus de couche végétation sur la carte, ni de bouton « Communes de pins » | Données trop anciennes : en Gironde, ses photos aériennes datent de 2009, avant les feux de 2022 et les coupes qui ont suivi. Le Masque Forêt de l'IGN (2021-2023) est récent mais ne donne pas l'essence ; la BD Forêt V3, qui la donnera, n'est encore qu'un jeu de test |
 | Le **thème** est dans `main/.streamlit/config.toml`, à côté de l'app | Il s'applique quel que soit le dossier depuis lequel on lance `streamlit run` |
-| **Présentation sobre** : titre de la commande (« Saison feux 2027 ») avec un cartouche (commanditaire, rendu, données, statut), fond blanc, une seule police, onglets dans l'ordre Tableau de bord, Carte, Méthode et données ; pas de bouton Deploy | La direction lit d'abord la synthèse. Le nom du projet, « Allumez le feu », passe dans l'équipe |
+| **Présentation sobre** : titre de la commande (« Saison feux 2027 ») avec un cartouche (commanditaire, rendu, données, statut), fond blanc, une seule police, onglets dans l'ordre Tableau de bord, Carte, Méthode et données, Sources et mentions (sources, licences et mentions à reproduire, au même endroit) ; pas de bouton Deploy | La direction lit d'abord la synthèse. Le nom du projet, « Allumez le feu », passe dans l'équipe |
 
 ## 6. Limites connues
 

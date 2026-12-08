@@ -156,7 +156,7 @@ cartouche.markdown(
 
 # La synthèse d'abord : c'est ce que lit la direction. Le code remplit les onglets dans un autre ordre (la carte
 # charge les contours dont le tableau de bord a besoin), ce qui ne change pas leur ordre à l'écran.
-tableau, carte, presentation = st.tabs(["Tableau de bord", "Carte", "Méthode et données"])
+tableau, carte, presentation, mentions = st.tabs(["Tableau de bord", "Carte", "Méthode et données", "Sources et mentions"])
 
 with carte:
     departements = charger_geo("departements-nouvelle-aquitaine")
@@ -315,9 +315,11 @@ with carte:
         "Ronds blancs cerclés de vert : casernes de pompiers. Points bleus : points d'eau des massifs (citernes, réserves, "
         "points d'aspiration), sans les poteaux incendie des bourgs. Le temps de trajet affiché au survol "
         "d'un feu est calculé en voiture depuis la caserne la plus proche : ce n'est pas le délai d'intervention réel, "
-        "qui compte aussi l'alerte et le départ. Sources : BDIFF, IGN, Météo-France, OpenStreetMap, OSRM, "
-        "geo.api.gouv.fr, france-geojson. Contours des feux : contient des données Copernicus Sentinel modifiées (2025) ; "
-        "EFFIS © Union européenne (CC BY 4.0), contours rattachés par nous aux feux de la BDIFF."
+        "qui compte aussi l'alerte et le départ. Sources : BDIFF (https://bdiff.agriculture.gouv.fr), IGN, Météo-France, "
+        "OpenStreetMap, OSRM, geo.api.gouv.fr, france-geojson. Fond de carte © CARTO, © contributeurs OpenStreetMap. "
+        "Contours des feux : contient des données Copernicus Sentinel modifiées (2025) ; "
+        "EFFIS © Union européenne (CC BY 4.0), contours rattachés par nous aux feux de la BDIFF. "
+        "Licences et mentions : onglet « Sources et mentions »."
     )
 
 with presentation:
@@ -346,7 +348,7 @@ with presentation:
         "dont 3 en Gironde.\n\n"
         "**Limites** : une seule année de feux ; chaque feu est placé au centre de sa commune ; les surfaces sont "
         "surtout estimées ; OpenStreetMap est incomplet en forêt ; le temps de trajet n'est pas le délai "
-        "d'intervention réel. Détail des sources et licences dans `SOURCES.md`."
+        "d'intervention réel. Licences et mentions dans l'onglet « Sources et mentions »."
     )
     st.header("La méthode")
     st.markdown(
@@ -364,6 +366,58 @@ with presentation:
     )
     st.header("L'équipe")
     st.markdown("Projet « Allumez le feu » : Elias, Ismaël, Hoa, Melissa et Rim.")
+
+with mentions:
+    # Version lecteur de SOURCES.md : mettre les deux à jour ensemble.
+    st.header("Sources des données")
+    st.markdown(
+        "| Donnée | Source | Producteur | Licence |\n|---|---|---|---|\n"
+        "| Départs de feu : commune, date, surface, cause, dégâts | [BDIFF](https://bdiff.agriculture.gouv.fr) | "
+        "Ministère chargé de l'agriculture | Conditions du site : citer la source, pas d'usage commercial |\n"
+        "| Niveau de danger prévu la veille | [Archives de la Météo des forêts]"
+        "(https://www.data.gouv.fr/datasets/archives-de-la-meteo-des-forets) | Météo-France | Licence Ouverte 2.0 |\n"
+        "| Température maximale, humidité minimale | [Données climatologiques quotidiennes]"
+        "(https://www.data.gouv.fr/datasets/donnees-climatologiques-de-base-quotidiennes) | Météo-France | "
+        "Licence Ouverte 2.0 |\n"
+        "| Casernes, points d'eau | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Contributeurs "
+        "OpenStreetMap | ODbL |\n"
+        "| Points d'eau de Charente, Dordogne et Vienne (calcul des distances) | [PIGMA](https://www.pigma.org) | "
+        "SDIS 16, 24 et 86 | Publiés en accès libre ; licence à vérifier |\n"
+        "| Temps de trajet par la route | [OSRM](https://project-osrm.org) | Projet OSRM, routes OpenStreetMap | ODbL |\n"
+        "| Communes et intercommunalités | [API Découpage administratif](https://geo.api.gouv.fr) | État, "
+        "INSEE, IGN | Licence Ouverte, à vérifier |\n"
+        "| Contours de la région et des départements | [france-geojson](https://github.com/gregoiredavid/france-geojson) "
+        "| Grégoire David, d'après l'IGN | À vérifier |\n"
+        "| Contours des feux, tracés par nous | [Sentinel-2 niveau 2A](https://earth-search.aws.element84.com/v1) | "
+        "Copernicus (Commission européenne, ESA) | Libre, mention obligatoire |\n"
+        "| Contours des feux, quand le nôtre n'est pas fiable | [EFFIS](https://forest-fire.emergency.copernicus.eu)"
+        " | Copernicus, JRC (Commission européenne) | CC BY 4.0 |\n"
+        "| Fond de carte Positron | [CARTO](https://carto.com/attributions) | CARTO, données OpenStreetMap | "
+        "© CARTO, © contributeurs OpenStreetMap |"
+    )
+    st.header("Mentions à reproduire")
+    st.markdown("À reprendre avec toute copie d'un chiffre, d'un graphique ou de la carte (rapport, diaporama).")
+    st.code(
+        "Départs de feu : BDIFF, https://bdiff.agriculture.gouv.fr. Droits de reproduction réservés et strictement limités.\n"
+        "Météo des forêts et données climatologiques : Météo-France, Licence Ouverte 2.0.\n"
+        "Casernes et points d'eau : © les contributeurs d'OpenStreetMap, licence ODbL. Temps de trajet calculés avec OSRM.\n"
+        "Points d'eau : SDIS de la Charente, de la Dordogne et de la Vienne, publiés sur PIGMA.\n"
+        "Communes : geo.api.gouv.fr (INSEE, IGN). Contours : france-geojson, d'après l'IGN.\n"
+        "Contient des données Copernicus Sentinel modifiées (2025).\n"
+        "Contours EFFIS : © Union européenne, CC BY 4.0 ; modifiés : rattachés par nous aux feux de la BDIFF.\n"
+        "Fond de carte : © CARTO, © les contributeurs d'OpenStreetMap.",
+        language=None,
+        wrap_lines=True,
+    )
+    st.header("À propos de ce tableau de bord")
+    st.markdown(
+        "- **Projet étudiant** « Allumez le feu », réalisé pour le SDIS de la Gironde. Ce n'est pas une publication "
+        "officielle du SDIS 33 ni des producteurs des données.\n"
+        "- **Prototype** : les chiffres sont à valider avant toute décision.\n"
+        "- **Pas d'usage commercial** : les conditions de la BDIFF l'excluent.\n"
+        "- **Données transformées** : feux placés au centre de leur commune, moyennes par département, contours "
+        "tracés ou rattachés par nous. Les erreurs de traitement sont les nôtres, pas celles des producteurs."
+    )
 
 with tableau:
     tableau_de_bord.afficher({d["properties"]["code"]: d["properties"]["nom"] for d in departements["features"]})
