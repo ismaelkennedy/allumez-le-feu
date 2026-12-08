@@ -6,7 +6,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import streamlit as st
-from PIL import Image
 
 ICI = Path(__file__).parent
 DATA = ICI.parent / "data"  # rempli par les scripts du dossier sources/ (voir sources/README.md)
@@ -38,6 +37,13 @@ def charger_trajets():
 def charger_secours():
     """Casernes et points d'eau incendie d'après OpenStreetMap."""
     chemin = DATA / "osm" / "secours_nouvelle_aquitaine.csv"
+    return pd.read_csv(chemin) if chemin.exists() else None
+
+
+@st.cache_data
+def charger_pei():
+    """Points d'eau incendie publiés par les SDIS 16, 24 et 86 (sources/telecharger_pei.py), pour les distances seulement."""
+    chemin = DATA / "pei" / "pei_sdis.csv"
     return pd.read_csv(chemin) if chemin.exists() else None
 
 
@@ -100,38 +106,3 @@ def km_au_plus_proche(lat, lon, points):
 # 1 degré de latitude ≈ 111 km.
 assert abs(km_au_plus_proche(np.array([45.0]), np.array([0.0]), pd.DataFrame({"lat": [46.0, 50.0], "lon": [0.0, 0.0]}))[0] - 111) < 1e-9
 
-
-def mercator(lon, lat):
-    """Coordonnées Web Mercator (m), la projection de l'image de végétation."""
-    return 6378137 * np.radians(lon), 6378137 * np.log(np.tan(np.pi / 4 + np.radians(lat) / 2))
-
-
-def moyenne_carre(masque, lignes, colonnes, k):
-    """Moyenne de `masque` dans le carré de 2k+1 pixels centré sur chaque (ligne, colonne) ; hors image compte 0."""
-    somme = np.pad(np.pad(masque, k).cumsum(0).cumsum(1), ((1, 0), (1, 0)))  # somme[i, j] = total de masque[:i, :j]
-    haut, gauche, bas, droite = lignes, colonnes, lignes + 2 * k + 1, colonnes + 2 * k + 1
-    return (somme[bas, droite] - somme[haut, droite] - somme[bas, gauche] + somme[haut, gauche]) / (2 * k + 1) ** 2
-
-
-masque_test = np.zeros((5, 5))
-masque_test[0, 0] = 1
-assert moyenne_carre(masque_test, np.array([0, 4]), np.array([0, 4]), 1).tolist() == [1 / 9, 0]
-
-
-def part_resineux(lat, lon):
-    """Part des résineux et landes (BD Forêt, sources/telecharger_foret.py) dans un carré de 15 pixels d'environ 300 m,
-    soit 4,5 km, la taille d'une commune de Gironde, autour de chaque position. None sans l'image."""
-    image, legende = DATA / "ign" / "foret_nouvelle_aquitaine.png", DATA / "ign" / "foret.json"
-    if not image.exists():
-        return None
-    legende = json.loads(legende.read_text(encoding="utf-8"))
-    pixels = np.asarray(Image.open(image).convert("RGBA"))
-    teinte = [int(legende["classes"][0]["couleur"][i : i + 2], 16) for i in (1, 3, 5)]  # 1re classe : résineux et landes
-    pins = (pixels[..., :3] == teinte).all(axis=2) & (pixels[..., 3] > 0)
-    ouest, sud, est, nord = legende["bornes"]
-    (x0, x1), (y0, y1) = mercator(np.array([ouest, est]), np.array([sud, nord]))
-    x, y = mercator(lon, lat)
-    hauteur, largeur = pins.shape
-    lignes = np.clip(((y1 - y) / (y1 - y0) * hauteur).astype(int), 0, hauteur - 1)
-    colonnes = np.clip(((x - x0) / (x1 - x0) * largeur).astype(int), 0, largeur - 1)
-    return moyenne_carre(pins.astype(int), lignes, colonnes, 7)

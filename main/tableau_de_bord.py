@@ -16,10 +16,10 @@ from donnees import (
     charger_feux,
     charger_meteo_departements,
     charger_meteo_des_forets,
+    charger_pei,
     charger_secours,
     charger_trajets,
     km_au_plus_proche,
-    part_resineux,
 )
 
 ROUGE, GRIS = "#b71c1c", "#b9c0b7"  # rouge réservé à ce qu'on veut faire ressortir, le reste en gris
@@ -32,7 +32,6 @@ TEMPERATURES = ([-np.inf, 20, 25, 30, 35, np.inf], ["moins de 20°", "20 à 25°
 HUMIDITES = ([0, 30, 40, 50, 60, np.inf], ["moins de 30 %", "30 à 40 %", "40 à 50 %", "50 à 60 %", "60 % ou plus"])
 JOURS_MINI = 10  # en dessous, une case de la grille météo (ou un niveau) n'a pas assez de jours pour un taux fiable
 FEUX_MINI = 30  # en dessous, un pourcentage calculé sur ces feux est fragile
-SEUIL_PINS = 0.5  # commune « de pins » : au moins la moitié de résineux et landes autour de son centre
 
 
 def fr(x, decimales=0):
@@ -44,18 +43,16 @@ def pc(part, decimales=0):
 
 
 @st.cache_data
-def preparer(feux, secours, trajets):
+def preparer(feux, secours, trajets, pei):
     feux = feux.assign(AAAAMMJJ=feux["Date de première alerte"].dt.strftime("%Y%m%d").astype(int))
     if secours is not None:
-        eau = secours[secours["categorie"] == "point d'eau"]
+        # Points d'eau d'OpenStreetMap et ceux des SDIS 16, 24 et 86 : un point en double ne change pas le plus proche.
+        eau = pd.concat([secours[secours["categorie"] == "point d'eau"], pei])  # pei à None : ignoré
         lat, lon = feux["lat"].to_numpy(), feux["lon"].to_numpy()
         feux["km_eau"] = km_au_plus_proche(lat, lon, eau)
         feux["km_eau_massif"] = km_au_plus_proche(lat, lon, eau[eau["type"] != "fire_hydrant"])
     if trajets is not None:
         feux = feux.merge(trajets[["Code INSEE", "minutes"]], on="Code INSEE", how="left")
-    pins = part_resineux(feux["lat"].to_numpy(), feux["lon"].to_numpy())
-    if pins is not None:
-        feux["pins"] = pins
     return feux
 
 
@@ -192,9 +189,9 @@ def afficher(noms_departements):
         st.info("Ajoute l'export BDIFF dans data/Incendies.csv (voir sources/README.md).")
         return
     secours, trajets = charger_secours(), charger_trajets()
-    feux = preparer(charger_feux(), secours, trajets)
+    feux = preparer(charger_feux(), secours, trajets, charger_pei())
 
-    gauche, milieu, droite = st.columns([2, 1, 1], vertical_alignment="bottom")
+    gauche, milieu, _ = st.columns([2, 1, 1], vertical_alignment="bottom")
     territoires = ["NA", *noms_departements]
     territoire = gauche.selectbox(
         "Territoire",
@@ -204,19 +201,10 @@ def afficher(noms_departements):
         help="La Gironde par défaut : la commande vient du SDIS 33. La région sert à comparer.",
     )
     annee = milieu.selectbox("Année", sorted(feux["Année"].unique(), reverse=True), help="Années de l'export BDIFF.")
-    pins_seulement = droite.toggle(
-        "Communes de pins seulement",
-        disabled="pins" not in feux,
-        help=f"Communes entourées d'au moins {pc(SEUIL_PINS)} de résineux et landes (BD Forêt de l'IGN, carré de 4,5 km "
-        "autour du centre de la commune). Lance `python sources/telecharger_foret.py` si le bouton est grisé.",
-    )
     codes = list(noms_departements) if territoire == "NA" else [territoire]
     feux = feux[feux["Département"].isin(codes) & (feux["Année"] == annee)]
     sans_surface = feux["ha"].isna().sum()
     feux = feux.dropna(subset=["ha"])  # fiches 1 et 2 : feux sans surface exclus, comptés à part
-    tous = feux  # avant le filtre des pins, pour comparer les communes de pins aux autres
-    if pins_seulement:
-        feux = feux[feux["pins"] >= SEUIL_PINS]
     if feux.empty:
         st.info("Aucun départ de feu sur ce territoire cette année-là dans l'export BDIFF.")
         return
@@ -255,25 +243,12 @@ def afficher(noms_departements):
 
     # ---- Massifs (problématique) ---------------------------------------------------------------
     st.subheader("Massifs : où les départs de feu atteignent-ils 1 ha ?")
-    if "pins" in tous:
-        dans_pins = tous["pins"] >= SEUIL_PINS
-        n_pins, n_autres = dans_pins.sum(), (~dans_pins).sum()
-        if n_pins and n_autres:
-            message = (
-                f"Dans les communes de pins, **{pc((tous.loc[dans_pins, 'ha'] >= 1).mean())} des départs de feu atteignent "
-                f"1 ha**, contre {pc((tous.loc[~dans_pins, 'ha'] >= 1).mean())} ailleurs ({fr(n_pins)} et {fr(n_autres)} départs)."
-            )
-            if min(n_pins, n_autres) < FEUX_MINI:
-                message += f" À confirmer : moins de {FEUX_MINI} départs d'un côté."
-            st.markdown(message)
     colonnes_massifs = {
         "departs": ("id", "size"),
         "plus_1ha": ("ha", lambda s: (s >= 1).sum()),
         "plus_10ha": ("ha", lambda s: (s > 10).sum()),
         "ha": ("ha", "sum"),
     }
-    if "pins" in feux:
-        colonnes_massifs["pins"] = ("pins", "mean")
     if "km_eau_massif" in feux:
         colonnes_massifs["eau"] = ("km_eau_massif", lambda s: (s < 2).mean())
     if "minutes" in feux:
@@ -288,7 +263,7 @@ def afficher(noms_departements):
     )
     st.dataframe(
         # Parts en pourcentage pour l'affichage.
-        massifs.head(15).assign(**{c: massifs[c] * 100 for c in ("part_1ha", "pins", "eau") if c in massifs}),
+        massifs.head(15).assign(**{c: massifs[c] * 100 for c in ("part_1ha", "eau") if c in massifs}),
         hide_index=True,
         width="stretch",
         column_config={
@@ -298,11 +273,9 @@ def afficher(noms_departements):
             "part_1ha": st.column_config.NumberColumn("Part", format="%.0f %%", help="Part des départs qui atteignent 1 ha"),
             "plus_10ha": st.column_config.NumberColumn("Plus de 10 ha", help="Feux de plus de 10 ha"),
             "ha": st.column_config.NumberColumn("Surface (ha)", format="%.1f", help="Surface brûlée"),
-            "pins": st.column_config.NumberColumn(
-                "Résineux", format="%.0f %%", help="Résineux et landes autour des communes touchées (BD Forêt)"
-            ),
             "eau": st.column_config.NumberColumn(
-                "Eau à 2 km", format="%.0f %%", help="Feux à moins de 2 km d'un point d'eau de massif (OpenStreetMap)"
+                "Eau à 2 km", format="%.0f %%",
+                help="Feux à moins de 2 km d'un point d'eau de massif (OpenStreetMap, et SDIS de Charente, Dordogne, Vienne)",
             ),
             "minutes": st.column_config.NumberColumn(
                 "Trajet (min)", format="%.0f", help="Trajet médian par la route depuis la caserne la plus proche (OSRM)"
@@ -311,9 +284,7 @@ def afficher(noms_departements):
     )
     st.caption(
         "Massif approché par l'intercommunalité de la commune (geo.api.gouv.fr) : la liste des massifs DFCI est à "
-        "demander au SDIS ou à la DFCI. Résineux et landes : BD Forêt de l'IGN, dans un carré de 4,5 km autour du centre "
-        f"de la commune ; une commune « de pins » en a au moins {pc(SEUIL_PINS)}. Intercommunalités triées par nombre de "
-        "feux de 1 ha ou plus, les 15 premières."
+        "demander au SDIS ou à la DFCI. Intercommunalités triées par nombre de feux de 1 ha ou plus, les 15 premières."
     )
 
     # ---- KPI de pilotage (fiches 2 et 3) -------------------------------------------------------
@@ -358,7 +329,8 @@ def afficher(noms_departements):
             colonnes[0].metric(
                 "Feux à moins de 2 km d'un point d'eau",
                 pc((feux["km_eau"] < 2).mean()),
-                help="Proxy de la fiche 3 : citernes, bassins, points d'aspiration et poteaux incendie d'OpenStreetMap.",
+                help="Proxy de la fiche 3 : citernes, bassins, points d'aspiration et poteaux incendie d'OpenStreetMap, "
+                "et ceux publiés par les SDIS de Charente, Dordogne et Vienne.",
             )
             colonnes[1].metric(
                 "Sans les poteaux incendie",
@@ -372,7 +344,10 @@ def afficher(noms_departements):
             st.caption(
                 "La fiche 3 mesure la part de la forêt à moins de 2 km d'un point d'eau DFCI. Sans la BD Forêt "
                 "ni les points d'eau DFCI (PIGMA), on mesure ici la part des départs de feu couverts. "
-                "OpenStreetMap est incomplet en forêt, et les poteaux des bourgs font paraître les lisières bien couvertes."
+                "OpenStreetMap est incomplet en forêt, et les poteaux des bourgs font paraître les lisières bien couvertes. "
+                "Les SDIS de Charente, Dordogne et Vienne publient leurs points d'eau, ajoutés au calcul ; celui de la "
+                "Gironde, non. Ces trois départements paraissent donc bien mieux couverts que les autres : ne pas "
+                "comparer les départements entre eux sur ce point."
             )
 
     if secours is not None:
@@ -478,9 +453,8 @@ def afficher(noms_departements):
         barres(brule, f"{brule.index[0]} : {pc(brule.iloc[0] / brule.sum())} de la surface brûlée",
                rouges=[brule.index[0]], horizontal=True, nom_valeur="Hectares brûlés")
     st.caption(
-        "Répartition déclarée dans la BDIFF. Le type d'arbres touchés (pins, feuillus) n'y est pas renseigné : "
-        "la carte montre où sont les résineux et les landes, qui brûlent plus facilement que les feuillus, et le bouton "
-        "« Communes de pins seulement » s'appuie sur la même BD Forêt."
+        "Répartition déclarée dans la BDIFF. Le type d'arbres touchés (pins, feuillus) n'y est pas renseigné, "
+        "et la BD Forêt de l'IGN, qui le donne, date de 2009 en Gironde : elle n'est pas utilisée."
     )
 
     # ---- Niveau de danger (prévisions) ---------------------------------------------------------
@@ -582,8 +556,8 @@ def afficher(noms_departements):
             "- **Feux géants** : il en faut plusieurs pour savoir à quel niveau ils partent. Exporter la BDIFF sur "
             "plusieurs années, 2022 comprise ; avant juin 2024, remplacer la Météo des forêts par l'IFM (fiche 1).\n"
             "- **Massifs** : approchés par l'intercommunalité ; la liste des massifs DFCI est à demander.\n"
-            "- **Pins** : part de résineux et landes autour du centre de la commune (BD Forêt, environ 300 m par pixel), "
-            "pas sous le feu lui-même.\n"
+            "- **Pins** : pas de carte récente des essences. La BD Forêt V2 de l'IGN date de 2009 en Gironde, avant les "
+            "feux de 2022 ; la BD Forêt V3 n'est encore qu'un jeu de test.\n"
             "- **Cause** : inconnue pour une bonne part des départs dans la BDIFF.\n"
             f"- **Surfaces estimées** : {pc(estimees)} des surfaces sont estimées. Un feu de 9 ou 11 ha peut changer "
             "de côté du seuil de 10 ha selon l'estimation.\n"
@@ -591,12 +565,14 @@ def afficher(noms_departements):
             "- **Lieu du feu** : la BDIFF ne donne que la commune ; distances et trajets partent du centre de la commune.\n"
             "- **Temps de trajet** : itinéraire en voiture (OSRM), sans le temps d'alerte ni de départ ; un camion roule "
             "moins vite sur les pistes forestières.\n"
-            "- **Points d'eau et casernes** : OpenStreetMap, incomplet en forêt. À remplacer par les données DFCI et SDIS.\n"
+            "- **Points d'eau et casernes** : OpenStreetMap, incomplet en forêt. Points d'eau complétés par ceux des SDIS "
+            "de Charente, Dordogne et Vienne ; en Gironde, à remplacer par les données DFCI et SDIS.\n"
             "- **Météo** : moyenne des stations du département, pas la météo exacte au lieu du feu.\n"
             "- **Corrélation** : un lien entre distance et taille du feu ne prouve pas que l'un cause l'autre."
         )
     st.caption(
-        "Sources : BDIFF (feux, dégâts, causes), Météo-France (Météo des forêts, température, humidité), IGN (BD Forêt), "
-        "OpenStreetMap (casernes, points d'eau), OSRM (temps de trajet), geo.api.gouv.fr (communes, intercommunalités). "
+        "Sources : BDIFF (feux, dégâts, causes), Météo-France (Météo des forêts, température, humidité), "
+        "OpenStreetMap (casernes, points d'eau), SDIS 16, 24 et 86 par PIGMA (points d'eau), OSRM (temps de trajet), "
+        "geo.api.gouv.fr (communes, intercommunalités). "
         "Indicateurs définis dans KPI_fiches.docx."
     )

@@ -91,14 +91,6 @@ def charger_secours_carte():
     return casernes[["lon", "lat", "info"]], eau[["lon", "lat", "info"]]
 
 
-def charger_vegetation():
-    """Image de la végétation classée par inflammabilité et sa légende (sources/telecharger_foret.py)."""
-    image, legende_vegetation = DATA / "ign" / "foret_nouvelle_aquitaine.png", DATA / "ign" / "foret.json"
-    if not (image.exists() and legende_vegetation.exists()):
-        return None
-    return image, json.loads(legende_vegetation.read_text(encoding="utf-8"))
-
-
 def classes(couche):
     """Teintes et libellés des classes d'une couche de zones."""
     _, bornes, unite = COUCHES[couche]
@@ -168,7 +160,7 @@ tableau, carte, presentation = st.tabs(["Tableau de bord", "Carte", "Méthode et
 
 with carte:
     departements = charger_geo("departements-nouvelle-aquitaine")
-    foret, zones_fond, zones_texte, secours, points_feux = [], [], [], [], []
+    zones_fond, zones_texte, secours, points_feux = [], [], [], []
     if FEUX.exists():
         feux = charger_feux_carte()
         annee = int(feux["Année"].max())
@@ -195,7 +187,7 @@ with carte:
         )
         couche = droite.segmented_control("Zones", [*COUCHES, "Aucune"], default="Aucune")
         # Couches éteintes au départ : la carte s'ouvre sur les feux seuls.
-        afficher = droite.pills("Afficher", ["Végétation", "Casernes", "Points d'eau"], selection_mode="multi", default=[])
+        afficher = droite.pills("Afficher", ["Casernes", "Points d'eau"], selection_mode="multi", default=[])
         visibles = du_mois[du_mois.j <= jour].copy()
         visibles["couleur"] = [c[:3] + [255 if j == jour else 80] for c, j in zip(visibles.couleur, visibles.j)]
         du_jour = visibles[visibles.j == jour]
@@ -205,18 +197,6 @@ with carte:
             f"en Gironde** ({len(du_jour)} en Nouvelle-Aquitaine), {(visibles['Département'] == '33').sum()} en Gironde "
             "depuis le 1er."
         )
-
-        vegetation = charger_vegetation()
-        if "Végétation" in afficher and vegetation is not None:
-            image, legende_vegetation = vegetation
-            foret.append(pdk.Layer("BitmapLayer", image=str(image), bounds=legende_vegetation["bornes"], opacity=0.55))
-            legende(
-                "Végétation, du plus au moins inflammable",
-                [c["couleur"] for c in legende_vegetation["classes"]],
-                [c["nom"] for c in legende_vegetation["classes"]],
-            )
-        elif "Végétation" in afficher:
-            st.caption("Lance `python sources/telecharger_foret.py` pour afficher la végétation.")
 
         if couche in COUCHES:
             meteo = charger_meteo_departements()
@@ -300,7 +280,6 @@ with carte:
     st.pydeck_chart(
         pdk.Deck(
             layers=[  # de bas en haut
-                *foret,
                 pdk.Layer("GeoJsonLayer", voile_hors(region), get_fill_color=[*fond, 215]),
                 *zones_fond,
                 *secours,
@@ -325,7 +304,7 @@ with carte:
     st.caption(
         "La Gironde est mise en avant, les autres départements sont estompés. "
         "Points orange à rouges : départs de feu, placés au centre de leur commune (la BDIFF ne donne pas l'emplacement "
-        "exact).Les feux de 1 ha ou plus sont à taille réelle : le rond a la surface brûlée, ou le contour vu par satellite "
+        "exact). Les feux de 1 ha ou plus sont à taille réelle : le rond a la surface brûlée, ou le contour vu par satellite "
         "quand on l'a (le nôtre tracé sur Sentinel-2 s'il est fiable, sinon celui d'EFFIS), à son vrai emplacement. "
         "Zoome pour les voir, dézoomés ils restent un point de 3 pixels. "
         "Leur couleur va de "
@@ -334,8 +313,7 @@ with carte:
     )
     st.caption(
         "Ronds blancs cerclés de vert : casernes de pompiers. Points bleus : points d'eau des massifs (citernes, réserves, "
-        "points d'aspiration), sans les poteaux incendie des bourgs. Végétation : BD Forêt V2 de l'IGN, regroupée en trois "
-        "niveaux, les résineux et les landes brûlant plus facilement que les feuillus. Le temps de trajet affiché au survol "
+        "points d'aspiration), sans les poteaux incendie des bourgs. Le temps de trajet affiché au survol "
         "d'un feu est calculé en voiture depuis la caserne la plus proche : ce n'est pas le délai d'intervention réel, "
         "qui compte aussi l'alerte et le départ. Sources : BDIFF, IGN, Météo-France, OpenStreetMap, OSRM, "
         "geo.api.gouv.fr, france-geojson. Contours des feux : contient des données Copernicus Sentinel modifiées (2025) ; "
@@ -354,17 +332,17 @@ with presentation:
     st.header("Les données")
     st.markdown(
         "- **Départs de feu** : BDIFF, année 2025, 12 départements de Nouvelle-Aquitaine. Commune, date de l'alerte, "
-        "surface brûlée par type de végétation, bâtiments détruits.\n"
+        "surface brûlée par type de végétation, cause, bâtiments détruits.\n"
         "- **Seuil actuel** : archives de la Météo des forêts (Météo-France), niveau de danger prévu la veille pour "
         "chaque département, de juin à septembre, depuis 2024.\n"
         "- **Météo** : température maximale et humidité minimale du jour, stations Météo-France, moyennées par département.\n"
-        "- **Moyens** : casernes et points d'eau d'OpenStreetMap ; temps de trajet par la route calculé avec OSRM.\n"
-        "- **Végétation** : BD Forêt V2 de l'IGN, en trois niveaux d'inflammabilité ; elle sert aussi à repérer les "
-        "communes de pins (au moins la moitié de résineux et landes autour du centre de la commune).\n"
+        "- **Moyens** : casernes et points d'eau d'OpenStreetMap ; temps de trajet par la route calculé avec OSRM. Pour "
+        "les distances, les points d'eau publiés par les SDIS de Charente, Dordogne et Vienne s'ajoutent à ceux "
+        "d'OpenStreetMap (pas sur la carte).\n"
         "- **Massifs** : approchés par l'intercommunalité de chaque commune (geo.api.gouv.fr), faute de la liste des "
         "massifs DFCI.\n"
         "- **Contours des feux** : tracés par nous sur les images Sentinel-2 (avant et après l'alerte), gardés s'ils "
-        "sont fiables ; sinon ceux d'EFFIS (Copernicus). En 2025, 16 des 136 feux de 1 ha ou plus en ont un, "
+        "sont fiables ; sinon ceux d'EFFIS (Copernicus). En 2025, 16 des 136 feux de 1 ha ou plus en ont un, "
         "dont 3 en Gironde.\n\n"
         "**Limites** : une seule année de feux ; chaque feu est placé au centre de sa commune ; les surfaces sont "
         "surtout estimées ; OpenStreetMap est incomplet en forêt ; le temps de trajet n'est pas le délai "
