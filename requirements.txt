@@ -7,3 +7,7 @@ duckdb==2.0.0
 requests==2.34.2
 certifi==2026.10.23
 pandas==3.1.1
+
+# Calculs des scripts d'extraction (temps de trajet, contours des feux sur les images Sentinel-2).
+numpy==2.5.5
+rasterio==1.5.2
