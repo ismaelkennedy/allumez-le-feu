@@ -137,25 +137,14 @@ def a_rediger(texte):
     st.markdown(f'<p class="a-rediger">À rédiger : {texte}</p>', unsafe_allow_html=True)
 
 
-titre, cartouche = st.columns([2, 1], vertical_alignment="bottom")
-titre.title("Saison feux 2027", anchor=False)
-titre.markdown(
-    '<p class="chapeau">Aide à la décision pour le SDIS de la Gironde : où concentrer les moyens, et à partir de '
-    "quel niveau de la Météo des forêts déclencher le dispositif renforcé.</p>",
-    unsafe_allow_html=True,
-)
-cartouche.markdown(
-    '<dl class="cartouche">'
-    "<dt>Commanditaire</dt><dd>SDIS de la Gironde (SDIS 33)</dd>"
-    "<dt>Rendu</dt><dd>11 décembre 2026</dd>"
-    "<dt>Données</dt><dd>BDIFF 2025, Météo-France, OpenStreetMap</dd>"
-    "<dt>Statut</dt><dd>Prototype, chiffres à valider</dd>"
-    "</dl>",
-    unsafe_allow_html=True,
+st.title("Saison feux 2027", anchor=False)
+st.caption(
+    "Aide à la décision pour le SDIS de la Gironde : où concentrer les moyens, et à partir de quel niveau de la "
+    "Météo des forêts déclencher le dispositif renforcé. Rendu le 11 décembre 2026. Prototype, chiffres à valider."
 )
 
-# La synthèse d'abord : c'est ce que lit la direction. Le code remplit les onglets dans un autre ordre (la carte
-# charge les contours dont le tableau de bord a besoin), ce qui ne change pas leur ordre à l'écran.
+# L'arbre de KPI d'abord : c'est ce que lit la direction. Le code remplit les onglets dans un autre ordre (la carte
+# charge les contours des départements dont le tableau de bord a besoin), ce qui ne change pas leur ordre à l'écran.
 tableau, carte, presentation, mentions = st.tabs(["Tableau de bord", "Carte", "Méthode et données", "Sources et mentions"])
 
 with carte:
@@ -215,7 +204,7 @@ with carte:
                         get_text="texte",
                         get_color="couleur",
                         get_size=14,
-                        font_family="'Archivo, sans-serif'",  # guillemets : sinon pydeck le lit comme une expression
+                        font_family="'sans-serif'",  # guillemets : sinon pydeck le lit comme une expression
                         font_weight=600,
                         character_set="'auto'",  # accents et « ° »
                     )
@@ -296,7 +285,7 @@ with carte:
             # Infobulle en texte simple : les retours à la ligne passent, et aucun nom venu d'un fichier n'est lu comme du HTML.
             tooltip={
                 "text": "{info}",
-                "style": {"backgroundColor": "#1d3328", "color": "#f3f4f0", "fontFamily": "Archivo, sans-serif"},
+                "style": {"backgroundColor": "#1d3328", "color": "#f3f4f0", "fontFamily": "sans-serif"},
             },
         ),
         height=640,

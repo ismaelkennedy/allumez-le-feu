@@ -1,4 +1,5 @@
-"""Tableau de bord décisionnel, construit d'après les fiches KPI du projet (KPI_fiches.docx) et la problématique :
+"""Tableau de bord décisionnel. En tête, l'arbre des KPI du projet (KPI.pdf) : le KPI de décision et son contexte,
+les 4 KPI de pilotage et leurs indicateurs opérationnels. Ensuite, des analyses qui répondent à la problématique :
 dans quels massifs de pins de Gironde et à quel niveau de danger un départ de feu risque de devenir géant, et comment
 le SDIS 33 peut adapter son intervention et sa prévention pour l'arrêter avant 1 hectare.
 
@@ -139,6 +140,29 @@ assert par_niveau(
 )[["departs", "surface"]].values.tolist() == [[0, 0], [1, 2]]
 
 
+def kpi_decision(feux, mdf, codes):
+    """KPI de décision (fiche 1) : surface brûlée de juin à septembre, jours de danger élevé ou très élevé (niveau 3
+    ou plus de la Météo des forêts) et départs de feu ces jours-là. None si aucun niveau n'est publié.
+
+    Les jours sans niveau publié sont exclus, avec leurs feux ; sur la région, on compte des jours-départements.
+    """
+    jours = jours_avec_feux(mdf, feux, codes)
+    jours = jours[(jours["AAAAMMJJ"] // 100 % 100).between(6, 9)]
+    if jours.empty:
+        return None
+    eleves = jours[jours["niveau"] >= 3]
+    return jours["ha"].sum(), len(eleves), eleves["n"].sum()
+
+
+# 10 feux de 2 ha en juin, dont 5 les jours de niveau 3 ; mai (hors saison) et le 25 juin (sans niveau) ne comptent pas.
+assert kpi_decision(
+    pd.DataFrame({"id": range(12), "Département": "33", "Année": 2025, "ha": 2.0,
+                  "AAAAMMJJ": [*range(20250611, 20250621), 20250515, 20250625]}),
+    pd.DataFrame({"Département": "33", "AAAAMMJJ": [*range(20250611, 20250621), 20250515], "niveau": [1] * 5 + [3] * 5 + [4]}),
+    ["33"],
+) == (20, 5, 5)
+
+
 def grille_meteo(feux, meteo, codes):
     """Départs de feu et surface brûlée par jour, selon la température et l'humidité du jour dans le département."""
     jours = jours_avec_feux(meteo.dropna(subset=["TX", "UN"]), feux, codes)
@@ -212,34 +236,188 @@ def afficher(noms_departements):
         st.warning(f"Seulement {len(feux)} départs de feu : les pourcentages sont fragiles.")
     estimees = (feux["Précision des surfaces"] == "Estimées").mean()
 
-    # ---- KPI de décision (fiche 1) -------------------------------------------------------------
+    # ---- Arbre des KPI (KPI.pdf) : décision, puis pilotage, puis opérationnels -----------------
+    st.header("Arbre des KPI", anchor=False)
+
+    # KPI de décision (Q3, fiche 1) et ses deux indicateurs de contexte.
+    st.subheader("KPI de décision : surface brûlée rapportée à la météo", anchor=False)
+    st.caption("Q3. Les dégâts diminuent-ils réellement, à météo égale ?")
+    mdf = charger_meteo_des_forets()
+    decision = kpi_decision(feux, mdf, codes) if mdf is not None else None
+    surface, jours_eleves, departs_eleves = decision or (0, 0, 0)
+    jours = "jours-départements" if territoire == "NA" else "jours"
     with st.container(border=True):
-        st.subheader("KPI de décision : surface brûlée")
-        st.caption("Q3. Les dégâts diminuent-ils réellement ?")
+        if decision is None:
+            st.info(
+                f"Pas de niveau de la Météo des forêts pour {annee} : lance "
+                f"`python sources/telecharger_meteo_des_forets.py {annee}` (archives depuis juin 2024)."
+            )
         colonnes = st.columns(3)
-        colonnes[0].metric("Surface brûlée", f"{fr(feux['ha'].sum())} ha")
-        colonnes[1].metric(
-            "Part due aux feux de plus de 10 ha",
-            pc(feux.loc[feux["ha"] > 10, "ha"].sum() / feux["ha"].sum()) if feux["ha"].sum() else "—",
+        colonnes[0].metric(
+            "Surface brûlée par jour de danger élevé",
+            f"{fr(surface / jours_eleves, 1)} ha" if jours_eleves else "—",
+            help="Fiche 1 : surface brûlée de juin à septembre ÷ nombre de jours où la Météo des forêts prévoyait "
+            "un danger élevé ou très élevé (niveau 3 ou 4). Si ce chiffre baisse d'une saison à l'autre, les dégâts "
+            "diminuent vraiment, et pas seulement parce que l'été a été moins sec.",
         )
-        colonnes[2].metric("Plus grand feu", f"{fr(feux['ha'].max())} ha")
-        par = "Département" if territoire == "NA" else "Intercommunalité"
-        surface = feux.groupby(par)["ha"].sum().nlargest(10)
-        if territoire == "NA":
-            surface = surface.rename(index=noms_departements)
-        barres(
-            surface,
-            f"{surface.index[0]} : {pc(surface.iloc[0] / feux['ha'].sum())} de la surface brûlée",
-            rouges=[surface.index[0]],
-            horizontal=True,
-            nom_valeur="Hectares brûlés",
+        colonnes[1].metric("Surface brûlée de juin à septembre", f"{fr(surface)} ha" if decision else "—")
+        colonnes[2].metric(
+            f"{jours.capitalize()} de danger élevé ou très élevé",
+            fr(jours_eleves) if decision else "—",
+            help="Niveau 3 ou 4 de la Météo des forêts, prévu la veille. Sur la région, un jour compte une fois par "
+            "département.",
+        )
+        st.markdown("**Contexte** (ne se pilote pas, mais explique le KPI de décision)")
+        colonnes = st.columns(3)
+        colonnes[0].metric("Nombre de départs de feu", fr(len(feux)), help="Sur l'année civile.")
+        colonnes[1].metric(
+            "Feux par jour de danger élevé",
+            fr(departs_eleves / jours_eleves, 1) if jours_eleves else "—",
+            help="Départs de feu les jours de niveau 3 ou 4, divisés par le nombre de ces jours.",
         )
         st.caption(
-            "La fiche 1 rapporte la surface brûlée aux jours de danger élevé. Le seuil actuel étant à redéfinir, "
-            "la surface est donnée brute ; la section « Niveau de danger » la donne par niveau de la Météo des forêts "
-            f"et selon la météo du jour. {pc(estimees)} des surfaces sont estimées, pas mesurées. "
-            f"{fr(sans_surface)} feux sans surface, exclus."
+            "Jours sans niveau publié exclus, avec leurs feux. "
+            + (f"Seulement {fr(jours_eleves)} {jours} de danger élevé : ratio fragile, à suivre sur plusieurs saisons. "
+               if decision and jours_eleves < JOURS_MINI else "")
+            + f"{pc(estimees)} des surfaces sont estimées, pas mesurées ; {fr(sans_surface)} feux sans surface, exclus."
         )
+
+    # Les 4 KPI de pilotage, chacun avec ses indicateurs opérationnels, comme dans l'arbre.
+    st.subheader("KPI de pilotage", anchor=False)
+    echappes = feux.loc[feux["ha"] > 10, "ha"]
+    st.caption(
+        "Surface brûlée ≈ départs × taux d'échappement × surface moyenne d'un feu de plus de 10 ha"
+        + (f" : {fr(len(feux))} × {pc(len(echappes) / len(feux), 1)} × {fr(echappes.mean())} ha ≈ "
+           f"{fr(echappes.sum())} ha, sur {fr(feux['ha'].sum())} ha brûlés dans l'année. " if len(echappes) else ". ")
+        + "Délai d'intervention = alerte → départ + départ → arrivée."
+    )
+    touches = feux[feux["Décès ou bâtiments touchés"] == "Oui"]
+    cartes = st.columns(4)
+    with cartes[0], st.container(border=True, height="stretch"):
+        st.metric(
+            "Taux d'échappement",
+            pc(len(echappes) / len(feux), 1),
+            help="Fiche 2 : part des départs de feu qui brûlent plus de 10 ha, sur l'année civile. À lisser sur "
+            "3 ans : peu de feux dépassent 10 ha.",
+        )
+        st.caption(f"Q1 · {fr(len(echappes))} feux de plus de 10 ha · options : prévisions, points d'eau")
+        st.markdown(
+            f"- Feux maîtrisés, éteints à moins de 1 ha : **{pc((feux['ha'] < 1).mean())}**\n"
+            f"- Grands feux de plus de 100 ha : **{fr((feux['ha'] > 100).sum())}**"
+        )
+    with cartes[1], st.container(border=True, height="stretch"):
+        st.metric(
+            "Délai d'intervention",
+            "—",
+            help="Heures d'alerte, de départ et d'arrivée : données du SDIS 33, non publiées.",
+        )
+        st.caption("Q1 · non mesuré, données du SDIS · option : prévisions")
+        trajet = f"**{fr(feux['minutes'].median())} min** (trajet estimé)" if "minutes" in feux else "à calculer"
+        st.markdown(f"- Alerte → départ : données du SDIS\n- Départ → arrivée : {trajet}")
+    with cartes[2], st.container(border=True, height="stretch"):
+        st.metric(
+            "Couverture en eau des massifs",
+            pc((feux["km_eau_massif"] < 2).mean()) if secours is not None else "—",
+            help="Proxy de la fiche 3 : part des départs de feu à moins de 2 km d'un point d'eau de massif (citerne, "
+            "bassin, point d'aspiration ; poteaux incendie exclus), au lieu de la part de la forêt.",
+        )
+        st.caption("Q2 · part des feux, pas de la forêt · option : création de points d'eau")
+        if secours is not None:
+            st.markdown(f"- Points d'eau à proximité des feux : **{fr(feux['km_eau_massif'].median(), 1)} km** en médiane")
+    with cartes[3], st.container(border=True, height="stretch"):
+        st.metric(
+            "Feux touchant les habitations",
+            fr(len(touches)),
+            help="BDIFF : feux ayant touché des bâtiments ou causé un décès. La fiche vise les feux passés à moins de "
+            "200 m d'une maison : il faudrait leurs contours. Nombre de bâtiments renseigné pour "
+            f"{fr(feux['Nombre de bâtiments totalement détruits'].notna().sum())} feux sur {fr(len(feux))}.",
+        )
+        st.caption(f"Q3 · {pc(len(touches) / len(feux), 1)} des départs · option : débroussaillement")
+        st.markdown(
+            f"- Bâtiments détruits : **{fr(feux['Nombre de bâtiments totalement détruits'].sum())}**, "
+            f"endommagés : **{fr(feux['Nombre de bâtiments partiellement détruits'].sum())}**\n"
+            f"- Décès : **{fr(feux['Nombre de décès'].sum())}**"
+        )
+
+    # Ce que les opérationnels expliquent : la part des feux qui atteignent 1 ha selon le trajet et l'eau.
+    gauche, droite = st.columns(2)
+    with gauche:
+        if "minutes" in feux:
+            parts, message, rouges = part_au_dessus(
+                feux, "minutes", TRAJETS, "à {t} de la caserne", "le temps de trajet depuis la caserne"
+            )
+            barres(parts, message, rouges=rouges, ordonne=True, format_valeur=".0%", nom_valeur="Feux de 1 ha ou plus")
+            st.caption(
+                "Départ → arrivée : trajet en voiture par la route depuis la caserne la plus proche du centre de la "
+                "commune (OSRM), sans l'alerte ni le départ."
+            )
+        else:
+            st.info("Lance `python sources/calculer_temps_trajet.py` pour estimer les temps de trajet depuis les casernes.")
+    with droite:
+        if secours is None:
+            st.info("Lance `python sources/telecharger_osm.py` pour situer les points d'eau.")
+        else:
+            parts, message, rouges = part_au_dessus(
+                feux, "km_eau_massif", DISTANCES, "à {t} d'un point d'eau de massif", "la distance au point d'eau de massif"
+            )
+            barres(parts, message, rouges=rouges, ordonne=True, format_valeur=".0%", nom_valeur="Feux de 1 ha ou plus")
+            st.caption(
+                "Points d'eau d'OpenStreetMap, incomplet en forêt, et ceux publiés par les SDIS de Charente, Dordogne "
+                "et Vienne ; le SDIS de la Gironde ne publie pas les siens. Ne pas comparer les départements entre eux "
+                "sur ce point."
+            )
+
+    if secours is not None:
+        colonnes_table = {"departs": ("id", "size"), "plus_1ha": ("ha", lambda s: (s >= 1).sum()), "ha": ("ha", "sum"),
+                          "km_eau": ("km_eau_massif", "min")}
+        if "minutes" in feux:
+            colonnes_table["minutes"] = ("minutes", "min")
+        loin = (
+            feux[feux["km_eau_massif"] >= 2]
+            .groupby(["Nom de la commune", "Département"])
+            .agg(**colonnes_table)
+            .reset_index()
+            .sort_values(["plus_1ha", "departs", "ha"], ascending=False)
+        )
+        st.markdown(
+            f"**Où créer des points d'eau en priorité ? {fr(len(loin))} communes ont eu un départ de feu à 2 km ou plus "
+            "d'un point d'eau de massif, celles aux feux les plus étendus d'abord**"
+        )
+        st.dataframe(
+            loin.head(15).assign(Département=lambda d: d["Département"].map(noms_departements)),
+            hide_index=True,
+            width="stretch",
+            column_config={
+                "Nom de la commune": "Commune",
+                "departs": st.column_config.NumberColumn("Départs de feu"),
+                "plus_1ha": st.column_config.NumberColumn("Feux de 1 ha ou plus"),
+                "ha": st.column_config.NumberColumn("Surface brûlée (ha)", format="%.1f"),
+                "km_eau": st.column_config.NumberColumn("Point d'eau de massif le plus proche (km)", format="%.1f"),
+                "minutes": st.column_config.NumberColumn("Trajet depuis la caserne (min)", format="%.0f"),
+            },
+        )
+
+    if not touches.empty:
+        with st.expander(f"Les {fr(len(touches))} feux ayant touché des habitations (BDIFF)"):
+            st.dataframe(
+                touches.assign(date=touches["Date de première alerte"].dt.strftime("%d/%m/%Y"))[
+                    ["Nom de la commune", "date", "ha", "Nombre de bâtiments totalement détruits",
+                     "Nombre de bâtiments partiellement détruits", "Nombre de décès"]
+                ],
+                hide_index=True,
+                width="stretch",
+                column_config={
+                    "Nom de la commune": "Commune",
+                    "date": "Date",
+                    "ha": st.column_config.NumberColumn("Surface brûlée (ha)", format="%.1f"),
+                    "Nombre de bâtiments totalement détruits": st.column_config.NumberColumn("Bâtiments détruits"),
+                    "Nombre de bâtiments partiellement détruits": st.column_config.NumberColumn("Bâtiments endommagés"),
+                    "Nombre de décès": st.column_config.NumberColumn("Décès"),
+                },
+            )
+
+    # ---- Analyses complémentaires : hors de l'arbre, elles répondent à la problématique ---------
+    st.header("Analyses complémentaires", anchor=False)
 
     # ---- Massifs (problématique) ---------------------------------------------------------------
     st.subheader("Massifs : où les départs de feu atteignent-ils 1 ha ?")
@@ -287,99 +465,6 @@ def afficher(noms_departements):
         "demander au SDIS ou à la DFCI. Intercommunalités triées par nombre de feux de 1 ha ou plus, les 15 premières."
     )
 
-    # ---- KPI de pilotage (fiches 2 et 3) -------------------------------------------------------
-    st.subheader("KPI de pilotage")
-    gauche, droite = st.columns(2)
-    with gauche, st.container(border=True):
-        st.markdown("**Q1. Les feux sont-ils maitrisés assez vite pour rester petits ?**")
-        echappes = (feux["ha"] > 10).sum()
-        colonnes = st.columns(3)
-        colonnes[0].metric(
-            "Éteints avant 1 ha",
-            pc((feux["ha"] < 1).mean()),
-            help="Part des départs de feu éteints à moins de 1 ha, l'objectif de la problématique.",
-        )
-        colonnes[1].metric(
-            "Taux d'échappement",
-            pc(echappes / len(feux), 1),
-            help="Part des départs de feu qui finissent par brûler plus de 10 ha (fiche 2).",
-        )
-        colonnes[2].metric(
-            "Trajet depuis la caserne",
-            f"{fr(feux['minutes'].median())} min" if "minutes" in feux else "—",
-            help="Médiane du temps de trajet en voiture par la route, depuis la caserne la plus proche du centre de la "
-            "commune (OSRM). Ce n'est pas le délai d'intervention réel, qui compte aussi l'alerte et le départ.",
-        )
-        st.caption(f"{fr((feux['ha'] >= 1).sum())} feux de 1 ha ou plus, dont {fr(echappes)} de plus de 10 ha, sur {fr(len(feux))} départs.")
-        if "minutes" in feux:
-            parts, message, rouges = part_au_dessus(
-                feux, "minutes", TRAJETS, "à {t} de la caserne", "le temps de trajet depuis la caserne"
-            )
-            barres(parts, message, rouges=rouges, ordonne=True, format_valeur=".0%", nom_valeur="Feux de 1 ha ou plus")
-            st.caption("Temps de trajet estimé : le vrai délai d'intervention est dans les données du SDIS.")
-        else:
-            st.info("Lance `python sources/calculer_temps_trajet.py` pour estimer les temps de trajet depuis les casernes.")
-
-    with droite, st.container(border=True):
-        st.markdown("**Q2. Les pompiers ont-ils de l'eau là où les feux se déclarent ?**")
-        if secours is None:
-            st.info("Lance `python sources/telecharger_osm.py` pour situer les points d'eau.")
-        else:
-            colonnes = st.columns(2)
-            colonnes[0].metric(
-                "Feux à moins de 2 km d'un point d'eau",
-                pc((feux["km_eau"] < 2).mean()),
-                help="Proxy de la fiche 3 : citernes, bassins, points d'aspiration et poteaux incendie d'OpenStreetMap, "
-                "et ceux publiés par les SDIS de Charente, Dordogne et Vienne.",
-            )
-            colonnes[1].metric(
-                "Sans les poteaux incendie",
-                pc((feux["km_eau_massif"] < 2).mean()),
-                help="Seulement citernes, bassins et points d'aspiration : les points d'eau des massifs.",
-            )
-            parts, message, rouges = part_au_dessus(
-                feux, "km_eau_massif", DISTANCES, "à {t} d'un point d'eau de massif", "la distance au point d'eau de massif"
-            )
-            barres(parts, message, rouges=rouges, ordonne=True, format_valeur=".0%", nom_valeur="Feux de 1 ha ou plus")
-            st.caption(
-                "La fiche 3 mesure la part de la forêt à moins de 2 km d'un point d'eau DFCI. Sans la BD Forêt "
-                "ni les points d'eau DFCI (PIGMA), on mesure ici la part des départs de feu couverts. "
-                "OpenStreetMap est incomplet en forêt, et les poteaux des bourgs font paraître les lisières bien couvertes. "
-                "Les SDIS de Charente, Dordogne et Vienne publient leurs points d'eau, ajoutés au calcul ; celui de la "
-                "Gironde, non. Ces trois départements paraissent donc bien mieux couverts que les autres : ne pas "
-                "comparer les départements entre eux sur ce point."
-            )
-
-    if secours is not None:
-        colonnes_table = {"departs": ("id", "size"), "plus_1ha": ("ha", lambda s: (s >= 1).sum()), "ha": ("ha", "sum"),
-                          "km_eau": ("km_eau_massif", "min")}
-        if "minutes" in feux:
-            colonnes_table["minutes"] = ("minutes", "min")
-        loin = (
-            feux[feux["km_eau_massif"] >= 2]
-            .groupby(["Nom de la commune", "Département"])
-            .agg(**colonnes_table)
-            .reset_index()
-            .sort_values(["plus_1ha", "departs", "ha"], ascending=False)
-        )
-        st.markdown(
-            f"**Où créer des points d'eau en priorité ? {fr(len(loin))} communes ont eu un départ de feu à 2 km ou plus "
-            "d'un point d'eau de massif, celles aux feux les plus étendus d'abord**"
-        )
-        st.dataframe(
-            loin.head(15).assign(Département=lambda d: d["Département"].map(noms_departements)),
-            hide_index=True,
-            width="stretch",
-            column_config={
-                "Nom de la commune": "Commune",
-                "departs": st.column_config.NumberColumn("Départs de feu"),
-                "plus_1ha": st.column_config.NumberColumn("Feux de 1 ha ou plus"),
-                "ha": st.column_config.NumberColumn("Surface brûlée (ha)", format="%.1f"),
-                "km_eau": st.column_config.NumberColumn("Point d'eau de massif le plus proche (km)", format="%.1f"),
-                "minutes": st.column_config.NumberColumn("Trajet depuis la caserne (min)", format="%.0f"),
-            },
-        )
-
     # ---- Prévention (problématique) ------------------------------------------------------------
     st.subheader("Prévention : quand et pourquoi les feux partent-ils ?")
     alerte = feux["Date de première alerte"]
@@ -405,37 +490,6 @@ def afficher(noms_departements):
         "le samedi ou le dimanche, contre 29 % (2 jours sur 7) s'ils étaient répartis au hasard. Cause déclarée dans la "
         "BDIFF (« Nature »). Aucune donnée ouverte ne mesure la fréquentation des massifs : les mois et les heures des "
         "départs en donnent une idée, pour placer les patrouilles, fermer les massifs et cibler la sensibilisation."
-    )
-
-    # ---- Dégâts aux habitations (Q3) -----------------------------------------------------------
-    st.subheader("Dégâts aux habitations")
-    touches = feux[feux["Décès ou bâtiments touchés"] == "Oui"]
-    renseignes = feux["Nombre de bâtiments totalement détruits"].notna().sum()
-    colonnes = st.columns(4)
-    colonnes[0].metric("Feux ayant touché des bâtiments", f"{fr(len(touches))} ({pc(len(touches) / len(feux), 1)})")
-    colonnes[1].metric("Bâtiments totalement détruits", fr(feux["Nombre de bâtiments totalement détruits"].sum()))
-    colonnes[2].metric("Bâtiments partiellement détruits", fr(feux["Nombre de bâtiments partiellement détruits"].sum()))
-    colonnes[3].metric("Décès", fr(feux["Nombre de décès"].sum()))
-    if not touches.empty:
-        st.dataframe(
-            touches.assign(date=touches["Date de première alerte"].dt.strftime("%d/%m/%Y"))[
-                ["Nom de la commune", "date", "ha", "Nombre de bâtiments totalement détruits",
-                 "Nombre de bâtiments partiellement détruits", "Nombre de décès"]
-            ],
-            hide_index=True,
-            width="stretch",
-            column_config={
-                "Nom de la commune": "Commune",
-                "date": "Date",
-                "ha": st.column_config.NumberColumn("Surface brûlée (ha)", format="%.1f"),
-                "Nombre de bâtiments totalement détruits": st.column_config.NumberColumn("Bâtiments détruits"),
-                "Nombre de bâtiments partiellement détruits": st.column_config.NumberColumn("Bâtiments endommagés"),
-                "Nombre de décès": st.column_config.NumberColumn("Décès"),
-            },
-        )
-    st.caption(
-        f"Source : BDIFF. Le nombre de bâtiments n'est renseigné que pour {fr(renseignes)} feux sur {fr(len(feux))}. "
-        "La fiche KPI vise les feux passés à moins de 200 m d'une maison : il faudrait les contours des feux."
     )
 
     # ---- Végétation touchée ---------------------------------------------------------------------
@@ -533,22 +587,15 @@ def afficher(noms_departements):
             "décollent ; à confirmer sur plusieurs années."
         )
 
-    st.subheader("Contexte")
-    colonnes = st.columns(2)
-    colonnes[0].metric("Départs de feu", fr(len(feux)))
-    colonnes[1].metric("Grands feux de plus de 100 ha", fr((feux["ha"] > 100).sum()), help="À suivre en moyenne sur 5 ans.")
-
-    with st.expander("Options de la décision et indicateurs à suivre"):
+    with st.expander("Options de la décision et branches de l'arbre"):
         st.markdown(
-            "| Option | Indicateurs à suivre | Pourquoi |\n|---|---|---|\n"
-            "| Prévisions | Nouveau seuil (température, humidité), temps de trajet, taux d'échappement | "
+            "| Option | Branche de l'arbre | Pourquoi |\n|---|---|---|\n"
+            "| Prévisions | Délai d'intervention, puis taux d'échappement | "
             "Savoir où et quand le risque est fort permet de placer les pompiers à l'avance et d'arriver plus vite. |\n"
-            "| Création de points d'eau | Couverture en eau, taux d'échappement | "
+            "| Création de points d'eau | Couverture en eau des massifs, puis taux d'échappement | "
             "De l'eau à proximité permet d'éteindre le feu avant qu'il dépasse 10 ha. |\n"
-            "| Débroussaillement | Grands feux de plus de 100 ha, dégâts aux habitations | "
-            "Moins de végétation : le feu se propage moins vite et atteint moins les maisons. |\n"
-            "| Prévention (patrouilles, fermeture des massifs, sensibilisation) | Départs par mois, heure et cause | "
-            "Moins de départs aux heures et aux mois les plus chargés, là où les feux atteignent le plus souvent 1 ha. |"
+            "| Débroussaillement | Feux touchant les habitations, grands feux de plus de 100 ha | "
+            "Moins de végétation : le feu se propage moins vite et atteint moins les maisons. |"
         )
     with st.expander("Limites"):
         st.markdown(
@@ -574,5 +621,5 @@ def afficher(noms_departements):
         "Sources : BDIFF (feux, dégâts, causes), Météo-France (Météo des forêts, température, humidité), "
         "OpenStreetMap (casernes, points d'eau), SDIS 16, 24 et 86 par PIGMA (points d'eau), OSRM (temps de trajet), "
         "geo.api.gouv.fr (communes, intercommunalités). "
-        "Indicateurs définis dans KPI_fiches.docx."
+        "Arbre et fiches des indicateurs : KPI.pdf."
     )
