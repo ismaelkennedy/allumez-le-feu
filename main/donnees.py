@@ -1,5 +1,6 @@
 """Chargement des données, partagé par la carte et le tableau de bord."""
 
+import base64
 import json
 from pathlib import Path
 
@@ -63,6 +64,24 @@ def charger_contours():
 
 
 @st.cache_data
+def charger_images_apres():
+    """Image Sentinel-2 prise après chaque feu (sources/telecharger_images_apres.py) : {Numéro: (image, date, coins)}.
+    L'image en URL data: avec le type « image/jpeg » : celui que pydeck met (« image/jpg ») n'est pas lu par la carte."""
+    index = DATA / "sentinel" / "images_apres.json"
+    if not index.exists():
+        return {}
+    images = json.loads(index.read_text(encoding="utf-8"))
+    return {
+        int(n): (
+            "data:image/jpeg;base64," + base64.b64encode((DATA / "sentinel" / "apres" / f"{n}.jpg").read_bytes()).decode(),
+            i["date"],
+            i["coins"],
+        )
+        for n, i in images.items()
+    }
+
+
+@st.cache_data
 def charger_meteo_departements():
     """Température maximale et humidité minimale, moyennes des stations de chaque département, jour par jour."""
 
@@ -76,6 +95,18 @@ def charger_meteo_departements():
     meteo = lire("RR-T-Vent", "TX").merge(lire("autres-parametres", "UN"), on=["NUM_POSTE", "AAAAMMJJ"], how="outer")
     meteo["Département"] = meteo["NUM_POSTE"].str[:2]  # les 2 premiers chiffres du numéro de station
     return meteo.groupby(["Département", "AAAAMMJJ"])[["TX", "UN"]].mean().reset_index()
+
+
+@st.cache_data
+def charger_vent():
+    """Vent le plus fort du jour par station : vitesse (FXY, m/s, moyenne sur 10 min) et direction d'où il vient (DXY,
+    degrés depuis le nord). Seules les stations qui mesurent la direction."""
+    colonnes = ["NUM_POSTE", "NOM_USUEL", "LAT", "LON", "AAAAMMJJ", "FXY", "DXY"]
+    fichiers = sorted((DATA / "meteo").glob("Q_*_RR-T-Vent.csv.gz"))
+    if not fichiers:
+        return pd.DataFrame(columns=colonnes)
+    vent = pd.concat(pd.read_csv(f, sep=";", usecols=colonnes, dtype={"NUM_POSTE": str}) for f in fichiers)
+    return vent.dropna(subset=["FXY", "DXY"]).rename(columns={"LAT": "lat", "LON": "lon"})
 
 
 @st.cache_data

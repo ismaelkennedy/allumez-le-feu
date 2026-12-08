@@ -1,6 +1,7 @@
 import calendar
 import json
 from pathlib import Path
+from urllib.parse import quote
 
 import numpy as np
 import pandas as pd
@@ -13,9 +14,11 @@ from donnees import (
     FEUX,
     charger_contours,
     charger_feux,
+    charger_images_apres,
     charger_meteo_departements,
     charger_secours,
     charger_trajets,
+    charger_vent,
 )
 
 ICI = Path(__file__).parent
@@ -32,6 +35,20 @@ EAU = [0, 145, 199]  # points d'eau
 # La région reste visible en dézoomant.
 VUE = {"latitude": 44.88, "longitude": -0.47, "zoom": 7.7}
 TYPES_EAU = {"water_tank": "citerne", "suction_point": "point d'aspiration", "fire_water_pond": "réserve d'eau"}
+# Fond : mosaïque Sentinel-2 sans nuages de 2025 (EOX), sans clé. 10 m par pixel : au-delà du zoom 14, la carte agrandit
+# les tuiles au lieu d'en demander. Streamlit n'accepte qu'une chaîne pour map_style : le style MapLibre passe donc
+# en URL data:.
+FOND_SENTINEL = "data:application/json," + quote(json.dumps({
+    "version": 8,
+    "sources": {"s2": {
+        "type": "raster", "tileSize": 256, "maxzoom": 14,
+        "attribution": "Sentinel-2 cloudless 2025 by EOX (CC BY-NC-SA 4.0)",
+        "tiles": ["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg"],
+    }},
+    "layers": [{"id": "s2", "type": "raster", "source": "s2"}],
+}))
+# D'où vient le vent, par secteur de 45° depuis le nord.
+VENANT = ["du nord", "du nord-est", "de l'est", "du sud-est", "du sud", "du sud-ouest", "de l'ouest", "du nord-ouest"]
 
 st.set_page_config(page_title="Saison feux 2027, SDIS 33", page_icon=":material/local_fire_department:", layout="wide")
 st.html(f"<style>{(ICI / 'style.css').read_text(encoding='utf-8')}</style>")
@@ -62,7 +79,7 @@ def charger_feux_carte():
     # Orange clair en début de mois, rouge sombre en fin de mois : on suit l'évolution des feux jour après jour.
     avancement = (feux.j - 1) / 30
     feux["couleur"] = [[int(229 - 107 * a), int(140 - 124 * a), int(69 - 53 * a), 220] for a in avancement]
-    trajets = charger_trajets()
+    trajets, images = charger_trajets(), charger_images_apres()
     if trajets is not None:
         feux = feux.merge(trajets, on="Code INSEE", how="left")
     feux["info"] = [
@@ -70,6 +87,11 @@ def charger_feux_carte():
         + (
             f"\nCaserne la plus proche : {f['minutes']:.0f} min par la route"
             if trajets is not None and pd.notna(f["minutes"])
+            else ""
+        )
+        + (
+            f"\nImage satellite après le feu : {images[f['Numéro']][1][8:]}/{images[f['Numéro']][1][5:7]}"
+            if f["Numéro"] in images
             else ""
         )
         for _, f in feux.iterrows()
@@ -176,7 +198,9 @@ with carte:
         )
         couche = droite.segmented_control("Zones", [*COUCHES, "Aucune"], default="Aucune")
         # Couches éteintes au départ : la carte s'ouvre sur les feux seuls.
-        afficher = droite.pills("Afficher", ["Casernes", "Points d'eau"], selection_mode="multi", default=[])
+        afficher = droite.pills(
+            "Afficher", ["Après le feu", "Vent", "Casernes", "Points d'eau"], selection_mode="multi", default=[]
+        )
         visibles = du_mois[du_mois.j <= jour].copy()
         visibles["couleur"] = [c[:3] + [255 if j == jour else 80] for c, j in zip(visibles.couleur, visibles.j)]
         du_jour = visibles[visibles.j == jour]
@@ -211,6 +235,41 @@ with carte:
                 )
                 legende(couche, *classes(couche))
 
+        # Image Sentinel-2 prise après chaque feu de Gironde affiché : un carré de 10 km où l'on voit la zone brûlée.
+        apres = []
+        if "Après le feu" in afficher:
+            images = charger_images_apres()
+            for numero in visibles.loc[visibles["Département"] == "33", "Numéro"]:
+                if numero in images:
+                    image, _, coins = images[numero]
+                    # Entre apostrophes : sinon pydeck lit la chaîne comme une expression.
+                    apres.append(pdk.Layer("BitmapLayer", image=f"'{image}'", bounds=coins))
+            if not images:
+                st.caption("Pas d'image après les feux : lance `python sources/telecharger_images_apres.py`.")
+        vent = []
+        if "Vent" in afficher:
+            du_jour_vent = charger_vent().query("AAAAMMJJ == @annee * 10000 + @mois * 100 + @jour")
+            # La flèche part dans le sens où souffle le vent : DXY dit d'où il vient. Angle de deck.gl : sens inverse
+            # des aiguilles d'une montre, et « ↑ » pointe au nord.
+            du_jour_vent = du_jour_vent.assign(
+                fleche="↑",
+                angle=-(du_jour_vent["DXY"] + 180),
+                taille=14 + 2 * du_jour_vent["FXY"],
+                info=[
+                    f"Station {n.title()}\nVent le plus fort du jour : {f * 3.6:.0f} km/h, venant "
+                    f"{VENANT[round(d / 45) % 8]}"
+                    for n, f, d in zip(du_jour_vent["NOM_USUEL"], du_jour_vent["FXY"], du_jour_vent["DXY"])
+                ],
+            )
+            vent.append(
+                pdk.Layer(
+                    "TextLayer", du_jour_vent, get_position=["lon", "lat"], get_text="fleche", get_angle="angle",
+                    get_size="taille", get_color=[255, 255, 255], font_settings={"sdf": True}, outline_width=3,
+                    outline_color=[29, 51, 40], character_set="'auto'", pickable=True,
+                )
+            )
+            if du_jour_vent.empty:
+                st.caption("Pas de mesure du vent ce jour-là : lance `python sources/telecharger_meteo.py`.")
         casernes, points_eau = charger_secours_carte()
         if "Points d'eau" in afficher and points_eau is not None:
             secours.append(
@@ -260,15 +319,16 @@ with carte:
         st.info("Pour afficher les départs de feu, ajoute l'export BDIFF dans data/Incendies.csv (voir sources/README.md).")
 
     region = charger_geo("region-nouvelle-aquitaine")
-    fond, trait = [242, 244, 243], [28, 42, 36]  # carte toujours claire, quel que soit le thème de l'app
-    # Contours en vert pin, pas en rouge : le rouge est réservé aux données (feux, danger élevé).
-    # La Gironde en avant (la commande vient du SDIS 33) : un voile clair, posé tout en haut, estompe les autres
+    fond, trait = [16, 24, 20], [255, 255, 255]  # sur la photo : voile sombre autour de la Gironde, contours blancs
+    # Contours blancs, pas rouges : le rouge est réservé aux données (feux, danger élevé).
+    # La Gironde en avant (la commande vient du SDIS 33) : un voile sombre, posé tout en haut, estompe les autres
     # départements avec leurs feux ; il n'est pas cliquable, les infobulles passent à travers.
     gironde = [d for d in departements["features"] if d["properties"]["code"] == "33"]
     autres = [d for d in departements["features"] if d["properties"]["code"] != "33"]
     st.pydeck_chart(
         pdk.Deck(
             layers=[  # de bas en haut
+                *apres,
                 pdk.Layer("GeoJsonLayer", voile_hors(region), get_fill_color=[*fond, 215]),
                 *zones_fond,
                 *secours,
@@ -276,12 +336,13 @@ with carte:
                 pdk.Layer("GeoJsonLayer", departements, filled=False, get_line_color=[*trait, 140], line_width_min_pixels=1),
                 pdk.Layer("GeoJsonLayer", region, filled=False, get_line_color=trait, line_width_min_pixels=2),
                 *points_feux,
+                *vent,
                 pdk.Layer("GeoJsonLayer", autres, get_fill_color=[*fond, 120], stroked=False),
                 pdk.Layer("GeoJsonLayer", gironde, filled=False, get_line_color=trait, line_width_min_pixels=3),
             ],
             initial_view_state=pdk.ViewState(**VUE, min_zoom=5),
             map_provider="carto",
-            map_style=pdk.map_styles.CARTO_LIGHT,
+            map_style=FOND_SENTINEL,
             # Infobulle en texte simple : les retours à la ligne passent, et aucun nom venu d'un fichier n'est lu comme du HTML.
             tooltip={
                 "text": "{info}",
@@ -301,11 +362,13 @@ with carte:
         "rouge sombre (fin du mois). Les feux du jour choisi sont pleins, ceux des jours précédents estompés."
     )
     st.caption(
+        "Bouton « Après le feu » : pour chaque feu de Gironde de 1 ha ou plus affiché, un carré de 10 km de l'image Sentinel-2 prise après lui (date au survol du feu) ; la zone brûlée y apparaît en brun sombre. "
+        "Flèches blanches : vent le plus fort du jour mesuré par les stations Météo-France, dans le sens où il souffle ; plus la flèche est grande, plus il est fort (vitesse au survol). "
         "Ronds blancs cerclés de vert : casernes de pompiers. Points bleus : points d'eau des massifs (citernes, réserves, "
         "points d'aspiration), sans les poteaux incendie des bourgs. Le temps de trajet affiché au survol "
         "d'un feu est calculé en voiture depuis la caserne la plus proche : ce n'est pas le délai d'intervention réel, "
         "qui compte aussi l'alerte et le départ. Sources : BDIFF (https://bdiff.agriculture.gouv.fr), IGN, Météo-France, "
-        "OpenStreetMap, OSRM, geo.api.gouv.fr, france-geojson. Fond de carte © CARTO, © contributeurs OpenStreetMap. "
+        "OpenStreetMap, OSRM, geo.api.gouv.fr, france-geojson. Fond : Sentinel-2 cloudless 2025 by EOX (Contains modified Copernicus Sentinel data 2025), CC BY-NC-SA 4.0 ; une mosaïque de l'année sans nuages, où les feux de l'été n'apparaissent pas toujours. "
         "Contours des feux : contient des données Copernicus Sentinel modifiées (2025) ; "
         "EFFIS © Union européenne (CC BY 4.0), contours rattachés par nous aux feux de la BDIFF. "
         "Licences et mentions : onglet « Sources et mentions »."
@@ -381,8 +444,10 @@ with mentions:
         "Copernicus (Commission européenne, ESA) | Libre, mention obligatoire |\n"
         "| Contours des feux, quand le nôtre n'est pas fiable | [EFFIS](https://forest-fire.emergency.copernicus.eu)"
         " | Copernicus, JRC (Commission européenne) | CC BY 4.0 |\n"
-        "| Fond de carte Positron | [CARTO](https://carto.com/attributions) | CARTO, données OpenStreetMap | "
-        "© CARTO, © contributeurs OpenStreetMap |"
+        "| Images après les feux | [Sentinel-2 niveau 2A](https://earth-search.aws.element84.com/v1) | "
+        "Copernicus (Commission européenne, ESA) | Libre, mention obligatoire |\n"
+        "| Fond de carte : mosaïque Sentinel-2 sans nuages 2025 | [EOX](https://cloudless.eox.at) | "
+        "EOX IT Services, données Copernicus Sentinel | CC BY-NC-SA 4.0 (usage non commercial) |"
     )
     st.header("Mentions à reproduire")
     st.markdown("À reprendre avec toute copie d'un chiffre, d'un graphique ou de la carte (rapport, diaporama).")
@@ -394,7 +459,7 @@ with mentions:
         "Communes : geo.api.gouv.fr (INSEE, IGN). Contours : france-geojson, d'après l'IGN.\n"
         "Contient des données Copernicus Sentinel modifiées (2025).\n"
         "Contours EFFIS : © Union européenne, CC BY 4.0 ; modifiés : rattachés par nous aux feux de la BDIFF.\n"
-        "Fond de carte : © CARTO, © les contributeurs d'OpenStreetMap.",
+        "Fond de carte : Sentinel-2 cloudless 2025 by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025), CC BY-NC-SA 4.0.",
         language=None,
         wrap_lines=True,
     )

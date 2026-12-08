@@ -1,0 +1,634 @@
+- generic [ref=e2]:
+  - link "Skip to main content" [ref=e3] [cursor=pointer]:
+    - /url: "#stMain"
+  - generic [ref=e4]:
+    - banner [ref=e7]:
+      - button "Main menu" [ref=e12] [cursor=pointer]
+    - main [ref=e5]:
+      - generic [ref=e16]:
+        - heading "Saison feux 2027" [level=1] [ref=e21]
+        - paragraph [ref=e26]: "Aide à la décision pour le SDIS de la Gironde : où concentrer les moyens, et à partir de quel niveau de la Météo des forêts déclencher le dispositif renforcé. Rendu le 11 décembre 2026. Prototype, chiffres à valider."
+        - generic [ref=e28]:
+          - tablist [ref=e29]:
+            - tab [selected] [ref=e30] [cursor=pointer]:
+              - paragraph [ref=e32]: Tableau de bord
+            - tab [ref=e34] [cursor=pointer]:
+              - paragraph [ref=e36]: Carte
+            - tab [ref=e37] [cursor=pointer]:
+              - paragraph [ref=e39]: Méthode et données
+            - tab [ref=e40] [cursor=pointer]:
+              - paragraph [ref=e42]: Sources et mentions
+          - tabpanel "Tableau de bord" [ref=e43]:
+            - generic [ref=e44]:
+              - paragraph [ref=e49]:
+                - text: Dans les forêts de pins de Gironde, très fréquentées l'été,
+                - strong [ref=e50]: dans quels massifs
+                - text: et
+                - strong [ref=e51]: à quel niveau de danger
+                - text: un départ de feu risque-t-il le plus de devenir géant, et comment le SDIS 33 peut-il adapter son
+                - strong [ref=e52]: intervention
+                - text: et sa
+                - strong [ref=e53]: prévention
+                - text: pour l'arrêter
+                - strong [ref=e54]: avant 1 hectare
+                - text: "?"
+              - generic [ref=e56]:
+                - generic [ref=e60]:
+                  - generic [ref=e61]:
+                    - paragraph [ref=e64]: Territoire
+                    - button "Help for Territoire" [ref=e68] [cursor=pointer]
+                  - group [ref=e73]:
+                    - combobox "Territoire" [ref=e74]: Gironde
+                    - button "Open" [ref=e75] [cursor=pointer]
+                - generic [ref=e82]:
+                  - generic [ref=e83]:
+                    - paragraph [ref=e86]: Année
+                    - button "Help for Année" [ref=e90] [cursor=pointer]
+                  - group [ref=e95]:
+                    - combobox "Année" [ref=e96]: "2025"
+                    - button "Open" [ref=e97] [cursor=pointer]
+              - heading "Arbre des KPI" [level=2] [ref=e107]
+              - 'heading "KPI de décision : surface brûlée rapportée à la météo" [level=3] [ref=e112]'
+              - paragraph [ref=e117]: Q3. Les dégâts diminuent-ils réellement, à météo égale ?
+              - generic [ref=e119]:
+                - generic [ref=e121]:
+                  - generic [ref=e126]:
+                    - generic [ref=e127]:
+                      - paragraph [ref=e130]: Surface brûlée par jour de danger élevé
+                      - button "Help for Surface brûlée par jour de danger élevé" [ref=e134] [cursor=pointer]
+                    - paragraph [ref=e140]: 29,8 ha
+                  - generic [ref=e145]:
+                    - paragraph [ref=e149]: Surface brûlée de juin à septembre
+                    - paragraph [ref=e152]: 119 ha
+                  - generic [ref=e157]:
+                    - generic [ref=e158]:
+                      - paragraph [ref=e161]: Jours de danger élevé ou très élevé
+                      - button "Help for Jours de danger élevé ou très élevé" [ref=e165] [cursor=pointer]
+                    - paragraph [ref=e171]: "4"
+                - paragraph [ref=e176]:
+                  - strong [ref=e177]: Contexte
+                  - text: (ne se pilote pas, mais explique le KPI de décision)
+                - generic [ref=e179]:
+                  - generic [ref=e184]:
+                    - generic [ref=e185]:
+                      - paragraph [ref=e188]: Nombre de départs de feu
+                      - button "Help for Nombre de départs de feu" [ref=e192] [cursor=pointer]
+                    - paragraph [ref=e198]: "129"
+                  - generic [ref=e203]:
+                    - generic [ref=e204]:
+                      - paragraph [ref=e207]: Feux par jour de danger élevé
+                      - button "Help for Feux par jour de danger élevé" [ref=e211] [cursor=pointer]
+                    - paragraph [ref=e217]: 2,0
+                - paragraph [ref=e224]: "Jours sans niveau publié exclus, avec leurs feux. Seulement 4 jours de danger élevé : ratio fragile, à suivre sur plusieurs saisons. 97 % des surfaces sont estimées, pas mesurées ; 0 feux sans surface, exclus."
+              - heading "KPI de pilotage" [level=3] [ref=e229]
+              - paragraph [ref=e234]: "Surface brûlée ≈ départs × taux d'échappement × surface moyenne d'un feu de plus de 10 ha : 129 × 2,3 % × 19 ha ≈ 57 ha, sur 130 ha brûlés dans l'année. Délai d'intervention = alerte → départ + départ → arrivée."
+              - generic [ref=e236]:
+                - generic [ref=e240]:
+                  - generic [ref=e243]:
+                    - generic [ref=e244]:
+                      - paragraph [ref=e247]: Taux d'échappement
+                      - button "Help for Taux d'échappement" [ref=e251] [cursor=pointer]
+                    - paragraph [ref=e257]: 2,3 %
+                  - paragraph [ref=e262]: "Q1 · 3 feux de plus de 10 ha · options : prévisions, points d'eau"
+                  - list [ref=e267]:
+                    - listitem [ref=e268]:
+                      - text: "Feux maîtrisés, éteints à moins de 1 ha :"
+                      - strong [ref=e269]: 79 %
+                    - listitem [ref=e270]:
+                      - text: "Grands feux de plus de 100 ha :"
+                      - strong [ref=e271]: "0"
+                - generic [ref=e275]:
+                  - generic [ref=e278]:
+                    - generic [ref=e279]:
+                      - paragraph [ref=e282]: Délai d'intervention
+                      - button "Help for Délai d'intervention" [ref=e286] [cursor=pointer]
+                    - paragraph [ref=e292]: —
+                  - paragraph [ref=e297]: "Q1 · non mesuré, données du SDIS · option : prévisions"
+                  - list [ref=e302]:
+                    - listitem [ref=e303]: "Alerte → départ : données du SDIS"
+                    - listitem [ref=e304]:
+                      - text: "Départ → arrivée :"
+                      - strong [ref=e305]: 11 min
+                      - text: (trajet estimé)
+                - generic [ref=e309]:
+                  - generic [ref=e312]:
+                    - generic [ref=e313]:
+                      - paragraph [ref=e316]: Couverture en eau des massifs
+                      - button "Help for Couverture en eau des massifs" [ref=e320] [cursor=pointer]
+                    - paragraph [ref=e326]: 31 %
+                  - paragraph [ref=e331]: "Q2 · part des feux, pas de la forêt · option : création de points d'eau"
+                  - list [ref=e336]:
+                    - listitem [ref=e337]:
+                      - text: "Points d'eau à proximité des feux :"
+                      - strong [ref=e338]: 3,7 km
+                      - text: en médiane
+                - generic [ref=e342]:
+                  - generic [ref=e345]:
+                    - generic [ref=e346]:
+                      - paragraph [ref=e349]: Feux touchant les habitations
+                      - button "Help for Feux touchant les habitations" [ref=e353] [cursor=pointer]
+                    - paragraph [ref=e359]: "0"
+                  - paragraph [ref=e364]: "Q3 · 0,0 % des départs · option : débroussaillement"
+                  - list [ref=e369]:
+                    - listitem [ref=e370]:
+                      - text: "Bâtiments détruits :"
+                      - strong [ref=e371]: "0"
+                      - text: ", endommagés :"
+                      - strong [ref=e372]: "0"
+                    - listitem [ref=e373]:
+                      - text: "Décès :"
+                      - strong [ref=e374]: "0"
+              - generic [ref=e376]:
+                - generic [ref=e378]:
+                  - paragraph [ref=e383]:
+                    - strong [ref=e384]: "À 20 min ou plus de la caserne, 50 % des feux atteignent 1 ha, contre 13 % à moins de 10 min de la caserne (seulement 10 feux à 20 min ou plus de la caserne : à confirmer)"
+                  - generic [ref=e387]:
+                    - generic [ref=e389]:
+                      - 'button "Show data: Graphique en barres : À 20 min ou plus de la caserne, 50 % des feux atteignent 1 ha, contre 13 % à moins de 10 min de la caserne (seulement 10 feux à 20 min ou plus de la caserne : à confirmer)" [ref=e392] [cursor=pointer]'
+                      - 'button "Download as PNG: Graphique en barres : À 20 min ou plus de la caserne, 50 % des feux atteignent 1 ha, contre 13 % à moins de 10 min de la caserne (seulement 10 feux à 20 min ou plus de la caserne : à confirmer)" [ref=e398] [cursor=pointer]'
+                      - 'button "Copy Vega-Lite spec: Graphique en barres : À 20 min ou plus de la caserne, 50 % des feux atteignent 1 ha, contre 13 % à moins de 10 min de la caserne (seulement 10 feux à 20 min ou plus de la caserne : à confirmer)" [ref=e404] [cursor=pointer]'
+                      - 'button "Fullscreen: Graphique en barres : À 20 min ou plus de la caserne, 50 % des feux atteignent 1 ha, contre 13 % à moins de 10 min de la caserne (seulement 10 feux à 20 min ou plus de la caserne : à confirmer)" [ref=e410] [cursor=pointer]'
+                    - 'generic "Graphique en barres : À 20 min ou plus de la caserne, 50 % des feux atteignent 1 ha, contre 13 % à moins de 10 min de la caserne (seulement 10 feux à 20 min ou plus de la caserne : à confirmer)" [ref=e414]':
+                      - img [ref=e415]:
+                        - generic [ref=e420]:
+                          - 'generic "X-axis for a discrete scale with 3 values: moins de 10 min (54 feux), 10 à 20 min (65 feux), 20 min ou plus (10 feux)" [ref=e424]':
+                            - generic [ref=e426]:
+                              - generic:
+                                - generic: moins de 10 min (54 feux)
+                                - generic: 10 à 20 min (65 feux)
+                                - generic: 20 min ou plus (10 feux)
+                          - generic "Y-axis titled 'Feux de 1 ha ou plus' for a linear scale with values from 0% to 50%" [ref=e427]:
+                            - generic [ref=e429]:
+                              - generic:
+                                - generic: 0%
+                                - generic: 10%
+                                - generic: 20%
+                                - generic: 30%
+                                - generic: 40%
+                                - generic: 50%
+                              - generic: Feux de 1 ha ou plus
+                          - generic [ref=e430]:
+                            - 'generic "categorie: moins de 10 min (54 feux); Feux de 1 ha ou plus: 13%; couleur: #b9c0b7; : moins de 10 min (54 feux)" [ref=e431]'
+                            - 'generic "categorie: 10 à 20 min (65 feux); Feux de 1 ha ou plus: 23%; couleur: #b9c0b7; : 10 à 20 min (65 feux)" [ref=e432]'
+                            - 'generic "categorie: 20 min ou plus (10 feux); Feux de 1 ha ou plus: 50%; couleur: #b9c0b7; : 20 min ou plus (10 feux)" [ref=e433]'
+                  - paragraph [ref=e438]: "Départ → arrivée : trajet en voiture par la route depuis la caserne la plus proche du centre de la commune (OSRM), sans l'alerte ni le départ."
+                - generic [ref=e440]:
+                  - paragraph [ref=e445]:
+                    - strong [ref=e446]: À 5 km ou plus d'un point d'eau de massif, 18 % des feux atteignent 1 ha, contre 25 % à moins de 2 km d'un point d'eau de massif
+                  - generic [ref=e449]:
+                    - generic [ref=e451]:
+                      - 'button "Show data: Graphique en barres : À 5 km ou plus d''un point d''eau de massif, 18 % des feux atteignent 1 ha, contre 25 % à moins de 2 km d''un point d''eau de massif" [ref=e454] [cursor=pointer]'
+                      - 'button "Download as PNG: Graphique en barres : À 5 km ou plus d''un point d''eau de massif, 18 % des feux atteignent 1 ha, contre 25 % à moins de 2 km d''un point d''eau de massif" [ref=e460] [cursor=pointer]'
+                      - 'button "Copy Vega-Lite spec: Graphique en barres : À 5 km ou plus d''un point d''eau de massif, 18 % des feux atteignent 1 ha, contre 25 % à moins de 2 km d''un point d''eau de massif" [ref=e466] [cursor=pointer]'
+                      - 'button "Fullscreen: Graphique en barres : À 5 km ou plus d''un point d''eau de massif, 18 % des feux atteignent 1 ha, contre 25 % à moins de 2 km d''un point d''eau de massif" [ref=e472] [cursor=pointer]'
+                    - 'generic "Graphique en barres : À 5 km ou plus d''un point d''eau de massif, 18 % des feux atteignent 1 ha, contre 25 % à moins de 2 km d''un point d''eau de massif" [ref=e476]':
+                      - img [ref=e477]:
+                        - generic [ref=e482]:
+                          - 'generic "X-axis for a discrete scale with 3 values: moins de 2 km (40 feux), 2 à 5 km (50 feux), 5 km ou plus (39 feux)" [ref=e486]':
+                            - generic [ref=e488]:
+                              - generic:
+                                - generic: moins de 2 km (40 feux)
+                                - generic: 2 à 5 km (50 feux)
+                                - generic: 5 km ou plus (39 feux)
+                          - generic "Y-axis titled 'Feux de 1 ha ou plus' for a linear scale with values from 0% to 26%" [ref=e489]:
+                            - generic [ref=e491]:
+                              - generic:
+                                - generic: 0%
+                                - generic: 5%
+                                - generic: 10%
+                                - generic: 15%
+                                - generic: 20%
+                                - generic: 25%
+                              - generic: Feux de 1 ha ou plus
+                          - generic [ref=e492]:
+                            - 'generic "categorie: moins de 2 km (40 feux); Feux de 1 ha ou plus: 25%; couleur: #b9c0b7; : moins de 2 km (40 feux)" [ref=e493]'
+                            - 'generic "categorie: 2 à 5 km (50 feux); Feux de 1 ha ou plus: 20%; couleur: #b9c0b7; : 2 à 5 km (50 feux)" [ref=e494]'
+                            - 'generic "categorie: 5 km ou plus (39 feux); Feux de 1 ha ou plus: 18%; couleur: #b71c1c; : 5 km ou plus (39 feux)" [ref=e495]'
+                  - paragraph [ref=e500]: Points d'eau d'OpenStreetMap, incomplet en forêt, et ceux publiés par les SDIS de Charente, Dordogne et Vienne ; le SDIS de la Gironde ne publie pas les siens. Ne pas comparer les départements entre eux sur ce point.
+              - paragraph [ref=e505]:
+                - strong [ref=e506]: Où créer des points d'eau en priorité ? 65 communes ont eu un départ de feu à 2 km ou plus d'un point d'eau de massif, celles aux feux les plus étendus d'abord
+              - generic [ref=e511]:
+                - button "Show/hide columns" [ref=e515] [cursor=pointer]
+                - button "Download as CSV" [ref=e521] [cursor=pointer]
+                - button "Search" [ref=e527] [cursor=pointer]
+                - button "Fullscreen" [ref=e533] [cursor=pointer]
+              - heading "Analyses complémentaires" [level=2] [ref=e549]
+              - 'heading "Massifs : où les départs de feu atteignent-ils 1 ha ?" [level=3] [ref=e554]':
+                - text: "Massifs : où les départs de feu atteignent-ils 1 ha ?"
+                - generic [ref=e555]:
+                  - link "Link to heading":
+                    - /url: "#massifs-ou-les-departs-de-feu-atteignent-ils-1-ha"
+              - paragraph [ref=e560]:
+                - strong [ref=e561]: "CA du Bassin d'Arcachon Nord (COBAN) : 6 feux de 1 ha ou plus sur 14 départs, le plus de feux de 1 ha ou plus parmi 26 intercommunalités touchées"
+              - generic [ref=e566]:
+                - button "Show/hide columns" [ref=e570] [cursor=pointer]
+                - button "Download as CSV" [ref=e576] [cursor=pointer]
+                - button "Search" [ref=e582] [cursor=pointer]
+                - button "Fullscreen" [ref=e588] [cursor=pointer]
+              - paragraph [ref=e604]: "Massif approché par l'intercommunalité de la commune (geo.api.gouv.fr) : la liste des massifs DFCI est à demander au SDIS ou à la DFCI. Intercommunalités triées par nombre de feux de 1 ha ou plus, les 15 premières."
+              - 'heading "Prévention : quand et pourquoi les feux partent-ils ?" [level=3] [ref=e609]':
+                - text: "Prévention : quand et pourquoi les feux partent-ils ?"
+                - generic [ref=e610]:
+                  - link "Link to heading":
+                    - /url: "#prevention-quand-et-pourquoi-les-feux-partent-ils"
+              - generic [ref=e612]:
+                - generic [ref=e614]:
+                  - paragraph [ref=e619]:
+                    - strong [ref=e620]: "Juil. et août : 67 % des départs"
+                  - generic [ref=e623]:
+                    - generic [ref=e625]:
+                      - 'button "Show data: Graphique en barres : Juil. et août : 67 % des départs" [ref=e628] [cursor=pointer]'
+                      - 'button "Download as PNG: Graphique en barres : Juil. et août : 67 % des départs" [ref=e634] [cursor=pointer]'
+                      - 'button "Copy Vega-Lite spec: Graphique en barres : Juil. et août : 67 % des départs" [ref=e640] [cursor=pointer]'
+                      - 'button "Fullscreen: Graphique en barres : Juil. et août : 67 % des départs" [ref=e646] [cursor=pointer]'
+                    - 'generic "Graphique en barres : Juil. et août : 67 % des départs" [ref=e650]':
+                      - img [ref=e651]:
+                        - generic [ref=e656]:
+                          - generic "X-axis titled 'Départs de feu' for a linear scale with values from 0 to 55" [ref=e660]:
+                            - generic [ref=e662]:
+                              - generic:
+                                - generic: "0"
+                                - generic: "10"
+                                - generic: "20"
+                                - generic: "30"
+                                - generic: "40"
+                                - generic: "50"
+                              - generic: Départs de feu
+                          - 'generic "Y-axis for a discrete scale with 12 values: janv., févr., mars, avr., mai, ending with déc." [ref=e663]':
+                            - generic [ref=e665]:
+                              - generic:
+                                - generic: janv.
+                                - generic: févr.
+                                - generic: mars
+                                - generic: avr.
+                                - generic: mai
+                                - generic: juin
+                                - generic: juil.
+                                - generic: août
+                                - generic: sept.
+                                - generic: oct.
+                                - generic: nov.
+                                - generic: déc.
+                          - generic [ref=e666]:
+                            - 'generic "Départs de feu: 0; categorie: janv.; couleur: #b9c0b7; : janv."'
+                            - 'generic "Départs de feu: 1; categorie: févr.; couleur: #b9c0b7; : févr." [ref=e667]'
+                            - 'generic "Départs de feu: 5; categorie: mars; couleur: #b9c0b7; : mars" [ref=e668]'
+                            - 'generic "Départs de feu: 10; categorie: avr.; couleur: #b9c0b7; : avr." [ref=e669]'
+                            - 'generic "Départs de feu: 3; categorie: mai; couleur: #b9c0b7; : mai" [ref=e670]'
+                            - 'generic "Départs de feu: 11; categorie: juin; couleur: #b9c0b7; : juin" [ref=e671]'
+                            - 'generic "Départs de feu: 32; categorie: juil.; couleur: #b71c1c; : juil." [ref=e672]'
+                            - 'generic "Départs de feu: 55; categorie: août; couleur: #b71c1c; : août" [ref=e673]'
+                            - 'generic "Départs de feu: 4; categorie: sept.; couleur: #b9c0b7; : sept." [ref=e674]'
+                            - 'generic "Départs de feu: 6; categorie: oct.; couleur: #b9c0b7; : oct." [ref=e675]'
+                            - 'generic "Départs de feu: 1; categorie: nov.; couleur: #b9c0b7; : nov." [ref=e676]'
+                            - 'generic "Départs de feu: 1; categorie: déc.; couleur: #b9c0b7; : déc." [ref=e677]'
+                - generic [ref=e679]:
+                  - paragraph [ref=e684]:
+                    - strong [ref=e685]: "13 h à 18 h : 47 % des départs"
+                  - generic [ref=e688]:
+                    - generic [ref=e690]:
+                      - 'button "Show data: Graphique en barres : 13 h à 18 h : 47 % des départs" [ref=e693] [cursor=pointer]'
+                      - 'button "Download as PNG: Graphique en barres : 13 h à 18 h : 47 % des départs" [ref=e699] [cursor=pointer]'
+                      - 'button "Copy Vega-Lite spec: Graphique en barres : 13 h à 18 h : 47 % des départs" [ref=e705] [cursor=pointer]'
+                      - 'button "Fullscreen: Graphique en barres : 13 h à 18 h : 47 % des départs" [ref=e711] [cursor=pointer]'
+                    - 'generic "Graphique en barres : 13 h à 18 h : 47 % des départs" [ref=e715]':
+                      - img [ref=e716]:
+                        - generic [ref=e721]:
+                          - generic "X-axis titled 'Départs de feu' for a linear scale with values from 0 to 60" [ref=e725]:
+                            - generic [ref=e727]:
+                              - generic:
+                                - generic: "0"
+                                - generic: "10"
+                                - generic: "20"
+                                - generic: "30"
+                                - generic: "40"
+                                - generic: "50"
+                                - generic: "60"
+                              - generic: Départs de feu
+                          - 'generic "Y-axis for a discrete scale with 6 values: 0 h à 6 h, 6 h à 10 h, 10 h à 13 h, 13 h à 18 h, 18 h à 22 h, 22 h à 24 h" [ref=e728]':
+                            - generic [ref=e730]:
+                              - generic:
+                                - generic: 0 h à 6 h
+                                - generic: 6 h à 10 h
+                                - generic: 10 h à 13 h
+                                - generic: 13 h à 18 h
+                                - generic: 18 h à 22 h
+                                - generic: 22 h à 24 h
+                          - generic [ref=e731]:
+                            - 'generic "Départs de feu: 15; categorie: 0 h à 6 h; couleur: #b9c0b7; : 0 h à 6 h" [ref=e732]'
+                            - 'generic "Départs de feu: 13; categorie: 6 h à 10 h; couleur: #b9c0b7; : 6 h à 10 h" [ref=e733]'
+                            - 'generic "Départs de feu: 10; categorie: 10 h à 13 h; couleur: #b9c0b7; : 10 h à 13 h" [ref=e734]'
+                            - 'generic "Départs de feu: 60; categorie: 13 h à 18 h; couleur: #b71c1c; : 13 h à 18 h" [ref=e735]'
+                            - 'generic "Départs de feu: 22; categorie: 18 h à 22 h; couleur: #b9c0b7; : 18 h à 22 h" [ref=e736]'
+                            - 'generic "Départs de feu: 9; categorie: 22 h à 24 h; couleur: #b9c0b7; : 22 h à 24 h" [ref=e737]'
+                - generic [ref=e739]:
+                  - paragraph [ref=e744]:
+                    - strong [ref=e745]: "Malveillance : première cause connue (20 départs), 52 % de causes inconnues"
+                  - generic [ref=e748]:
+                    - generic [ref=e750]:
+                      - 'button "Show data: Graphique en barres : Malveillance : première cause connue (20 départs), 52 % de causes inconnues" [ref=e753] [cursor=pointer]'
+                      - 'button "Download as PNG: Graphique en barres : Malveillance : première cause connue (20 départs), 52 % de causes inconnues" [ref=e759] [cursor=pointer]'
+                      - 'button "Copy Vega-Lite spec: Graphique en barres : Malveillance : première cause connue (20 départs), 52 % de causes inconnues" [ref=e765] [cursor=pointer]'
+                      - 'button "Fullscreen: Graphique en barres : Malveillance : première cause connue (20 départs), 52 % de causes inconnues" [ref=e771] [cursor=pointer]'
+                    - 'generic "Graphique en barres : Malveillance : première cause connue (20 départs), 52 % de causes inconnues" [ref=e775]':
+                      - img [ref=e776]:
+                        - generic [ref=e781]:
+                          - generic "X-axis titled 'Départs de feu' for a linear scale with values from 0 to 70" [ref=e785]:
+                            - generic [ref=e787]:
+                              - generic:
+                                - generic: "0"
+                                - generic: "10"
+                                - generic: "20"
+                                - generic: "30"
+                                - generic: "40"
+                                - generic: "50"
+                                - generic: "60"
+                                - generic: "70"
+                              - generic: Départs de feu
+                          - 'generic "Y-axis for a discrete scale with 6 values: Inconnue, Malveillance, Naturelle, Accidentelle, Involontaire (particulier), Involontaire (travaux)" [ref=e788]':
+                            - generic [ref=e790]:
+                              - generic:
+                                - generic: Inconnue
+                                - generic: Malveillance
+                                - generic: Naturelle
+                                - generic: Accidentelle
+                                - generic: Involontaire (particulier)
+                                - generic: Involontaire (travaux)
+                          - generic [ref=e791]:
+                            - 'generic "Départs de feu: 67; categorie: Inconnue; couleur: #b9c0b7; : Inconnue" [ref=e792]'
+                            - 'generic "Départs de feu: 20; categorie: Malveillance; couleur: #b71c1c; : Malveillance" [ref=e793]'
+                            - 'generic "Départs de feu: 16; categorie: Naturelle; couleur: #b9c0b7; : Naturelle" [ref=e794]'
+                            - 'generic "Départs de feu: 11; categorie: Accidentelle; couleur: #b9c0b7; : Accidentelle" [ref=e795]'
+                            - 'generic "Départs de feu: 8; categorie: Involontaire (particulier); couleur: #b9c0b7; : Involontaire (particulier)" [ref=e796]'
+                            - 'generic "Départs de feu: 7; categorie: Involontaire (travaux); couleur: #b9c0b7; : Involontaire (travaux)" [ref=e797]'
+              - paragraph [ref=e802]: "Heure et jour de la première alerte (BDIFF). 18 % des départs ont lieu le samedi ou le dimanche, contre 29 % (2 jours sur 7) s'ils étaient répartis au hasard. Cause déclarée dans la BDIFF (« Nature »). Aucune donnée ouverte ne mesure la fréquentation des massifs : les mois et les heures des départs en donnent une idée, pour placer les patrouilles, fermer les massifs et cibler la sensibilisation."
+              - 'heading "Végétation : qu''est-ce qui brûle ?" [level=3] [ref=e807]':
+                - text: "Végétation : qu'est-ce qui brûle ?"
+                - generic [ref=e808]:
+                  - link "Link to heading":
+                    - /url: "#vegetation-qu-est-ce-qui-brule"
+              - paragraph [ref=e813]:
+                - strong [ref=e814]: "Forêt : 88 % de la surface brûlée"
+              - generic [ref=e817]:
+                - generic [ref=e819]:
+                  - 'button "Show data: Graphique en barres : Forêt : 88 % de la surface brûlée" [ref=e822] [cursor=pointer]'
+                  - 'button "Download as PNG: Graphique en barres : Forêt : 88 % de la surface brûlée" [ref=e828] [cursor=pointer]'
+                  - 'button "Copy Vega-Lite spec: Graphique en barres : Forêt : 88 % de la surface brûlée" [ref=e834] [cursor=pointer]'
+                  - 'button "Fullscreen: Graphique en barres : Forêt : 88 % de la surface brûlée" [ref=e840] [cursor=pointer]'
+                - 'generic "Graphique en barres : Forêt : 88 % de la surface brûlée" [ref=e844]':
+                  - img [ref=e845]:
+                    - generic [ref=e850]:
+                      - generic "X-axis titled 'Hectares brûlés' for a linear scale with values from 0 to 120" [ref=e854]:
+                        - generic [ref=e856]:
+                          - generic:
+                            - generic: "0"
+                            - generic: "20"
+                            - generic: "40"
+                            - generic: "60"
+                            - generic: "80"
+                            - generic: "100"
+                            - generic: "120"
+                          - generic: Hectares brûlés
+                      - 'generic "Y-axis for a discrete scale with 3 values: Forêt, Espaces naturels hors forêt, Surfaces agricoles" [ref=e857]':
+                        - generic [ref=e859]:
+                          - generic:
+                            - generic: Forêt
+                            - generic: Espaces naturels hors forêt
+                            - generic: Surfaces agricoles
+                      - generic [ref=e860]:
+                        - 'generic "Hectares brûlés: 115; categorie: Forêt; couleur: #b71c1c; : Forêt" [ref=e861]'
+                        - 'generic "Hectares brûlés: 15; categorie: Espaces naturels hors forêt; couleur: #b9c0b7; : Espaces naturels hors forêt" [ref=e862]'
+                        - 'generic "Hectares brûlés: 1; categorie: Surfaces agricoles; couleur: #b9c0b7; : Surfaces agricoles" [ref=e863]'
+              - paragraph [ref=e868]: "Répartition déclarée dans la BDIFF. Le type d'arbres touchés (pins, feuillus) n'y est pas renseigné, et la BD Forêt de l'IGN, qui le donne, date de 2009 en Gironde : elle n'est pas utilisée."
+              - 'heading "Niveau de danger : à quel niveau un départ de feu devient-il grand ?" [level=3] [ref=e873]':
+                - text: "Niveau de danger : à quel niveau un départ de feu devient-il grand ?"
+                - generic [ref=e874]:
+                  - link "Link to heading":
+                    - /url: "#niveau-de-danger-a-quel-niveau-un-depart-de-feu-devient-il-grand"
+              - paragraph [ref=e879]: "Feux de plus de 10 ha : 2 au niveau 2 modéré, 1 au niveau 3 élevé. Feux géants de plus de 100 ha : aucun."
+              - generic [ref=e881]:
+                - generic [ref=e883]:
+                  - paragraph [ref=e888]:
+                    - strong [ref=e889]: "Au niveau 3 élevé, 25 % des feux atteignent 1 ha, contre 10 % au niveau 1 faible (seulement 8 feux au niveau 3 élevé : à confirmer)"
+                  - generic [ref=e892]:
+                    - generic [ref=e894]:
+                      - 'button "Show data: Graphique en barres : Au niveau 3 élevé, 25 % des feux atteignent 1 ha, contre 10 % au niveau 1 faible (seulement 8 feux au niveau 3 élevé : à confirmer)" [ref=e897] [cursor=pointer]'
+                      - 'button "Download as PNG: Graphique en barres : Au niveau 3 élevé, 25 % des feux atteignent 1 ha, contre 10 % au niveau 1 faible (seulement 8 feux au niveau 3 élevé : à confirmer)" [ref=e903] [cursor=pointer]'
+                      - 'button "Copy Vega-Lite spec: Graphique en barres : Au niveau 3 élevé, 25 % des feux atteignent 1 ha, contre 10 % au niveau 1 faible (seulement 8 feux au niveau 3 élevé : à confirmer)" [ref=e909] [cursor=pointer]'
+                      - 'button "Fullscreen: Graphique en barres : Au niveau 3 élevé, 25 % des feux atteignent 1 ha, contre 10 % au niveau 1 faible (seulement 8 feux au niveau 3 élevé : à confirmer)" [ref=e915] [cursor=pointer]'
+                    - 'generic "Graphique en barres : Au niveau 3 élevé, 25 % des feux atteignent 1 ha, contre 10 % au niveau 1 faible (seulement 8 feux au niveau 3 élevé : à confirmer)" [ref=e919]':
+                      - img [ref=e920]:
+                        - generic [ref=e925]:
+                          - 'generic "X-axis for a discrete scale with 3 values: 1 faible (31 feux), 2 modéré (64 feux), 3 élevé (8 feux)" [ref=e929]':
+                            - generic [ref=e931]:
+                              - generic:
+                                - generic: 1 faible (31 feux)
+                                - generic: 2 modéré (64 feux)
+                                - generic: 3 élevé (8 feux)
+                          - generic "Y-axis titled 'Feux de 1 ha ou plus' for a linear scale with values from 0% to 26%" [ref=e932]:
+                            - generic [ref=e934]:
+                              - generic:
+                                - generic: 0%
+                                - generic: 5%
+                                - generic: 10%
+                                - generic: 15%
+                                - generic: 20%
+                                - generic: 25%
+                              - generic: Feux de 1 ha ou plus
+                          - generic [ref=e935]:
+                            - 'generic "categorie: 1 faible (31 feux); Feux de 1 ha ou plus: 10%; couleur: #b9c0b7; : 1 faible (31 feux)" [ref=e936]'
+                            - 'generic "categorie: 2 modéré (64 feux); Feux de 1 ha ou plus: 25%; couleur: #b9c0b7; : 2 modéré (64 feux)" [ref=e937]'
+                            - 'generic "categorie: 3 élevé (8 feux); Feux de 1 ha ou plus: 25%; couleur: #b9c0b7; : 3 élevé (8 feux)" [ref=e938]'
+                - generic [ref=e940]:
+                  - paragraph [ref=e945]:
+                    - strong [ref=e946]: "Niveau 2 modéré : 1,73 départ de feu par jour, contre 0,39 au niveau 1 faible"
+                  - generic [ref=e949]:
+                    - generic [ref=e951]:
+                      - 'button "Show data: Graphique en barres : Niveau 2 modéré : 1,73 départ de feu par jour, contre 0,39 au niveau 1 faible" [ref=e954] [cursor=pointer]'
+                      - 'button "Download as PNG: Graphique en barres : Niveau 2 modéré : 1,73 départ de feu par jour, contre 0,39 au niveau 1 faible" [ref=e960] [cursor=pointer]'
+                      - 'button "Copy Vega-Lite spec: Graphique en barres : Niveau 2 modéré : 1,73 départ de feu par jour, contre 0,39 au niveau 1 faible" [ref=e966] [cursor=pointer]'
+                      - 'button "Fullscreen: Graphique en barres : Niveau 2 modéré : 1,73 départ de feu par jour, contre 0,39 au niveau 1 faible" [ref=e972] [cursor=pointer]'
+                    - 'generic "Graphique en barres : Niveau 2 modéré : 1,73 départ de feu par jour, contre 0,39 au niveau 1 faible" [ref=e976]':
+                      - img [ref=e977]:
+                        - generic [ref=e982]:
+                          - 'generic "X-axis for a discrete scale with 2 values: 1 faible (79 jours), 2 modéré (37 jours)" [ref=e986]':
+                            - generic [ref=e988]:
+                              - generic:
+                                - generic: 1 faible (79 jours)
+                                - generic: 2 modéré (37 jours)
+                          - generic "Y-axis titled 'Départs de feu' for a linear scale with values from 0.00 to 1.80" [ref=e989]:
+                            - generic [ref=e991]:
+                              - generic:
+                                - generic: "0.00"
+                                - generic: "0.20"
+                                - generic: "0.40"
+                                - generic: "0.60"
+                                - generic: "0.80"
+                                - generic: "1.00"
+                                - generic: "1.20"
+                                - generic: "1.40"
+                                - generic: "1.60"
+                                - generic: "1.80"
+                              - generic: Départs de feu
+                          - generic [ref=e992]:
+                            - 'generic "categorie: 1 faible (79 jours); Départs de feu: 0.39; couleur: #b9c0b7; : 1 faible (79 jours)" [ref=e993]'
+                            - 'generic "categorie: 2 modéré (37 jours); Départs de feu: 1.73; couleur: #b71c1c; : 2 modéré (37 jours)" [ref=e994]'
+                - generic [ref=e996]:
+                  - paragraph [ref=e1001]:
+                    - strong [ref=e1002]: "Niveau 2 modéré : 2,3 ha brûlés par jour, contre 0,2 au niveau 1 faible"
+                  - generic [ref=e1005]:
+                    - generic [ref=e1007]:
+                      - 'button "Show data: Graphique en barres : Niveau 2 modéré : 2,3 ha brûlés par jour, contre 0,2 au niveau 1 faible" [ref=e1010] [cursor=pointer]'
+                      - 'button "Download as PNG: Graphique en barres : Niveau 2 modéré : 2,3 ha brûlés par jour, contre 0,2 au niveau 1 faible" [ref=e1016] [cursor=pointer]'
+                      - 'button "Copy Vega-Lite spec: Graphique en barres : Niveau 2 modéré : 2,3 ha brûlés par jour, contre 0,2 au niveau 1 faible" [ref=e1022] [cursor=pointer]'
+                      - 'button "Fullscreen: Graphique en barres : Niveau 2 modéré : 2,3 ha brûlés par jour, contre 0,2 au niveau 1 faible" [ref=e1028] [cursor=pointer]'
+                    - 'generic "Graphique en barres : Niveau 2 modéré : 2,3 ha brûlés par jour, contre 0,2 au niveau 1 faible" [ref=e1032]':
+                      - img [ref=e1033]:
+                        - generic [ref=e1038]:
+                          - 'generic "X-axis for a discrete scale with 2 values: 1 faible (79 jours), 2 modéré (37 jours)" [ref=e1042]':
+                            - generic [ref=e1044]:
+                              - generic:
+                                - generic: 1 faible (79 jours)
+                                - generic: 2 modéré (37 jours)
+                          - generic "Y-axis titled 'Hectares brûlés' for a linear scale with values from 0.0 to 2.4" [ref=e1045]:
+                            - generic [ref=e1047]:
+                              - generic:
+                                - generic: "0.0"
+                                - generic: "0.5"
+                                - generic: "1.0"
+                                - generic: "1.5"
+                                - generic: "2.0"
+                              - generic: Hectares brûlés
+                          - generic [ref=e1048]:
+                            - 'generic "categorie: 1 faible (79 jours); Hectares brûlés: 0.2; couleur: #b9c0b7; : 1 faible (79 jours)" [ref=e1049]'
+                            - 'generic "categorie: 2 modéré (37 jours); Hectares brûlés: 2.3; couleur: #b71c1c; : 2 modéré (37 jours)" [ref=e1050]'
+              - paragraph [ref=e1055]: "Le seuil actuel : niveau de la Météo des forêts prévu la veille par Météo-France (1 faible à 4 très élevé), un seul niveau par département. Publié de juin à septembre : les feux hors saison ne sont pas comptés. La part des feux de 1 ha ou plus se lit par feu, tous niveaux affichés ; départs et hectares par jour : niveaux vus moins de 10 jours dans l'année non affichés."
+              - paragraph [ref=e1060]:
+                - strong [ref=e1061]: "Redéfinir le seuil : dans quelles conditions de chaleur et d'humidité les feux partent-ils ?"
+              - paragraph [ref=e1066]:
+                - text: Quand il fait
+                - strong [ref=e1067]: 30 à 35°
+                - text: et que l'humidité est à
+                - strong [ref=e1068]: 30 à 40 %
+                - text: ", on compte"
+                - strong [ref=e1069]: 2,30 départ de feu par jour
+                - text: ", contre 0,35 en moyenne sur l'année."
+              - generic [ref=e1071]:
+                - generic [ref=e1073]:
+                  - paragraph [ref=e1078]:
+                    - strong [ref=e1079]: Départs de feu par jour
+                  - generic [ref=e1082]:
+                    - generic [ref=e1084]:
+                      - 'button "Show data: Grille : Départs de feu par jour" [ref=e1087] [cursor=pointer]'
+                      - 'button "Download as PNG: Grille : Départs de feu par jour" [ref=e1093] [cursor=pointer]'
+                      - 'button "Copy Vega-Lite spec: Grille : Départs de feu par jour" [ref=e1099] [cursor=pointer]'
+                      - 'button "Fullscreen: Grille : Départs de feu par jour" [ref=e1105] [cursor=pointer]'
+                    - 'generic "Grille : Départs de feu par jour" [ref=e1109]':
+                      - img [ref=e1110]:
+                        - generic [ref=e1115]:
+                          - generic [ref=e1116]:
+                            - 'generic "Humidité min: 40 à 50 %; Température max: moins de 20°; Départs par jour: 0.148148148148; Température: moins de 20°; Humidité: 40 à 50 %; Jours-départements: 27" [ref=e1117]'
+                            - 'generic "Humidité min: 50 à 60 %; Température max: moins de 20°; Départs par jour: 0.0666666666667; Température: moins de 20°; Humidité: 50 à 60 %; Jours-départements: 45" [ref=e1118]'
+                            - 'generic "Humidité min: 60 % ou plus; Température max: moins de 20°; Départs par jour: 0; Température: moins de 20°; Humidité: 60 % ou plus; Jours-départements: 101" [ref=e1119]'
+                            - 'generic "Humidité min: 40 à 50 %; Température max: 20 à 25°; Départs par jour: 0.305555555556; Température: 20 à 25°; Humidité: 40 à 50 %; Jours-départements: 36" [ref=e1120]'
+                            - 'generic "Humidité min: 50 à 60 %; Température max: 20 à 25°; Départs par jour: 0.2; Température: 20 à 25°; Humidité: 50 à 60 %; Jours-départements: 25" [ref=e1121]'
+                            - 'generic "Humidité min: 60 % ou plus; Température max: 20 à 25°; Départs par jour: 0.235294117647; Température: 20 à 25°; Humidité: 60 % ou plus; Jours-départements: 17" [ref=e1122]'
+                            - 'generic "Humidité min: 30 à 40 %; Température max: 25 à 30°; Départs par jour: 0.809523809524; Température: 25 à 30°; Humidité: 30 à 40 %; Jours-départements: 21" [ref=e1123]'
+                            - 'generic "Humidité min: 40 à 50 %; Température max: 25 à 30°; Départs par jour: 0.571428571429; Température: 25 à 30°; Humidité: 40 à 50 %; Jours-départements: 14" [ref=e1124]'
+                            - 'generic "Humidité min: 50 à 60 %; Température max: 25 à 30°; Départs par jour: 0.5; Température: 25 à 30°; Humidité: 50 à 60 %; Jours-départements: 10" [ref=e1125]'
+                            - 'generic "Humidité min: moins de 30 %; Température max: 30 à 35°; Départs par jour: 1.52941176471; Température: 30 à 35°; Humidité: moins de 30 %; Jours-départements: 17" [ref=e1126]'
+                            - 'generic "Humidité min: 30 à 40 %; Température max: 30 à 35°; Départs par jour: 2.3; Température: 30 à 35°; Humidité: 30 à 40 %; Jours-départements: 10" [ref=e1127]'
+                          - generic [ref=e1128]:
+                            - 'generic "Humidité min: 40 à 50 %; Température max: moins de 20°; departs: 0.15" [ref=e1129]': "0.15"
+                            - 'generic "Humidité min: 50 à 60 %; Température max: moins de 20°; departs: 0.07" [ref=e1130]': "0.07"
+                            - 'generic "Humidité min: 60 % ou plus; Température max: moins de 20°; departs: 0.00" [ref=e1131]': "0.00"
+                            - 'generic "Humidité min: 40 à 50 %; Température max: 20 à 25°; departs: 0.31" [ref=e1132]': "0.31"
+                            - 'generic "Humidité min: 50 à 60 %; Température max: 20 à 25°; departs: 0.20" [ref=e1133]': "0.20"
+                            - 'generic "Humidité min: 60 % ou plus; Température max: 20 à 25°; departs: 0.24" [ref=e1134]': "0.24"
+                            - 'generic "Humidité min: 30 à 40 %; Température max: 25 à 30°; departs: 0.81" [ref=e1135]': "0.81"
+                            - 'generic "Humidité min: 40 à 50 %; Température max: 25 à 30°; departs: 0.57" [ref=e1136]': "0.57"
+                            - 'generic "Humidité min: 50 à 60 %; Température max: 25 à 30°; departs: 0.50" [ref=e1137]': "0.50"
+                            - 'generic "Humidité min: moins de 30 %; Température max: 30 à 35°; departs: 1.53" [ref=e1138]': "1.53"
+                            - 'generic "Humidité min: 30 à 40 %; Température max: 30 à 35°; departs: 2.30" [ref=e1139]': "2.30"
+                          - 'generic "X-axis titled ''Humidité min'' for a discrete scale with 5 values: moins de 30 %, 30 à 40 %, 40 à 50 %, 50 à 60 %, 60 % ou plus" [ref=e1140]':
+                            - generic [ref=e1142]:
+                              - generic:
+                                - generic: < 30 %
+                                - generic: 30 à 40 %
+                                - generic: 40 à 50 %
+                                - generic: 50 à 60 %
+                                - generic: 60 % ou plus
+                              - generic: Humidité min
+                          - 'generic "Y-axis titled ''Température max'' for a discrete scale with 5 values: 35° ou plus, 30 à 35°, 25 à 30°, 20 à 25°, moins de 20°" [ref=e1143]':
+                            - generic [ref=e1145]:
+                              - generic:
+                                - generic: 35° ou plus
+                                - generic: 30 à 35°
+                                - generic: 25 à 30°
+                                - generic: 20 à 25°
+                                - generic: moins de 20°
+                              - generic: Température max
+                - generic [ref=e1147]:
+                  - paragraph [ref=e1152]:
+                    - strong [ref=e1153]: Hectares brûlés par jour
+                  - generic [ref=e1156]:
+                    - generic [ref=e1158]:
+                      - 'button "Show data: Grille : Hectares brûlés par jour" [ref=e1161] [cursor=pointer]'
+                      - 'button "Download as PNG: Grille : Hectares brûlés par jour" [ref=e1167] [cursor=pointer]'
+                      - 'button "Copy Vega-Lite spec: Grille : Hectares brûlés par jour" [ref=e1173] [cursor=pointer]'
+                      - 'button "Fullscreen: Grille : Hectares brûlés par jour" [ref=e1179] [cursor=pointer]'
+                    - 'generic "Grille : Hectares brûlés par jour" [ref=e1183]':
+                      - img [ref=e1184]:
+                        - generic [ref=e1189]:
+                          - generic [ref=e1190]:
+                            - 'generic "Humidité min: 40 à 50 %; Température max: moins de 20°; Hectares par jour: 0.0401851851852; Température: moins de 20°; Humidité: 40 à 50 %; Jours-départements: 27" [ref=e1191]'
+                            - 'generic "Humidité min: 50 à 60 %; Température max: moins de 20°; Hectares par jour: 0.0444688888889; Température: moins de 20°; Humidité: 50 à 60 %; Jours-départements: 45" [ref=e1192]'
+                            - 'generic "Humidité min: 60 % ou plus; Température max: moins de 20°; Hectares par jour: 0; Température: moins de 20°; Humidité: 60 % ou plus; Jours-départements: 101" [ref=e1193]'
+                            - 'generic "Humidité min: 40 à 50 %; Température max: 20 à 25°; Hectares par jour: 0.0617222222222; Température: 20 à 25°; Humidité: 40 à 50 %; Jours-départements: 36" [ref=e1194]'
+                            - 'generic "Humidité min: 50 à 60 %; Température max: 20 à 25°; Hectares par jour: 0.015184; Température: 20 à 25°; Humidité: 50 à 60 %; Jours-départements: 25" [ref=e1195]'
+                            - 'generic "Humidité min: 60 % ou plus; Température max: 20 à 25°; Hectares par jour: 0.152058823529; Température: 20 à 25°; Humidité: 60 % ou plus; Jours-départements: 17" [ref=e1196]'
+                            - 'generic "Humidité min: 30 à 40 %; Température max: 25 à 30°; Hectares par jour: 0.361523809524; Température: 25 à 30°; Humidité: 30 à 40 %; Jours-départements: 21" [ref=e1197]'
+                            - 'generic "Humidité min: 40 à 50 %; Température max: 25 à 30°; Hectares par jour: 0.265214285714; Température: 25 à 30°; Humidité: 40 à 50 %; Jours-départements: 14" [ref=e1198]'
+                            - 'generic "Humidité min: 50 à 60 %; Température max: 25 à 30°; Hectares par jour: 1.1105; Température: 25 à 30°; Humidité: 50 à 60 %; Jours-départements: 10" [ref=e1199]'
+                            - 'generic "Humidité min: moins de 30 %; Température max: 30 à 35°; Hectares par jour: 1.88494117647; Température: 30 à 35°; Humidité: moins de 30 %; Jours-départements: 17" [ref=e1200]'
+                            - 'generic "Humidité min: 30 à 40 %; Température max: 30 à 35°; Hectares par jour: 5.36971; Température: 30 à 35°; Humidité: 30 à 40 %; Jours-départements: 10" [ref=e1201]'
+                          - generic [ref=e1202]:
+                            - 'generic "Humidité min: 40 à 50 %; Température max: moins de 20°; surface: 0.0" [ref=e1203]': "0.0"
+                            - 'generic "Humidité min: 50 à 60 %; Température max: moins de 20°; surface: 0.0" [ref=e1204]': "0.0"
+                            - 'generic "Humidité min: 60 % ou plus; Température max: moins de 20°; surface: 0.0" [ref=e1205]': "0.0"
+                            - 'generic "Humidité min: 40 à 50 %; Température max: 20 à 25°; surface: 0.1" [ref=e1206]': "0.1"
+                            - 'generic "Humidité min: 50 à 60 %; Température max: 20 à 25°; surface: 0.0" [ref=e1207]': "0.0"
+                            - 'generic "Humidité min: 60 % ou plus; Température max: 20 à 25°; surface: 0.2" [ref=e1208]': "0.2"
+                            - 'generic "Humidité min: 30 à 40 %; Température max: 25 à 30°; surface: 0.4" [ref=e1209]': "0.4"
+                            - 'generic "Humidité min: 40 à 50 %; Température max: 25 à 30°; surface: 0.3" [ref=e1210]': "0.3"
+                            - 'generic "Humidité min: 50 à 60 %; Température max: 25 à 30°; surface: 1.1" [ref=e1211]': "1.1"
+                            - 'generic "Humidité min: moins de 30 %; Température max: 30 à 35°; surface: 1.9" [ref=e1212]': "1.9"
+                            - 'generic "Humidité min: 30 à 40 %; Température max: 30 à 35°; surface: 5.4" [ref=e1213]': "5.4"
+                          - 'generic "X-axis titled ''Humidité min'' for a discrete scale with 5 values: moins de 30 %, 30 à 40 %, 40 à 50 %, 50 à 60 %, 60 % ou plus" [ref=e1214]':
+                            - generic [ref=e1216]:
+                              - generic:
+                                - generic: < 30 %
+                                - generic: 30 à 40 %
+                                - generic: 40 à 50 %
+                                - generic: 50 à 60 %
+                                - generic: 60 % ou plus
+                              - generic: Humidité min
+                          - 'generic "Y-axis titled ''Température max'' for a discrete scale with 5 values: 35° ou plus, 30 à 35°, 25 à 30°, 20 à 25°, moins de 20°" [ref=e1217]':
+                            - generic [ref=e1219]:
+                              - generic:
+                                - generic: 35° ou plus
+                                - generic: 30 à 35°
+                                - generic: 25 à 30°
+                                - generic: 20 à 25°
+                                - generic: moins de 20°
+                              - generic: Température max
+              - paragraph [ref=e1224]: "Chaque case regroupe les jours-départements de 2025 qui ont eu cette température maximale et cette humidité minimale (moyennes des stations Météo-France du département). Cases vides : moins de 10 jours, taux trop instable. Le nouveau seuil peut se placer là où les départs et les surfaces décollent ; à confirmer sur plusieurs années."
+              - group [ref=e1227]:
+                - generic [ref=e1229] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=e1231]: keyboard_arrow_right
+                  - paragraph [ref=e1234]: Options de la décision et branches de l'arbre
+              - group [ref=e1237]:
+                - generic [ref=e1239] [cursor=pointer]:
+                  - generic [aria-hidden] [ref=e1241]: keyboard_arrow_right
+                  - paragraph [ref=e1244]: Limites
+              - paragraph [ref=e1249]: "Sources : BDIFF (feux, dégâts, causes), Météo-France (Météo des forêts, température, humidité), OpenStreetMap (casernes, points d'eau), SDIS 16, 24 et 86 par PIGMA (points d'eau), OSRM (temps de trajet), geo.api.gouv.fr (communes, intercommunalités). Arbre et fiches des indicateurs : KPI.pdf."

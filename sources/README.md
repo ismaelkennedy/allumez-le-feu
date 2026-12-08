@@ -13,6 +13,7 @@ python sources/telecharger_pei.py
 python sources/telecharger_firms.py
 python sources/calculer_temps_trajet.py
 python sources/calculer_contours_feux.py
+python sources/telecharger_images_apres.py
 python sources/telecharger_effis.py
 ```
 
@@ -28,6 +29,7 @@ Les scripts qui dépendent d'une année prennent 2025 par défaut. Pour une autr
 | `calculer_temps_trajet.py` | OSRM (itinéraires sur OpenStreetMap) | `data/osrm/` : temps de trajet par la route depuis la caserne la plus proche, pour chaque commune touchée par un feu | Carte (infobulle des feux), tableau de bord (Q1) |
 | `telecharger_firms.py` | NASA FIRMS, satellite VIIRS | `data/firms/` : points chauds détectés par satellite en France, avec date et heure | Pas encore : sert à suivre l'avancée des grands feux |
 | `calculer_contours_feux.py` | Sentinel-2 niveau 2A (Copernicus), par le catalogue Earth Search, sans compte | `data/sentinel/contours_feux.geojson` : contour de chaque feu BDIFF de 1 ha ou plus, tracé par la baisse du NBR entre une image avant et une image après l'alerte, environ 20 m de précision. Les faux positifs vus à l'œil sont écartés à la main (`FAUX_POSITIFS`) | Carte (surface brûlée des feux au contour fiable, à la place du rond) |
+| `telecharger_images_apres.py` | Sentinel-2 niveau 2A (Copernicus), image « visual », par le catalogue Earth Search, sans compte | `data/sentinel/apres/<Numéro>.jpg` et `data/sentinel/images_apres.json` : image en couleurs naturelles prise après chaque feu de `contours_feux.geojson` (carré de 10 km, 20 m par pixel), avec sa date et ses coins |
 | `telecharger_effis.py` | EFFIS (Copernicus), contours des surfaces brûlées (service WFS, sans compte) | `data/effis/contours_feux.geojson` : contours EFFIS rattachés aux feux BDIFF de 1 ha ou plus (moins de 5 km, 3 jours, surface à un facteur 2 près) | Carte (contour du feu quand le nôtre n'est pas fiable) |
 
 `commun.py` contient ce que les scripts partagent : téléchargement avec nouvel essai quand le serveur est surchargé, chemins du projet, liste des départements.
