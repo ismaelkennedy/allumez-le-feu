@@ -17,6 +17,7 @@ import requests
 
 RACINE = Path(__file__).resolve().parent.parent
 RAW = RACINE / "data" / "raw"
+BASE = RACINE / "data" / "warehouse" / "feux.duckdb"
 JOURNAL = RAW / "_journal_chargement.csv"
 COLONNES_JOURNAL = [
     "date_extraction",
@@ -35,11 +36,17 @@ DEPARTEMENTS_NA = ["16", "17", "19", "23", "24", "33", "40", "47", "64", "79", "
 ENTETES_HTTP = {"User-Agent": "projet-etudiant-feux-de-foret (pipeline de donnees)"}
 
 
-def telecharger_contenu(url, essais=4):
-    """Renvoie le contenu de `url`. Réessaie si le serveur est surchargé (429, 5xx) ou injoignable."""
+def telecharger_contenu(url, essais=4, donnees=None):
+    """Renvoie le contenu de `url` (en POST si `donnees`, ex. requête Overpass).
+
+    Réessaie si le serveur est surchargé (429, 5xx) ou injoignable.
+    """
     for essai in range(1, essais + 1):
         try:
-            reponse = requests.get(url, headers=ENTETES_HTTP, timeout=300)
+            if donnees is None:
+                reponse = requests.get(url, headers=ENTETES_HTTP, timeout=300)
+            else:
+                reponse = requests.post(url, data=donnees, headers=ENTETES_HTTP, timeout=300)
             if reponse.status_code in (429, 500, 502, 503, 504):
                 raise requests.HTTPError(f"HTTP {reponse.status_code}", response=reponse)
             reponse.raise_for_status()
@@ -135,3 +142,18 @@ def deposer_contenu(source, nom_fichier, contenu, url):
     )
     print(f"  {destination.relative_to(RACINE)} : {statut} ({len(contenu) // 1024} Ko, {nb_lignes} lignes)")
     return destination
+
+
+def lire_base(requete):
+    """Résultat d'une requête SQL sur la base DuckDB, en DataFrame pandas.
+
+    Pour les scripts qui partent des feux déjà rattachés par dbt (contours) : à lancer après `dbt build`.
+    Ouverture en lecture seule et fermeture immédiate : DuckDB refuse l'écriture (dbt build)
+    tant qu'un autre programme garde le fichier ouvert.
+    """
+    import duckdb
+
+    if not BASE.exists():
+        raise SystemExit(f"{BASE.relative_to(RACINE)} introuvable : lancer d'abord `dbt build`.")
+    with duckdb.connect(str(BASE), read_only=True) as connexion:
+        return connexion.sql(requete).df()
