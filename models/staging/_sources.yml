@@ -72,3 +72,56 @@ sources:
         config:
           meta:
             external_location: "read_csv('data/raw/cog/{{ var('millesime_cog') }}/v_region_{{ var('millesime_cog') }}.csv', all_varchar = true)"
+
+  - name: meteo_quotidienne
+    description: >
+      Données climatologiques de base quotidiennes (Météo-France, data.gouv.fr, Licence Ouverte 2.0),
+      stations des 12 départements de Nouvelle-Aquitaine. Une ligne par station et par jour.
+      Fichiers par département et par période (ex. previous-1950-2024, latest-2025-2026) : les périodes
+      ne se chevauchent pas. Extraction : extract/extract_meteo_quotidienne.py
+    tables:
+      - name: temperatures
+        description: Fichiers RR-T-Vent (pluie, température, vent). On en tire TX, la température maximale.
+        config:
+          meta:
+            external_location: "read_csv('data/raw/meteo_quotidienne/Q_*_RR-T-Vent.csv.gz', delim = ';', all_varchar = true, union_by_name = true, filename = true)"
+      - name: autres_parametres
+        description: Fichiers autres-parametres (humidité, ensoleillement...). On en tire UN, l'humidité relative minimale.
+        config:
+          meta:
+            external_location: "read_csv('data/raw/meteo_quotidienne/Q_*_autres-parametres.csv.gz', delim = ';', all_varchar = true, union_by_name = true, filename = true)"
+
+  - name: osm
+    description: >
+      Casernes de pompiers et points d'eau incendie de Nouvelle-Aquitaine, OpenStreetMap via Overpass
+      (licence ODbL, « © contributeurs OpenStreetMap »). Saisis par des bénévoles : peut être incomplet.
+      Extraction : extract/extract_osm.py
+    tables:
+      - name: secours
+        description: >
+          Réponse JSON d'Overpass déposée telle quelle (un seul document). Lue en texte :
+          les balises (tags) varient d'un objet à l'autre, stg_osm_secours extrait celles qui servent.
+        config:
+          meta:
+            external_location: "read_text('data/raw/osm/secours_nouvelle_aquitaine.json')"
+
+  - name: geo
+    description: >
+      API Découpage administratif (geo.api.gouv.fr) : centre et intercommunalité (EPCI) de chaque
+      commune de France, d'après le COG en vigueur. Extraction : extract/extract_geo_communes.py
+    tables:
+      - name: communes
+        config:
+          meta:
+            external_location: "read_json('data/raw/geo/communes.json', maximum_object_size = 100000000)"
+
+  - name: osrm
+    description: >
+      Temps de trajet par la route entre le centre de chaque commune de Nouvelle-Aquitaine et la caserne
+      la plus proche, calculé avec le serveur de démonstration OSRM (données OSM, ODbL).
+      Calcul : extract/calculer_temps_trajet.py
+    tables:
+      - name: temps_trajet
+        config:
+          meta:
+            external_location: "read_csv('data/raw/osrm/temps_trajet_communes.csv', all_varchar = true)"

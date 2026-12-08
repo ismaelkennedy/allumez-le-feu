@@ -240,3 +240,103 @@ models:
         data_tests:
           - not_null
       - name: code_commune_chef_lieu
+
+  - name: stg_meteo_quotidienne
+    description: >
+      Température maximale et humidité minimale par station Météo-France de Nouvelle-Aquitaine
+      et par jour, depuis 2016. Grain : une station x un jour. Matérialisé en table (sources volumineuses).
+    columns:
+      - name: id_mesure
+        description: Clé technique (code_station-AAAAMMJJ).
+        data_tests:
+          - unique
+          - not_null
+      - name: code_station
+        description: Numéro de la station (NUM_POSTE, 8 chiffres).
+        data_tests:
+          - not_null
+      - name: code_departement
+        description: 2 premiers chiffres du numéro de station.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['16', '17', '19', '23', '24', '33', '40', '47', '64', '79', '86', '87']
+      - name: date_mesure
+        data_tests:
+          - not_null
+      - name: temperature_max
+        description: TX, température maximale du jour (°C). Vide si non mesurée ou non vérifiée.
+      - name: humidite_min
+        description: UN, humidité relative minimale du jour (%). Mesurée par moins de stations que TX.
+
+  - name: stg_osm_secours
+    description: >
+      Casernes de pompiers et points d'eau incendie de Nouvelle-Aquitaine (OpenStreetMap).
+      Grain : un objet OSM.
+    columns:
+      - name: id_secours
+        description: Type et identifiant OSM (ex. node/123456).
+        data_tests:
+          - unique
+          - not_null
+      - name: categorie
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['caserne', "point d''eau"]  # apostrophe doublée pour le SQL
+      - name: type
+        description: >
+          fire_station, water_tank (citerne), suction_point (point d'aspiration),
+          fire_water_pond (réserve d'eau) ou fire_hydrant (poteau incendie, exclu des points d'eau de massif).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['fire_station', 'water_tank', 'suction_point', 'fire_water_pond', 'fire_hydrant']
+      - name: nom
+        description: Nom saisi dans OSM (souvent vide pour les points d'eau).
+      - name: lat
+        data_tests:
+          - not_null
+      - name: lon
+        data_tests:
+          - not_null
+
+  - name: stg_geo_communes
+    description: >
+      Centre et intercommunalité de chaque commune (geo.api.gouv.fr). Grain : une commune.
+      Contient aussi quelques collectivités d'outre-mer absentes du COG.
+    columns:
+      - name: code_commune
+        data_tests:
+          - unique
+          - not_null
+      - name: lat
+        description: Latitude du centre de la commune (WGS 84).
+        data_tests:
+          - not_null
+      - name: lon
+        description: Longitude du centre de la commune (WGS 84).
+        data_tests:
+          - not_null
+      - name: intercommunalite
+        description: Nom de l'EPCI (vide pour les quelques communes hors intercommunalité, ex. îles).
+
+  - name: stg_temps_trajet
+    description: >
+      Temps de trajet par la route depuis la caserne la plus proche (OSRM), par commune de
+      Nouvelle-Aquitaine. Grain : une commune.
+    columns:
+      - name: code_commune
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_cog_communes')
+                field: code_commune
+      - name: minutes_trajet
+        data_tests:
+          - not_null
