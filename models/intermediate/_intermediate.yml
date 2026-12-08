@@ -106,3 +106,41 @@ models:
                   - 'couvert'
                   - 'outre-mer : hors indice'
                   - 'jour sans bulletin (hors saison ou avant juin 2024)'
+
+  - name: int_meteo_departement_jour
+    description: >
+      Température maximale et humidité minimale moyennes des stations Météo-France, par département
+      de Nouvelle-Aquitaine et par jour. Grain : un département x un jour.
+    columns:
+      - name: code_departement
+        data_tests:
+          - not_null
+      - name: date_jour
+        data_tests:
+          - not_null
+      - name: temperature_max
+        description: Moyenne des TX des stations du département (°C).
+      - name: humidite_min
+        description: Moyenne des UN des stations du département (%).
+      - name: nb_stations_temperature
+        description: Nombre de stations dans la moyenne de température.
+      - name: nb_stations_humidite
+        description: Nombre de stations dans la moyenne d'humidité.
+
+  - name: int_communes_distance_point_eau
+    description: >
+      Distance du centre de chaque commune de Nouvelle-Aquitaine au point d'eau OSM le plus proche,
+      avec et sans les poteaux incendie. Grain : une commune.
+    columns:
+      - name: code_commune
+        data_tests:
+          - unique
+          - not_null
+      - name: km_point_eau
+        description: Distance au point d'eau le plus proche, poteaux incendie compris (km).
+        data_tests:
+          - not_null
+      - name: km_point_eau_massif
+        description: Distance au point d'eau le plus proche hors poteaux incendie (citerne, réserve, aspiration), en km.
+        data_tests:
+          - not_null
