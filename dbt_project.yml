@@ -16,15 +16,16 @@ clean-targets:
   - "dbt_packages"
 
 vars:
-  # Millésime du Code officiel géographique lu dans data/raw/cog/<millésime>/.
-  # Pour passer au suivant : python extract/extract_communes.py, puis changer cette valeur.
+  # Millésime du Code officiel géographique chargé depuis data/raw/cog/<millésime>/ par extract/charger_raw.py.
+  # Pour passer au suivant : python extract/extract_communes.py, changer cette valeur, puis python pipeline.py --sans-telechargement.
   millesime_cog: 2026
 
 # Couches du pipeline (médaillon) :
-#   raw          = bronze : fichiers chargés tels quels par les scripts Python (extract/)
+#   raw          = bronze : fichiers de data/raw/ chargés tels quels dans le schéma raw (extract/charger_raw.py)
 #   staging      = silver : typé, renommé, minimisé (une vue par source)
 #   intermediate = silver : sources consolidées (tables de correspondance, rejets)
 #   marts        = gold   : schéma en étoile (faits et dimensions)
+#   snapshots    = historique (SCD2) des feux de la BDIFF, d'un chargement à l'autre
 models:
   feux_foret:
     staging:

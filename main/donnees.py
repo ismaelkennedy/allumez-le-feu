@@ -24,7 +24,7 @@ def lire(requete):
 
 @st.cache_data
 def charger_feux():
-    """Feux BDIFF de Nouvelle-Aquitaine au centre de leur commune, avec niveau de danger, trajet et point d'eau."""
+    """Feux BDIFF de Nouvelle-Aquitaine (au centre de leur contour ou de leur commune), avec niveau de danger, trajet et point d'eau."""
     return lire("select * from marts.fct_feux where code_region = '75'").rename(columns={"surface_parcourue_ha": "ha"})
 
 

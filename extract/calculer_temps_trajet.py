@@ -13,6 +13,9 @@ la durée de trajet (une rivière sans pont peut rendre la plus proche plus lent
 
 Source : serveur de démonstration OSRM (router.project-osrm.org) : 1 requête par seconde au plus.
 À lancer après extract_geo_communes.py et extract_osm.py.
+Ne recalcule rien si les communes et les casernes sont les mêmes qu'au dernier calcul (empreinte gardée dans
+data/raw/osrm/entrees.sha256) : la réponse d'Overpass change à chaque appel, pas forcément les casernes.
+Pour forcer le calcul : supprimer ce fichier.
 
 Usage : python extract/calculer_temps_trajet.py
 """
@@ -24,11 +27,13 @@ import time
 import numpy as np
 import pandas as pd
 
-from commun import RAW, deposer_contenu, telecharger_contenu
+from commun import RAW, deposer_contenu, empreinte, telecharger_contenu
 
 URL_OSRM = "https://router.project-osrm.org/table/v1/driving/"
 CANDIDATES = 3  # casernes les plus proches à vol d'oiseau, départagées par la route
 PAQUET = 20  # communes par requête : le serveur de démonstration limite le nombre de points
+SORTIE = RAW / "osrm" / "temps_trajet_communes.csv"
+EMPREINTE_ENTREES = RAW / "osrm" / "entrees.sha256"
 
 
 def communes_nouvelle_aquitaine():
@@ -56,6 +61,13 @@ def casernes_osm():
 def main():
     communes = communes_nouvelle_aquitaine()
     casernes = casernes_osm()
+    # Triées : l'ordre des éléments renvoyés par Overpass peut changer sans que les casernes changent.
+    entrees = empreinte(
+        (communes.sort_values("code_commune").to_csv(index=False) + casernes.sort_values(["lat", "lon"]).to_csv(index=False)).encode()
+    )
+    if SORTIE.exists() and EMPREINTE_ENTREES.exists() and EMPREINTE_ENTREES.read_text() == entrees:
+        print("Communes et casernes inchangées depuis le dernier calcul : temps de trajet conservés.")
+        return
     print(f"{len(communes)} communes, {len(casernes)} casernes")
 
     # Distance à vol d'oiseau approchée (degrés de longitude raccourcis par cos(latitude)).
@@ -102,7 +114,8 @@ def main():
 
     tampon = io.StringIO()
     trajets.to_csv(tampon, index=False)
-    deposer_contenu("osrm", "temps_trajet_communes.csv", tampon.getvalue().encode("utf-8"), URL_OSRM)
+    deposer_contenu("osrm", SORTIE.name, tampon.getvalue().encode("utf-8"), URL_OSRM)
+    EMPREINTE_ENTREES.write_text(entrees)
 
 
 if __name__ == "__main__":

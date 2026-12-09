@@ -28,6 +28,7 @@ champs as (
 
     select
         code_departement,
+        point ->> 'id'                                               as id_pei,
         -- La colonne du type s'appelle « type » en Vienne, « type_pei » ailleurs.
         case when code_departement = '86' then point -> 'properties' ->> 'type'
              else point -> 'properties' ->> 'type_pei' end          as type_sdis,
@@ -42,6 +43,7 @@ types as (
 
     select
         code_departement,
+        id_pei,
         case
             when type_sdis in ('PI', 'BI', 'Poteau incendie', 'Bouche incendie', 'Poteau Incendie', 'Bouche Incendie')
                 then 'fire_hydrant'
@@ -57,7 +59,7 @@ types as (
 
 )
 
-select code_departement, type, lat, lon
+select id_pei, code_departement, type, lat, lon
 from types
 where type is not null
   and lat is not null

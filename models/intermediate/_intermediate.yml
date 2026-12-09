@@ -109,8 +109,9 @@ models:
 
   - name: int_meteo_departement_jour
     description: >
-      Température maximale et humidité minimale moyennes des stations Météo-France, par département
-      de Nouvelle-Aquitaine et par jour. Grain : un département x un jour.
+      Température maximale et humidité minimale moyennes d'un panel fixe de stations Météo-France (celles qui
+      ont mesuré au moins 90 % des jours), par département de Nouvelle-Aquitaine et par jour.
+      Grain : un département x un jour.
     columns:
       - name: code_departement
         data_tests:
@@ -119,20 +120,44 @@ models:
         data_tests:
           - not_null
       - name: temperature_max
-        description: Moyenne des TX des stations du département (°C).
+        description: Moyenne des TX des stations du panel température du département (°C).
       - name: humidite_min
-        description: Moyenne des UN des stations du département (%).
+        description: Moyenne des UN des stations du panel humidité du département (%).
       - name: nb_stations_temperature
-        description: Nombre de stations dans la moyenne de température.
+        description: Nombre de stations du panel dans la moyenne de température ce jour-là.
       - name: nb_stations_humidite
-        description: Nombre de stations dans la moyenne d'humidité.
+        description: Nombre de stations du panel dans la moyenne d'humidité ce jour-là.
 
-  - name: int_communes_distance_point_eau
+  - name: int_feux_position
     description: >
-      Distance du centre de chaque commune de Nouvelle-Aquitaine au point d'eau le plus proche
-      (OpenStreetMap et SDIS 16, 24, 86), avec et sans les poteaux incendie. Grain : une commune.
+      Position de chaque feu : centre de la surface brûlée quand on a son contour (stg_contours_feux),
+      sinon centre de sa commune actuelle. Grain : un feu (France entière).
     columns:
-      - name: code_commune
+      - name: id_feu
+        data_tests:
+          - unique
+          - not_null
+      - name: lat
+        data_tests:
+          - not_null
+      - name: lon
+        data_tests:
+          - not_null
+      - name: source_position
+        description: contour Sentinel-2, contour EFFIS ou centre de la commune.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['contour Sentinel-2', 'contour EFFIS', 'centre de la commune']
+
+  - name: int_feux_distance_point_eau
+    description: >
+      Distance de chaque feu de Nouvelle-Aquitaine, depuis sa position (int_feux_position), au point d'eau
+      le plus proche (OpenStreetMap et SDIS 16, 24, 86), avec et sans les poteaux incendie, dans un rayon
+      de 30 km. Grain : un feu de Nouvelle-Aquitaine.
+    columns:
+      - name: id_feu
         data_tests:
           - unique
           - not_null
@@ -141,6 +166,53 @@ models:
         data_tests:
           - not_null
       - name: km_point_eau_massif
-        description: Distance au point d'eau le plus proche hors poteaux incendie (citerne, réserve, aspiration), en km.
-        data_tests:
-          - not_null
+        description: >
+          Distance au point d'eau le plus proche hors poteaux incendie (citerne, réserve, aspiration), en km.
+          Vide s'il n'y en a aucun à 30 km.
+
+unit_tests:
+  - name: rattachement_communes_cas_connus
+    description: >
+      Les six cas du rattachement d'un code commune déclaré à la commune actuelle, sur des communes fictives :
+      code actuel, fusion après le feu, code déjà périmé à la date du feu, chaîne de deux fusions,
+      commune scindée (ambigu, donc rejeté) et code inconnu du COG.
+    model: int_feux_rattachement_communes
+    given:
+      - input: ref('stg_bdiff_incendies')
+        rows:
+          - {code_commune_declare: '01001', date_alerte: '2020-07-01'}  # commune actuelle
+          - {code_commune_declare: '01002', date_alerte: '2017-08-01'}  # fusionnée dans 01003 en 2019
+          - {code_commune_declare: '01002', date_alerte: '2021-08-01'}  # déclarée après sa fusion
+          - {code_commune_declare: '01004', date_alerte: '2017-08-01'}  # scindée en 01005 et 01006 en 2018
+          - {code_commune_declare: '09999', date_alerte: '2020-07-01'}  # inconnue du COG
+          - {code_commune_declare: '01007', date_alerte: '2016-06-01'}  # 01007 -> 01008 (2017) -> 01009 (2020)
+      - input: ref('stg_cog_communes')
+        rows:
+          - {code_commune: '01001'}
+          - {code_commune: '01003'}
+          - {code_commune: '01005'}
+          - {code_commune: '01006'}
+          - {code_commune: '01009'}
+      - input: ref('stg_cog_communes_historique')
+        rows:
+          - {code_commune: '01001', est_en_cours: true,  date_fin: null}
+          - {code_commune: '01002', est_en_cours: false, date_fin: '2019-01-01'}
+          - {code_commune: '01003', est_en_cours: true,  date_fin: null}
+          - {code_commune: '01004', est_en_cours: false, date_fin: '2018-01-01'}
+          - {code_commune: '01007', est_en_cours: false, date_fin: '2017-01-01'}
+          - {code_commune: '01008', est_en_cours: false, date_fin: '2020-01-01'}
+      - input: ref('stg_cog_mouvements')
+        rows:
+          - {code_commune_avant: '01002', code_commune_apres: '01003', date_effet: '2019-01-01', type_commune_avant: COM, type_commune_apres: COM}
+          - {code_commune_avant: '01004', code_commune_apres: '01005', date_effet: '2018-01-01', type_commune_avant: COM, type_commune_apres: COM}
+          - {code_commune_avant: '01004', code_commune_apres: '01006', date_effet: '2018-01-01', type_commune_avant: COM, type_commune_apres: COM}
+          - {code_commune_avant: '01007', code_commune_apres: '01008', date_effet: '2017-01-01', type_commune_avant: COM, type_commune_apres: COM}
+          - {code_commune_avant: '01008', code_commune_apres: '01009', date_effet: '2020-01-01', type_commune_avant: COM, type_commune_apres: COM}
+    expect:
+      rows:
+        - {code_commune_declare: '01001', date_alerte: '2020-07-01', code_commune: '01001', statut_rattachement: 'code actuel'}
+        - {code_commune_declare: '01002', date_alerte: '2017-08-01', code_commune: '01003', statut_rattachement: 'rattaché via les mouvements du COG'}
+        - {code_commune_declare: '01002', date_alerte: '2021-08-01', code_commune: '01003', statut_rattachement: 'code périmé à la date du feu, rattaché'}
+        - {code_commune_declare: '01004', date_alerte: '2017-08-01', code_commune: null,    statut_rattachement: 'commune scindée : rattachement ambigu'}
+        - {code_commune_declare: '09999', date_alerte: '2020-07-01', code_commune: null,    statut_rattachement: 'commune introuvable'}
+        - {code_commune_declare: '01007', date_alerte: '2016-06-01', code_commune: '01009', statut_rattachement: 'rattaché via les mouvements du COG'}

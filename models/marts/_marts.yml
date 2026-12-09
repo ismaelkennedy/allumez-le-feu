@@ -38,17 +38,21 @@ models:
       - name: intercommunalite
         description: Intercommunalité (EPCI) de la commune actuelle.
       - name: lat
-        description: Latitude du centre de la commune actuelle.
+        description: Latitude du feu (voir source_position).
         data_tests:
           - not_null:
               config:
                 where: "code_region = '75'"
       - name: lon
-        description: Longitude du centre de la commune actuelle.
+        description: Longitude du feu (voir source_position).
         data_tests:
           - not_null:
               config:
                 where: "code_region = '75'"
+      - name: source_position
+        description: >
+          Où le feu est placé : centre de la surface brûlée (contour Sentinel-2 ou contour EFFIS) quand on a son
+          contour, sinon centre de la commune actuelle (la BDIFF ne donne pas de coordonnées).
       - name: surface_parcourue_ha
         data_tests:
           - not_null
@@ -66,7 +70,8 @@ models:
       - name: couverture_indice
         description: Pourquoi le niveau est présent ou absent.
       - name: minutes_trajet
-        description: Minutes de route depuis la caserne la plus proche (OSRM), Nouvelle-Aquitaine seulement.
+        description: >
+          Minutes de route de la caserne la plus proche au centre de la commune (OSRM), Nouvelle-Aquitaine seulement.
         data_tests:
           - not_null:
               config:
@@ -152,8 +157,8 @@ models:
 
   - name: dim_secours
     description: >
-      Casernes et points d'eau incendie de Nouvelle-Aquitaine (OpenStreetMap), affichés sur la carte.
-      Grain : une caserne ou un point d'eau.
+      Casernes et points d'eau incendie de Nouvelle-Aquitaine (OpenStreetMap, et points d'eau des SDIS 16, 24
+      et 86 publiés sur PIGMA), affichés sur la carte. Grain : une caserne ou un point d'eau.
     columns:
       - name: id_secours
         data_tests:
@@ -171,6 +176,10 @@ models:
         data_tests:
           - not_null
       - name: lon
+        data_tests:
+          - not_null
+      - name: source
+        description: OpenStreetMap, ou « SDIS <département> » pour les points publiés sur PIGMA.
         data_tests:
           - not_null
       - name: est_point_eau_massif
