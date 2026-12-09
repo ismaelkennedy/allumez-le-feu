@@ -46,6 +46,7 @@ python extract/extract_calendrier.py          # vacances scolaires et jours fér
 python extract/extract_sdis_interventions.py  # interventions des SDIS (contrôle de volume)
 python extract/extract_boisement.py           # taux de boisement communal (IGN), pour les massifs
 python extract/extract_zones_exposees.py      # zones exposées au feu de forêt (ARDFCI, PIGMA)
+python extract/extract_ifm.py                 # IFM journalier Copernicus (compte EWDS, clé dans ~/.cdsapirc)
 
 # 2. Calcul qui a besoin des communes (geo) et des casernes (OSM) : ~5 min
 python extract/calculer_temps_trajet.py
@@ -84,6 +85,6 @@ relancer l'app pour les relire.
 | `snapshots/` | Dimensions historisées (SCD2) |
 | `docs/` | Analyses, fiches sources, journal des décisions |
 
-Les choix techniques sont expliqués dans [docs/decisions/choix-techno.md](docs/decisions/choix-techno.md) (branche `docs/choix-techno`).
+Les choix techniques sont expliqués dans [docs/decisions/choix-techno.md](docs/decisions/choix-techno.md). Le modèle de données (catalogue, glossaire, généalogie, diagramme UML) est dans [docs/modele/](docs/modele/), les KPI retenus dans [docs/kpi/kpi.md](docs/kpi/kpi.md).
 
 **Règle :** aucune donnée ni fichier `.duckdb` n'est poussé sur GitHub.

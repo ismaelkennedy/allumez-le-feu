@@ -7,8 +7,8 @@ Contenu : par commune, surface de la commune et surface de forêt (ha), taux de 
 intercommunalité. C'est la BD Forêt V2 déjà agrégée par commune : légère (une ligne par commune)
 au lieu de dizaines de milliers de polygones.
 
-Sert à : définir les communes de massif (indicateur I7 de la fiche KPI). Le massif est construit
-dans dbt : commune très boisée + secteur géographique (voir docs/modele/fiche_kpi_v3.md).
+Sert à : définir les communes de massif (KPI D par massif, docs/kpi/kpi.md). Le massif est construit
+dans dbt : commune très boisée + secteur géographique (voir docs/kpi/kpi.md).
 
 Limite : photos aériennes de 2009 en Gironde (champ annee_pva). Suffisant pour dire OÙ sont les
 massifs, pas pour mesurer la forêt actuelle après les feux de 2022. Les colonnes par essence

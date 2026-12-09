@@ -1,6 +1,6 @@
 """Vacances scolaires et jours fériés -> data/raw/calendrier/.
 
-Sert à : l'indicateur I9 de la fiche KPI (départs d'origine humaine selon les vacances,
+Sert à : le KPI P3 de docs/kpi/kpi.md (départs selon les vacances,
 les jours fériés et le jour de la semaine). Le jour de la semaine se calcule depuis la date.
 
 Sources (Licence Ouverte) :

@@ -7,7 +7,9 @@
 | Auteurs | à compléter |
 | Statut | Brouillon, à valider par le groupe |
 
-Voir aussi : [catalogue](catalogue.md), [glossaire](glossaire.md), [généalogie](genealogie.md).
+> **Archive.** Version remplacée par [docs/kpi/kpi.md](../kpi.md) le 9 décembre 2026.
+
+Voir aussi : [catalogue](../../modele/catalogue.md), [glossaire](../../modele/glossaire.md), [généalogie](../../modele/genealogie.md).
 
 ## 1. Objectif global (SMART)
 
@@ -25,17 +27,18 @@ Voir aussi : [catalogue](catalogue.md), [glossaire](glossaire.md), [généalogie
 | I2 | Date et heure de première alerte | BDIFF | `fct_feux.date_heure_alerte` | Disponible pour tous les feux |
 | I3 | Position | BDIFF + API Découpage administratif | `fct_feux.code_commune`, `lat`, `lon` | Centre de la commune : la BDIFF ne donne pas de point précis |
 | I4 | Cause : Malveillance, Involontaire (particulier), Involontaire (travaux), Accidentelle, Naturelle | BDIFF | `fct_feux.cause` | Non renseignée pour 854 feux sur 1 380 en Gironde (62 %) |
-| I5 | IFM journalier de la zone | FWI Copernicus (ERA5, jeu `cems-fire-historical-v1`) | à créer | **Non chargé.** La Météo des forêts ne donne qu'un niveau de 1 à 4 (`niveau_danger`), depuis juin 2024 |
+| I5 | IFM journalier de la zone | FWI Copernicus (ERA5, jeu `cems-fire-historical-v1`) | à créer : `fct_feux.ifm`, `fct_jours_departement.ifm` | **Script prêt (`extract_ifm.py`), téléchargement 2016-2025 en cours**, pas encore dans dbt. La Météo des forêts ne donne qu'un niveau de 1 à 4 (`niveau_danger`), depuis juin 2024 |
 | I6 | Niveau de vigilance du jour | Arrêtés préfecture (saisie manuelle) | à créer | Non chargé |
-| I7 | Massif (regroupement de communes) | À construire (seed) | à créer | Non chargé ; à décider en équipe, le modèle regroupe aujourd'hui par intercommunalité (`fct_feux.intercommunalite`) |
+| I7 | Massif (regroupement de communes) | Massifs officiels ARDFCI (PIGMA, accès demandé) ; à défaut, taux de boisement IGN + intercommunalité | à créer : `fct_feux.massif` | Non construit. Taux de boisement téléchargé (`extract_boisement.py`). Proposition : communes boisées à 50 % ou plus, en 3 secteurs (Landes girondines, Bassin d'Arcachon – Val de l'Eyre, Médoc) + « hors massif ». À valider en équipe |
 | I8 | Temps de trajet caserne → centre de la commune (min) | OSM + OSRM | `fct_feux.minutes_trajet`, `caserne_la_plus_proche` | Disponible |
-| I9 | Vacances, jour férié, jour de semaine | Calendrier scolaire, calendrier.api.gouv.fr | à créer | Non chargé (jour de semaine calculable depuis I2) |
-| I10 | Distance au point d'eau (km) | OSM | `fct_feux.km_point_eau`, `km_point_eau_massif` | Disponible, depuis le centre de la commune |
+| I9 | Vacances, jour férié, jour de semaine | Vacances scolaires (data.gouv.fr), calendrier.api.gouv.fr | `fct_feux.est_vacances_scolaires`, `est_ferie`, `jour_semaine`, `est_weekend` | Disponible |
+| I10 | Distance au point d'eau (km) | OSM + PEI des SDIS 16, 24, 64, 86 (rien du SDIS 33) | `fct_feux.km_point_eau`, `km_point_eau_massif` | Disponible, depuis le centre de la commune |
 | I11 | Coûts (par ha, journée de renfort, astreinte, heure de patrouille) | Sources publiques, SDIS 33 | — | À rechercher |
+| I12 | Contrôle du volume de la BDIFF | Interventions des SIS (data.gouv.fr) | `fct_controle_sdis_bdiff.part_bdiff_sur_sdis` | Disponible, 2016-2024 |
 
 ## 3. Le seuil et l'IFM
 
-- **IFM** : indice calculé chaque jour par Météo-France (température, humidité, vent, sécheresse). Plus il est élevé, plus un feu se propage vite.
+- **IFM** : indice calculé chaque jour à partir de la température, de l'humidité, du vent et de la sécheresse. Plus il est élevé, plus un feu se propage vite. Météo-France ne publie que le niveau de danger qui en découle (1 à 4) ; les valeurs d'IFM viennent de Copernicus (I5).
 - **Seuil s** : IFM à partir duquel on déclenche le dispositif renforcé (vigilance orange ou rouge, restriction d'accès, renfort). La décision est préfectorale, il n'y a pas de règle "IFM ≥ x" publiée.
 - **"Baisser le seuil"** = déclencher dès un IFM `s'` < `s_actuel`, donc ajouter des jours de dispositif renforcé par an.
 - **`s_actuel`** se mesure : IFM minimal et médian des jours passés en orange ou rouge (I5 × I6).
@@ -63,7 +66,7 @@ Voir aussi : [catalogue](catalogue.md), [glossaire](glossaire.md), [généalogie
 
 ## 5. Contrôle RACER
 
-Critères : **R**elevant = répond à une décision précise ; **A**ccepted = compréhensible, un acteur peut agir ; **C**redible = ≥ 30 feux par cellule, sinon "non fiable", avec intervalle de confiance ; **E**asy = calculable avec les sources téléchargeables ; **R**obust = même sens entre 2016-2020 et 2021-2025, avec et sans 2024 (année très peu fournie : 29 feux en Gironde).
+Critères : **R**elevant = répond à une décision précise ; **A**ccepted = compréhensible, un acteur peut agir ; **C**redible = ≥ 30 feux par cellule, sinon "non fiable", avec intervalle de confiance ; **E**asy = calculable avec les sources téléchargeables ; **R**obust = même sens entre 2016-2020 et 2021-2025, avec et sans 2024 (année très peu fournie : 29 feux en Gironde, soit 17 % des feux de végétation du SDIS contre 24 % à 38 % les autres années, d'où une BDIFF 2024 sans doute incomplète).
 
 Volume disponible : 1 380 feux en Gironde sur 2016-2025, dont 298 de 1 ha ou plus (environ 30 par an).
 
@@ -92,7 +95,7 @@ Volume disponible : 1 380 feux en Gironde sur 2016-2025, dont 298 de 1 ha ou plu
 ## 7. À valider avant les premiers chiffres
 
 1. ~~BDIFF : position, heure, années, causes~~ : vérifié. Position à la commune, heure toujours présente, 2016-2025, cause non renseignée pour 62 % des feux en Gironde.
-2. Découpage de l'IFM (zone, massif) et lien avec les communes.
+2. ~~Découpage de l'IFM~~ : grille Copernicus de ~25 km ; chaque commune prend la case la plus proche de son centre (à brancher dans dbt).
 3. Historique des vigilances 2016-2025 reconstituable.
 4. Coûts publics sourcés (par ha, journée de renfort, astreinte, heure de patrouille).
 
