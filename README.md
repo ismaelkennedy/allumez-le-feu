@@ -21,7 +21,17 @@ Toutes les commandes `dbt` se lancent **depuis la racine du dépôt** (c'est là
 
 ### Récupérer les données (avant `dbt build`)
 
-Les scripts de `extract/` déposent les sources telles quelles dans `data/raw/`. L'ordre compte :
+Les scripts de `extract/` déposent les sources telles quelles dans `data/raw/`. Une seule commande les lance
+tous dans le bon ordre :
+
+```bash
+python extract/telecharger_sources.py              # 1. toutes les sources (~10 min la première fois)
+dbt build                                          # 2. construction de la base
+python extract/telecharger_sources.py --apres-dbt  # 3. contours des feux (long)
+```
+
+`--liste` affiche les sources, `--essai` ce qui serait lancé, `--sources calendrier,sdis` n'en lance que certaines.
+Détail des scripts, si on veut les lancer un par un (l'ordre compte) :
 
 ```bash
 # 1. Sources indépendantes (dans n'importe quel ordre)
@@ -32,6 +42,9 @@ python extract/extract_meteo_quotidienne.py   # température max et humidité mi
 python extract/extract_geo_communes.py        # centre et intercommunalité des communes
 python extract/extract_osm.py                 # casernes et points d'eau
 python extract/extract_pei.py                 # points d'eau des SDIS 16, 24 et 86 (PIGMA)
+python extract/extract_calendrier.py          # vacances scolaires et jours fériés
+python extract/extract_sdis_interventions.py  # interventions des SDIS (contrôle de volume)
+python extract/extract_boisement.py           # taux de boisement communal (IGN), pour les massifs
 
 # 2. Calcul qui a besoin des communes (geo) et des casernes (OSM) : ~5 min
 python extract/calculer_temps_trajet.py
