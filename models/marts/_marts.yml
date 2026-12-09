@@ -25,6 +25,30 @@ models:
         description: Date et heure de la première alerte (heure locale), pour l'infobulle et les tranches horaires.
         data_tests:
           - not_null
+      - name: jour_semaine
+        description: Jour de la semaine de la date d'alerte (1 = lundi ... 7 = dimanche).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7]
+                quote: false
+      - name: est_weekend
+        description: Vrai le samedi et le dimanche.
+      - name: est_ferie
+        description: Vrai si la date d'alerte est un jour férié de métropole. Vide en outre-mer.
+        data_tests:
+          - not_null:
+              config:
+                where: "code_departement not like '97%'"
+      - name: est_vacances_scolaires
+        description: >
+          Vrai si la date d'alerte tombe pendant les vacances scolaires de la zone A. Rempli en Nouvelle-Aquitaine
+          seulement (toute la région est en zone A), vide ailleurs.
+        data_tests:
+          - not_null:
+              config:
+                where: "code_region = '75'"
       - name: code_region
         data_tests:
           - not_null
@@ -109,6 +133,32 @@ models:
         description: Moyenne des TX des stations du département (°C), Nouvelle-Aquitaine seulement.
       - name: humidite_min
         description: Moyenne des UN des stations du département (%), Nouvelle-Aquitaine seulement.
+      - name: jour_semaine
+        description: Jour de la semaine de le jour (1 = lundi ... 7 = dimanche).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7]
+                quote: false
+      - name: est_weekend
+        description: Vrai le samedi et le dimanche.
+      - name: est_ferie
+        description: Vrai si le jour est un jour férié de métropole. Vide en outre-mer.
+        data_tests:
+          - not_null:
+              config:
+                where: "code_departement not like '97%'"
+      - name: est_vacances_scolaires
+        description: >
+          Vrai si le jour tombe pendant les vacances scolaires de la zone A. Rempli en Nouvelle-Aquitaine
+          seulement (toute la région est en zone A), vide ailleurs.
+        data_tests:
+          - not_null:
+              config:
+                where: "code_region = '75'"
+      - name: nom_vacances
+        description: Nom de la période de vacances (ex. « Vacances d'été »), Nouvelle-Aquitaine seulement.
       - name: nb_departs
         description: Nombre de départs de feu ce jour-là (0 s'il n'y en a pas eu).
         data_tests:

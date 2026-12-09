@@ -15,6 +15,12 @@ select
     feux.date_heure_alerte,
     feux.date_alerte,
 
+    -- Calendrier du jour de l'alerte (vacances : Nouvelle-Aquitaine, zone A ; fériés : métropole)
+    cal.jour_semaine,
+    cal.est_weekend,
+    case when feux.code_departement not like '97%' then cal.est_ferie end             as est_ferie,
+    case when feux.code_region = '75' then cal.est_vacances_zone_a end                 as est_vacances_scolaires,
+
     -- Territoire actuel
     feux.code_region,
     feux.nom_region,
@@ -65,3 +71,5 @@ left join {{ ref('stg_temps_trajet') }} as trajet
     on trajet.code_commune = feux.code_commune
 left join {{ ref('int_communes_distance_point_eau') }} as eau
     on eau.code_commune = feux.code_commune
+left join {{ ref('int_calendrier_jours') }} as cal
+    on cal.date_jour = feux.date_alerte

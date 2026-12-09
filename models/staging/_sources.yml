@@ -139,3 +139,23 @@ sources:
         config:
           meta:
             external_location: "read_csv('data/raw/osrm/temps_trajet_communes.csv', all_varchar = true)"
+
+  - name: calendrier
+    description: >
+      Vacances scolaires et jours fériés. Extraction : extract/extract_calendrier.py
+    tables:
+      - name: vacances
+        description: >
+          Jeu « Vacances scolaires par zones » (data.gouv.fr, Licence Ouverte) : un jour par ligne de 1990
+          à 2028, vacances oui/non pour les zones A, B et C. Choisi parce que le calendrier de l'Éducation
+          nationale ne couvre la métropole qu'à partir de 2017-2018.
+        config:
+          meta:
+            external_location: "read_csv('data/raw/calendrier/vacances_scolaires_zones.csv', all_varchar = true)"
+      - name: jours_feries
+        description: >
+          API calendrier.api.gouv.fr (Etalab, Licence Ouverte), métropole : un objet JSON
+          { date : nom du jour férié }, de 2006 à 5 ans après l'année en cours. Lu en texte.
+        config:
+          meta:
+            external_location: "read_text('data/raw/calendrier/jours_feries_metropole.json')"

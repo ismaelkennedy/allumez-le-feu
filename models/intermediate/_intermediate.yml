@@ -144,3 +144,21 @@ models:
         description: Distance au point d'eau le plus proche hors poteaux incendie (citerne, réserve, aspiration), en km.
         data_tests:
           - not_null
+
+  - name: int_calendrier_jours
+    description: >
+      Pour chaque jour : jour de la semaine, week-end, vacances scolaires de la zone A et jour férié de
+      métropole. Grain : un jour, de 1990 à 2028. Sert à fct_jours_departement et fct_feux.
+    columns:
+      - name: date_jour
+        data_tests:
+          - unique
+          - not_null
+      - name: jour_semaine
+        description: 1 = lundi ... 7 = dimanche.
+        data_tests:
+          - not_null
+      - name: est_ferie
+        description: >
+          Vrai si le jour est férié en métropole. Vide hors de la période du fichier des jours fériés
+          (avant 2006) : inconnu, pas « non ».

@@ -369,3 +369,31 @@ models:
       - name: minutes_trajet
         data_tests:
           - not_null
+
+  - name: stg_calendrier_vacances
+    description: >
+      Vacances scolaires de la zone A (toute la Nouvelle-Aquitaine), jour par jour, de 1990 à 2028.
+      Grain : un jour.
+    columns:
+      - name: date_jour
+        data_tests:
+          - unique
+          - not_null
+      - name: est_vacances_zone_a
+        data_tests:
+          - not_null
+      - name: nom_vacances
+        description: Nom de la période (ex. « Vacances d'été ») ; vide hors vacances.
+
+  - name: stg_calendrier_jours_feries
+    description: >
+      Jours fériés de métropole (calendrier.api.gouv.fr), de 2006 à 5 ans après l'année en cours.
+      Grain : un jour férié.
+    columns:
+      - name: date_jour
+        data_tests:
+          - unique
+          - not_null
+      - name: nom_jour_ferie
+        data_tests:
+          - not_null

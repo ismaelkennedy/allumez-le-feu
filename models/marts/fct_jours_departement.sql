@@ -9,7 +9,9 @@
 -- Les feux sont comptés dans leur département actuel (comme fct_feux).
 -- Colonnes vides selon la couverture des sources :
 --   niveau_danger                  : depuis juin 2024, en saison, en métropole ;
---   temperature_max, humidite_min  : départements de Nouvelle-Aquitaine seulement.
+--   temperature_max, humidite_min  : départements de Nouvelle-Aquitaine seulement ;
+--   est_vacances_scolaires         : Nouvelle-Aquitaine seulement (toute la région est en zone A) ;
+--   est_ferie                      : métropole seulement (jours fériés de métropole).
 
 with bornes as (
 
@@ -62,6 +64,11 @@ select
     danger.libelle_niveau_danger,
     meteo.temperature_max,
     meteo.humidite_min,
+    cal.jour_semaine,
+    cal.est_weekend,
+    case when jours.code_departement not like '97%' then cal.est_ferie end            as est_ferie,
+    case when jours.code_region = '75' then cal.est_vacances_zone_a end                as est_vacances_scolaires,
+    case when jours.code_region = '75' then cal.nom_vacances end                       as nom_vacances,
     coalesce(feux.nb_departs, 0)                            as nb_departs,
     coalesce(feux.nb_departs_1ha, 0)                        as nb_departs_1ha,
     coalesce(feux.ha_brules, 0)                             as ha_brules
@@ -73,6 +80,8 @@ left join {{ ref('stg_meteo_des_forets') }} as danger
 left join {{ ref('int_meteo_departement_jour') }} as meteo
     on meteo.code_departement = jours.code_departement
     and meteo.date_jour = jours.date_jour
+left join {{ ref('int_calendrier_jours') }} as cal
+    on cal.date_jour = jours.date_jour
 left join feux_par_jour as feux
     on feux.code_departement = jours.code_departement
     and feux.date_jour = jours.date_jour
