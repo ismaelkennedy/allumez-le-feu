@@ -30,7 +30,7 @@ Météo-France…        (data/raw/)           raw → staging → marts        
 | Outil | À quoi il sert |
 |---|---|
 | **Python** | Scripts qui téléchargent chaque source et la déposent telle quelle dans `data/raw/`, avec un journal de chargement (date, URL, nombre de lignes) |
-| **DuckDB** | La base de données. Elle stocke toutes les tables et exécute le SQL. Elle tient dans **un seul fichier**, sans serveur à installer. Elle lit directement les CSV, Parquet et GeoJSON, et son extension spatiale permet de relier une forêt à une commune |
+| **DuckDB** | La base de données. Elle stocke toutes les tables et exécute le SQL. Elle tient dans **un seul fichier**, sans serveur à installer. Elle lit directement les CSV, Parquet et GeoJSON, et son extension spatiale permet de calculer des distances (feu → point d'eau) |
 | **dbt** | Organise les transformations SQL couche par couche, **teste** les données (doublons, valeurs vides, bornes) et **génère la documentation et le lineage**. Imposé par le cours |
 | **SQL** | Nettoyer, relier les sources (jointures sur la date et le territoire), calculer |
 | **Git / GitHub** | Versionne le **code**, pas les données |
@@ -53,17 +53,16 @@ Météo-France…        (data/raw/)           raw → staging → marts        
    | BDIFF (feux) | quelques dizaines de milliers de lignes |
    | Météo des forêts (France entière, pour le benchmark) | environ 100 000 lignes par an |
    | Météo quotidienne / horaire (stations) | de quelques centaines de milliers à quelques millions de lignes |
-   | BD Forêt V2 (Gironde) | 53 151 polygones |
    | BD TOPO (routes, bâtiments, points d'eau) | jusqu'à environ 1 million d'objets |
    | INSEE, calendrier, budget, arrêtés | de quelques dizaines à quelques milliers de lignes |
 
-2. **Cinq personnes, cinq ordinateurs.** `pip install -r requirements.txt` puis `dbt build`, et tout le monde a le même pipeline en quelques minutes. Personne ne se retrouve avec « chez moi ça ne marche pas ».
+2. **Cinq personnes, cinq ordinateurs.** `pip install -r requirements.txt` puis `python pipeline.py`, et tout le monde a le même pipeline en quelques minutes. Personne ne se retrouve avec « chez moi ça ne marche pas ».
 3. **Ce qui est noté, c'est le modèle**, pas la technique. Le cadrage le dit : « un modèle juste mais impossible à exécuter ne vaut rien ». On met notre temps sur le grain, les jointures et les tests.
-4. **Il relie les sources facilement.** Les jointures SQL classiques et l'extension spatiale (pour la BD Forêt, qui n'a pas de code commune) suffisent pour construire le schéma en étoile.
+4. **Il relie les sources facilement.** Les jointures SQL classiques et l'extension spatiale (pour les distances aux points d'eau, qui n'ont pas de code commune) suffisent pour construire le schéma en étoile.
 
 ### Limites connues
 
-- **Une seule personne peut écrire dans le fichier à la fois.** Chacun reconstruit sa base en local avec `dbt build`, et le fichier `.duckdb` n'est jamais versionné.
+- **Une seule personne peut écrire dans le fichier à la fois.** Chacun reconstruit sa base en local avec `python pipeline.py`, et le fichier `.duckdb` n'est jamais versionné.
 - **Pas d'utilisateurs ni de droits** dans la base : quiconque a le fichier voit tout. C'est acceptable pour des données publiques.
 - **La géographie avancée** (distances aux casernes, aux habitations, aux points d'eau) est moins complète que dans PostGIS. Si ça bloque, on passe au plan B : dbt fonctionne aussi avec PostgreSQL, et la plupart du SQL se réutilise.
 - **Les données en grille** (AROME, ARPEGE, humidité des sols) ne se chargent pas telles quelles, quelle que soit la base. Il faut d'abord un script Python (`xarray`) pour découper la zone et garder les variables utiles.

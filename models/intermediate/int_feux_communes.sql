@@ -6,6 +6,8 @@
 select
     feux.id_feu,
     feux.annee,
+    -- Numéro BDIFF : unique seulement par année et département (d'où id_feu).
+    feux.numero,
     feux.date_heure_alerte,
     feux.date_alerte,
     feux.code_commune_declare,
