@@ -159,3 +159,17 @@ sources:
         config:
           meta:
             external_location: "read_text('data/raw/calendrier/jours_feries_metropole.json')"
+
+  - name: sdis
+    description: >
+      Interventions réalisées par les services d'incendie et de secours (ministère de l'Intérieur, DGSCGC,
+      data.gouv.fr, Licence Ouverte). Un fichier par année, une ligne par SDIS. Extraction :
+      extract/extract_sdis_interventions.py
+    tables:
+      - name: interventions
+        description: >
+          Encodage Windows-1252 (lu en latin-1), séparateur « ; ». Les nombres ont un séparateur des milliers
+          variable (espace en 2016, « ? » en 2024) : tout est lu en texte et nettoyé dans stg_sdis_interventions.
+        config:
+          meta:
+            external_location: "read_csv('data/raw/sdis/interventions_*.csv', delim = ';', encoding = 'latin-1', header = true, all_varchar = true, union_by_name = true)"

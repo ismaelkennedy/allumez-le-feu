@@ -48,6 +48,7 @@ def sources(debut, fin, annees_contours):
         ("sdis", f"Interventions des SDIS depuis {debut}", "extract_sdis_interventions.py", [debut], 1),
         ("boisement", "Taux de boisement communal (IGN)", "extract_boisement.py", [], 1),
         ("zones_exposees", "Zones exposées au feu de forêt (ARDFCI)", "extract_zones_exposees.py", [], 1),
+        ("ifm", f"IFM Copernicus {debut}-{fin} (compte EWDS, files d'attente)", "extract_ifm.py", [debut, fin], 1),
         ("temps_trajet", "Temps de trajet caserne -> commune (OSRM, ~5 min)", "calculer_temps_trajet.py", [], 1),
         ("effis", f"Contours EFFIS {' '.join(map(str, annees_contours))}", "extract_effis.py", annees_contours, 2),
         ("contours", f"Contours Sentinel-2 {' '.join(map(str, annees_contours))} (long)",

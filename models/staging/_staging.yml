@@ -397,3 +397,27 @@ models:
       - name: nom_jour_ferie
         data_tests:
           - not_null
+
+  - name: stg_sdis_interventions
+    description: >
+      Interventions des SDIS par année : feux de végétation, incendies, total. Grain : un SDIS x une année.
+      Numéros ramenés aux codes département (BSPP -> 75, BMPM -> 13).
+    columns:
+      - name: code_departement
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_cog_departements')
+                field: code_departement
+      - name: annee
+        data_tests:
+          - not_null
+      - name: nb_feux_vegetation
+        description: >
+          Interventions sur des feux de végétation (herbes, broussailles, talus, forêt). Vide quand la source
+          indique « N.C. » (non communiqué) ou rien : 3 cas en outre-mer (972 en 2018, 976 en 2019 et 2022).
+        data_tests:
+          - not_null:
+              config:
+                where: "code_departement not like '97%'"

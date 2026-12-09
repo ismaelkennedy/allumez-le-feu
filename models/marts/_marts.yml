@@ -98,7 +98,7 @@ models:
                 severity: warn
       - name: km_point_eau
         description: >
-          Distance au point d'eau le plus proche (OpenStreetMap et SDIS 16, 24, 86), poteaux compris (km),
+          Distance au point d'eau le plus proche (OpenStreetMap et SDIS 16, 24, 64, 86), poteaux compris (km),
           Nouvelle-Aquitaine seulement.
         data_tests:
           - not_null:
@@ -225,3 +225,24 @@ models:
           - not_null
       - name: est_point_eau_massif
         description: Point d'eau hors poteau incendie (utilisable en forêt).
+
+  - name: fct_controle_sdis_bdiff
+    description: >
+      Contrôle de volume : feux de végétation des SDIS face aux feux de forêt de la BDIFF, par département et
+      par année (années communes aux deux sources). Le rapport n'a pas à valoir 1 (périmètres différents) :
+      c'est sa stabilité qui compte. Grain : un département x une année.
+    columns:
+      - name: code_departement
+        data_tests:
+          - not_null
+      - name: annee
+        data_tests:
+          - not_null
+      - name: nb_feux_vegetation_sdis
+        description: Feux de végétation déclarés par le ou les SDIS du département.
+      - name: nb_feux_bdiff
+        description: Feux de forêt de la BDIFF dans le département (0 s'il n'y en a pas).
+        data_tests:
+          - not_null
+      - name: part_bdiff_sur_sdis
+        description: nb_feux_bdiff ÷ nb_feux_vegetation_sdis.

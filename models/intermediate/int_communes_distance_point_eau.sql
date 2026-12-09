@@ -3,7 +3,7 @@
 --
 -- Les feux sont placés au centre de leur commune (la BDIFF ne donne pas de coordonnées) :
 -- la distance d'un feu est donc celle de sa commune, calculée une fois par commune.
--- Points d'eau d'OpenStreetMap et ceux publiés par les SDIS 16, 24 et 86 (PIGMA) : un point présent
+-- Points d'eau d'OpenStreetMap et ceux publiés par les SDIS 16, 24, 64 et 86 (PIGMA) : un point présent
 -- dans les deux ne change pas le plus proche.
 -- Deux distances :
 --   km_point_eau        : tous les points d'eau, poteaux incendie (fire_hydrant) compris ;
