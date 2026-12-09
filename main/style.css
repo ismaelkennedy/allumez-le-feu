@@ -1,0 +1,14 @@
+/* Style natif de Streamlit : seules deux retouches.
+   Pas de balise HTML dans ce fichier : st.html supprimerait tout le style. */
+
+/* Chiffres de même largeur : les indicateurs se comparent d'un coup d'œil. */
+.stApp [data-testid="stMetricValue"] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Le pointillé signale ce qui reste à rédiger (onglet Méthode et données). */
+.a-rediger {
+  padding: 0.25rem 0 0.25rem 1rem;
+  border-left: 3px dashed currentColor;
+  opacity: 0.7;
+}

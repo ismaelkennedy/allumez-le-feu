@@ -1,0 +1,11 @@
+[client]
+# Pas de bouton Deploy ni d'options de développeur : le menu ⋮ garde l'impression et le choix du thème.
+toolbarMode = "viewer"
+
+# Thème natif de Streamlit (police, tailles, fonds) ; seule la couleur d'accent passe au vert pin.
+# Le rouge n'est pas dans le thème : il est réservé aux données (feux, danger élevé).
+[theme.light]
+primaryColor = "#2f6b4c"
+
+[theme.dark]
+primaryColor = "#7fbf98"

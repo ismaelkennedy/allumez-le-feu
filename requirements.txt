@@ -1,0 +1,20 @@
+# Versions fixées pour que tout le groupe ait le même environnement.
+# dbt-core est bloqué en 1.11 : la 1.12 télécharge un composant à l'installation,
+# ce qui échoue sur certains Mac (certificats SSL du Python de python.org).
+dbt-core==1.11.17
+dbt-duckdb==1.11.1
+duckdb==2.0.0
+requests==2.34.2
+certifi==2026.10.23
+pandas==3.1.1
+
+# Calculs des scripts d'extraction (temps de trajet, contours des feux sur les images Sentinel-2).
+numpy==2.5.5
+rasterio==1.5.2
+
+# Application Streamlit et notebooks.
+streamlit==1.67.0
+plotly==7.1.0
+matplotlib==3.11.2
+seaborn==0.13.2
+ipykernel==7.4.0

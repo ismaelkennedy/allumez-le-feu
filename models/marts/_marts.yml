@@ -1,0 +1,186 @@
+version: 2
+
+# Couche marts (gold) : ce que lisent la carte et le tableau de bord (main/donnees.py).
+# Schéma en étoile : deux tables de faits (feux, jours x départements) et la dimension des secours.
+# L'app ouvre la base en lecture seule et la ferme après chaque chargement (sinon dbt build est bloqué).
+
+models:
+
+  - name: fct_feux
+    description: >
+      Un feu de forêt de la BDIFF avec sa commune actuelle, sa position (centre de la commune),
+      le niveau de danger du jour, le temps de trajet depuis la caserne la plus proche et la distance
+      au point d'eau. Grain : un feu. France entière ; l'app filtre la Nouvelle-Aquitaine (code_region = '75').
+    columns:
+      - name: id_feu
+        description: Année-département-numéro BDIFF (le numéro seul n'est unique que par année et département).
+        data_tests:
+          - unique
+          - not_null
+      - name: numero
+        description: Numéro BDIFF du feu.
+        data_tests:
+          - not_null
+      - name: date_heure_alerte
+        description: Date et heure de la première alerte (heure locale), pour l'infobulle et les tranches horaires.
+        data_tests:
+          - not_null
+      - name: code_region
+        data_tests:
+          - not_null
+      - name: code_departement
+        data_tests:
+          - not_null
+      - name: code_commune
+        description: Commune actuelle (COG du millésime choisi).
+        data_tests:
+          - not_null
+      - name: intercommunalite
+        description: Intercommunalité (EPCI) de la commune actuelle.
+      - name: lat
+        description: Latitude du feu (voir source_position).
+        data_tests:
+          - not_null:
+              config:
+                where: "code_region = '75'"
+      - name: lon
+        description: Longitude du feu (voir source_position).
+        data_tests:
+          - not_null:
+              config:
+                where: "code_region = '75'"
+      - name: source_position
+        description: >
+          Où le feu est placé : centre de la surface brûlée (contour Sentinel-2 ou contour EFFIS) quand on a son
+          contour, sinon centre de la commune actuelle (la BDIFF ne donne pas de coordonnées).
+      - name: surface_parcourue_ha
+        data_tests:
+          - not_null
+      - name: depasse_1ha
+        description: Vrai si la surface parcourue atteint 1 ha (seuil des contours satellite).
+      - name: deces_ou_batiments_touches
+        description: Vrai si le feu a causé un décès ou touché des bâtiments (BDIFF), même quand le nombre n'est pas renseigné.
+      - name: niveau_danger
+        description: Niveau Météo des forêts du jour de l'alerte (1 à 4). Vide hors saison et avant juin 2024.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+                quote: false
+      - name: couverture_indice
+        description: Pourquoi le niveau est présent ou absent.
+      - name: minutes_trajet
+        description: >
+          Minutes de route de la caserne la plus proche au centre de la commune (OSRM), Nouvelle-Aquitaine seulement.
+        data_tests:
+          - not_null:
+              config:
+                where: "code_region = '75'"
+                severity: warn
+      - name: km_point_eau
+        description: >
+          Distance au point d'eau le plus proche (OpenStreetMap et SDIS 16, 24, 86), poteaux compris (km),
+          Nouvelle-Aquitaine seulement.
+        data_tests:
+          - not_null:
+              config:
+                where: "code_region = '75'"
+      - name: km_point_eau_massif
+        description: Distance au point d'eau le plus proche hors poteaux incendie (km), Nouvelle-Aquitaine seulement.
+        data_tests:
+          - not_null:
+              config:
+                where: "code_region = '75'"
+
+  - name: fct_jours_departement
+    description: >
+      Un département et un jour, avec ou sans feu : niveau de danger, météo, nombre de départs et
+      hectares brûlés. Grain : un département x un jour, sur les années de la BDIFF chargée.
+    columns:
+      - name: code_departement
+        data_tests:
+          - not_null
+      - name: date_jour
+        data_tests:
+          - not_null
+      - name: niveau_danger
+        description: Niveau Météo des forêts (1 à 4). Vide hors saison, avant juin 2024 et en outre-mer.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+                quote: false
+      - name: temperature_max
+        description: Moyenne des TX des stations du département (°C), Nouvelle-Aquitaine seulement.
+      - name: humidite_min
+        description: Moyenne des UN des stations du département (%), Nouvelle-Aquitaine seulement.
+      - name: nb_departs
+        description: Nombre de départs de feu ce jour-là (0 s'il n'y en a pas eu).
+        data_tests:
+          - not_null
+      - name: nb_departs_1ha
+        description: Nombre de feux de 1 ha ou plus partis ce jour-là.
+        data_tests:
+          - not_null
+      - name: ha_brules
+        description: Surface parcourue par les feux partis ce jour-là (ha).
+        data_tests:
+          - not_null
+
+  - name: fct_vent_stations
+    description: >
+      Vent le plus fort du jour par station Météo-France de Nouvelle-Aquitaine, avec sa direction.
+      Grain : une station x un jour. Affiché en flèches sur la carte.
+    columns:
+      - name: id_mesure
+        data_tests:
+          - unique
+          - not_null
+      - name: nom_station
+      - name: date_mesure
+        data_tests:
+          - not_null
+      - name: lat
+        data_tests:
+          - not_null
+      - name: lon
+        data_tests:
+          - not_null
+      - name: vent_max_ms
+        description: FXY, vent le plus fort du jour (m/s, moyenne sur 10 min).
+        data_tests:
+          - not_null
+      - name: direction_vent_max
+        description: DXY, direction d'où vient ce vent (degrés depuis le nord).
+        data_tests:
+          - not_null
+
+  - name: dim_secours
+    description: >
+      Casernes et points d'eau incendie de Nouvelle-Aquitaine (OpenStreetMap, et points d'eau des SDIS 16, 24
+      et 86 publiés sur PIGMA), affichés sur la carte. Grain : une caserne ou un point d'eau.
+    columns:
+      - name: id_secours
+        data_tests:
+          - unique
+          - not_null
+      - name: categorie
+        description: caserne ou point d'eau.
+        data_tests:
+          - not_null
+      - name: type
+        description: fire_station, water_tank, suction_point, fire_water_pond ou fire_hydrant.
+        data_tests:
+          - not_null
+      - name: lat
+        data_tests:
+          - not_null
+      - name: lon
+        data_tests:
+          - not_null
+      - name: source
+        description: OpenStreetMap, ou « SDIS <département> » pour les points publiés sur PIGMA.
+        data_tests:
+          - not_null
+      - name: est_point_eau_massif
+        description: Point d'eau hors poteau incendie (utilisable en forêt).
