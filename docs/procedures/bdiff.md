@@ -36,9 +36,9 @@ Le script reproduit ce que fait le navigateur : il envoie les filtres au formula
 
 | Date | Obstacle | Cause | Contournement |
 |---|---|---|---|
+| 17/11/2026 | Lignes d'informations avant les titres de colonnes (2 ou 3 selon l'export) | Le portail y écrit les critères de sélection | Le script et le staging cherchent la ligne qui commence par `Année;` au lieu de sauter un nombre fixe de lignes |
 | 29/11/2026 | Erreur `CERTIFICATE_VERIFY_FAILED` en Python, alors que le site s'ouvre dans un navigateur | Le serveur envoie un certificat intermédiaire qui ne correspond pas au sien (« GEANT OV RSA CA 4 » au lieu de « GEANT TLS RSA 1 »). Les navigateurs récupèrent le bon tout seuls, Python non | Le script télécharge l'intermédiaire manquant à l'adresse indiquée dans le certificat du portail et l'ajoute aux autorités de confiance. **La vérification HTTPS n'est jamais désactivée.** Si le serveur est corrigé, le script le détecte et revient au fonctionnement normal |
 | 29/11/2026 | Le ZIP n'a jamais la même empreinte, même sans nouvelle donnée | Il est regénéré à chaque export | On conserve le CSV qu'il contient, dont l'empreinte ne change que si les données changent (idempotence) |
-| 17/11/2026 | Lignes d'informations avant les titres de colonnes (2 ou 3 selon l'export) | Le portail y écrit les critères de sélection | Le script et le staging cherchent la ligne qui commence par `Année;` au lieu de sauter un nombre fixe de lignes |
 
 ## Points à connaître pour l'analyse
 

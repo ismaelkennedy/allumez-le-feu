@@ -106,10 +106,12 @@ classDiagram
 
     class ContourFeu {
         <<calculé>>
-        +String source
         +Float ha_bdiff
         +Float ha_satellite
+        +Integer taches_comparables
         +Boolean fiable
+        +Float ha_effis
+        +DateTime date_effis
         +Geometry contour
     }
 
@@ -181,7 +183,7 @@ Le niveau de danger (`NiveauDanger`) et la météo (moyenne des `MesureMeteo` de
 | StationMeteo, MesureMeteo | `staging.stg_meteo_quotidienne` ; moyennes dans `intermediate.int_meteo_departement_jour` ; vent par station dans `marts.fct_vent_stations` (gold, pour la carte) | silver |
 | AccesSecours | `staging.stg_temps_trajet` + `intermediate.int_communes_distance_point_eau` (points d'eau OSM et `staging.stg_pei_sdis`, ceux des SDIS 16, 24 et 86) | silver |
 | FeuRejete | `intermediate.int_feux_rejets` | silver |
-| ContourFeu | fichiers GeoJSON `data/raw/sentinel/` et `data/raw/effis/` (lus directement par la carte) | hors base |
+| ContourFeu | fichiers GeoJSON `data/raw/effis/contours_feux.geojson` (`ha_effis`, `date_effis`) et `data/raw/sentinel/contours_feux.geojson` (`ha_satellite`, `taches_comparables`, `fiable`), lus directement par la carte | hors base |
 | Intervention, DispositifSDIS | à venir : données SDIS 33 à demander, dispositif à saisir dans `seeds/` | — |
 
 Dans les tables de faits, les attributs des classes liées (commune, département, région, niveau de danger, accès aux

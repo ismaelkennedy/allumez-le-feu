@@ -19,8 +19,8 @@
 ```
 SOURCES              EXTRACTION            TRANSFORMATION                      UTILISATION
 data.gouv, IGN, ──►  scripts Python   ──►  dbt + DuckDB                   ──►  KPIs, tableau de bord
-Météo-France…        (data/raw/)           raw → staging → marts               (Pandas, Streamlit)
-                                           (bronze → silver → gold)
+Météo-France…        (data/raw/)           raw → staging → intermediate → marts (Pandas, Streamlit)
+                                           (bronze → silver → silver → gold)
 ```
 
 ## 2. Rôle de chaque outil
@@ -30,7 +30,7 @@ Météo-France…        (data/raw/)           raw → staging → marts        
 | Outil | À quoi il sert |
 |---|---|
 | **Python** | Scripts qui téléchargent chaque source et la déposent telle quelle dans `data/raw/`, avec un journal de chargement (date, URL, nombre de lignes) |
-| **DuckDB** | La base de données. Elle stocke toutes les tables et exécute le SQL. Elle tient dans **un seul fichier**, sans serveur à installer. Elle lit directement les CSV, Parquet et GeoJSON, et son extension spatiale permet de calculer des distances (feu → point d'eau) |
+| **DuckDB** | La base de données. Elle stocke toutes les tables et exécute le SQL. Elle tient dans **un seul fichier**, sans serveur à installer. Elle lit directement les CSV, Parquet et GeoJSON, et calcule en SQL les distances (commune → point d'eau). Son extension spatiale reste disponible si un calcul géographique plus fin devient nécessaire |
 | **dbt** | Organise les transformations SQL couche par couche, **teste** les données (doublons, valeurs vides, bornes) et **génère la documentation et le lineage**. Imposé par le cours |
 | **SQL** | Nettoyer, relier les sources (jointures sur la date et le territoire), calculer |
 | **Git / GitHub** | Versionne le **code**, pas les données |
@@ -58,7 +58,7 @@ Météo-France…        (data/raw/)           raw → staging → marts        
 
 2. **Cinq personnes, cinq ordinateurs.** `pip install -r requirements.txt` puis `dbt build`, et tout le monde a le même pipeline en quelques minutes. Personne ne se retrouve avec « chez moi ça ne marche pas ».
 3. **Ce qui est noté, c'est le modèle**, pas la technique. Le cadrage le dit : « un modèle juste mais impossible à exécuter ne vaut rien ». On met notre temps sur le grain, les jointures et les tests.
-4. **Il relie les sources facilement.** Les jointures SQL classiques et l'extension spatiale (pour les distances aux points d'eau, qui n'ont pas de code commune) suffisent pour construire le schéma en étoile.
+4. **Il relie les sources facilement.** Les jointures SQL classiques et un calcul de distance en SQL (pour les points d'eau, qui n'ont pas de code commune) suffisent pour construire le schéma en étoile.
 
 ### Limites connues
 
@@ -87,13 +87,13 @@ Météo-France…        (data/raw/)           raw → staging → marts        
 
 On ne met pas en place le temps réel maintenant, mais on construit le pipeline pour qu'il puisse évoluer :
 
-| Bonne pratique dès maintenant | Ce qu'elle prépare |
-|---|---|
-| Un script d'extraction par source, **idempotent** (le relancer ne double rien) | Un planificateur pourra le relancer automatiquement |
-| **Chargement incrémental** (seulement les nouvelles dates) | Le principe même d'un flux |
-| Modèles dbt **incrémentaux** | Des mises à jour fréquentes sans tout recalculer |
-| **SQL standard**, peu de fonctions propres à DuckDB | Changer de moteur en changeant l'adaptateur dbt |
-| Colonne `_loaded_at` sur chaque ligne chargée | Le suivi de données qui arrivent en continu |
+| Bonne pratique | Ce qu'elle prépare | En place (décembre 2026) |
+|---|---|---|
+| Un script d'extraction par source, **idempotent** (le relancer ne double rien) | Un planificateur pourra le relancer automatiquement | Oui |
+| **Chargement incrémental** (seulement les nouvelles dates) | Le principe même d'un flux | Non : chaque script retélécharge sa période |
+| Modèles dbt **incrémentaux** | Des mises à jour fréquentes sans tout recalculer | Non : tables reconstruites à chaque `dbt build` (quelques minutes) |
+| **SQL standard**, peu de fonctions propres à DuckDB | Changer de moteur en changeant l'adaptateur dbt | En partie : fonctions JSON et `generate_series` propres à DuckDB |
+| Traçabilité des chargements | Le suivi de données qui arrivent en continu | Par fichier dans `data/raw/_journal_chargement.csv` ; pas de colonne `_loaded_at` par ligne |
 
 Le modèle en étoile, les tables de correspondance (communes ↔ zones de l'indice) et les tests sont écrits en SQL dans dbt : **ils se réutilisent quel que soit l'outil d'ingestion.**
 
