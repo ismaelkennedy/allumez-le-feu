@@ -1,0 +1,6 @@
+source;description;producteur
+BDIFF;La liste des feux de forêt : où, quand, quelle surface et, quand elle est connue, la cause. C'est elle qui mesure notre objectif.;IGN et ministère de l'Agriculture
+Météo des forêts;Le niveau de danger de feu de forêt, de 1 (faible) à 4 (très élevé), par département et par jour. C'est l'indice dont on cherche le seuil.;Météo-France
+Données climatologiques quotidiennes;Les mesures des stations météo de Gironde, jour par jour : température, humidité, pluie, vent.;Météo-France
+BD Forêt V2;La carte des forêts de Gironde, avec le type de forêt et l'essence des arbres. Le groupe ne l'utilise pas : la forêt y est décrite entre 2010 et 2013.;IGN
+Interventions des SDIS;Le nombre d'interventions des pompiers par département et par an, dont les feux de végétation. Sert à vérifier les tendances de la BDIFF.;Ministère de l'Intérieur (DGSCGC)
