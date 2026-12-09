@@ -50,6 +50,7 @@ classDiagram
         +Float surface_agricole_ha
         +Float surface_autres_ha
         +String cause
+        +Boolean deces_ou_batiments_touches
         +Integer nb_deces
         +Integer nb_batiments_detruits
         +Integer nb_batiments_partiellement_detruits
@@ -81,6 +82,8 @@ classDiagram
         +Date date_mesure
         +Float temperature_max
         +Integer humidite_min
+        +Float vent_max_ms
+        +Integer direction_vent_max
     }
 
     class Secours {
@@ -175,8 +178,8 @@ Le niveau de danger (`NiveauDanger`) et la météo (moyenne des `MesureMeteo` de
 | NiveauDanger | `staging.stg_meteo_des_forets` (attributs repris dans `fct_feux` et `fct_jours_departement`) | silver |
 | Commune | `staging.stg_cog_communes` + `staging.stg_geo_communes` (attributs repris dans `fct_feux`) | silver |
 | Departement, Region | `staging.stg_cog_departements`, `staging.stg_cog_regions` | silver |
-| StationMeteo, MesureMeteo | `staging.stg_meteo_quotidienne` ; moyennes dans `intermediate.int_meteo_departement_jour` | silver |
-| AccesSecours | `staging.stg_temps_trajet` + `intermediate.int_communes_distance_point_eau` | silver |
+| StationMeteo, MesureMeteo | `staging.stg_meteo_quotidienne` ; moyennes dans `intermediate.int_meteo_departement_jour` ; vent par station dans `marts.fct_vent_stations` (gold, pour la carte) | silver |
+| AccesSecours | `staging.stg_temps_trajet` + `intermediate.int_communes_distance_point_eau` (points d'eau OSM et `staging.stg_pei_sdis`, ceux des SDIS 16, 24 et 86) | silver |
 | FeuRejete | `intermediate.int_feux_rejets` | silver |
 | ContourFeu | fichiers GeoJSON `data/raw/sentinel/` et `data/raw/effis/` (lus directement par la carte) | hors base |
 | Intervention, DispositifSDIS | à venir : données SDIS 33 à demander, dispositif à saisir dans `seeds/` | — |

@@ -105,6 +105,20 @@ sources:
           meta:
             external_location: "read_text('data/raw/osm/secours_nouvelle_aquitaine.json')"
 
+  - name: pei
+    description: >
+      Points d'eau incendie publiés par les SDIS de Charente, Dordogne et Vienne sur PIGMA (service WFS,
+      sans compte ; publiés en accès libre, licence à vérifier). Les autres SDIS de la région ne publient
+      pas les leurs. Extraction : extract/extract_pei.py
+    tables:
+      - name: sdis
+        description: >
+          Une couche GeoJSON par SDIS (pei_<département>.geojson), déposée telle quelle. Lue en texte :
+          les propriétés diffèrent d'un SDIS à l'autre, stg_pei_sdis en tire le type et la position.
+        config:
+          meta:
+            external_location: "read_text('data/raw/pei/pei_*.geojson')"
+
   - name: geo
     description: >
       API Découpage administratif (geo.api.gouv.fr) : centre et intercommunalité (EPCI) de chaque

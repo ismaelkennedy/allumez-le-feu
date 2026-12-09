@@ -129,8 +129,8 @@ models:
 
   - name: int_communes_distance_point_eau
     description: >
-      Distance du centre de chaque commune de Nouvelle-Aquitaine au point d'eau OSM le plus proche,
-      avec et sans les poteaux incendie. Grain : une commune.
+      Distance du centre de chaque commune de Nouvelle-Aquitaine au point d'eau le plus proche
+      (OpenStreetMap et SDIS 16, 24, 86), avec et sans les poteaux incendie. Grain : une commune.
     columns:
       - name: code_commune
         data_tests:

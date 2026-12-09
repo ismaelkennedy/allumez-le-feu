@@ -40,6 +40,7 @@ select
 
     -- Cause et conséquences
     feux.cause,
+    feux.deces_ou_batiments_touches,
     feux.nb_deces,
     feux.nb_batiments_detruits,
     feux.nb_batiments_partiellement_detruits,

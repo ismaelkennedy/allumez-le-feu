@@ -269,6 +269,35 @@ models:
         description: TX, température maximale du jour (°C). Vide si non mesurée ou non vérifiée.
       - name: humidite_min
         description: UN, humidité relative minimale du jour (%). Mesurée par moins de stations que TX.
+      - name: vent_max_ms
+        description: FXY, vent le plus fort du jour (m/s, moyenne sur 10 min). Vide si non mesuré ou non vérifié.
+      - name: direction_vent_max
+        description: DXY, direction d'où vient ce vent (degrés depuis le nord). Mesurée par moins de stations que FXY.
+
+  - name: stg_pei_sdis
+    description: >
+      Points d'eau incendie des SDIS de Charente, Dordogne et Vienne (PIGMA), types ramenés à ceux
+      d'OpenStreetMap. Grain : un point d'eau. Servent à la distance au point d'eau, pas à la carte.
+    columns:
+      - name: code_departement
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['16', '24', '86']
+      - name: type
+        description: fire_hydrant (poteau, bouche), water_tank (réserve, citerne) ou suction_point (aspiration).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['fire_hydrant', 'water_tank', 'suction_point']
+      - name: lat
+        data_tests:
+          - not_null
+      - name: lon
+        data_tests:
+          - not_null
 
   - name: stg_osm_secours
     description: >

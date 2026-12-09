@@ -54,6 +54,8 @@ models:
           - not_null
       - name: depasse_1ha
         description: Vrai si la surface parcourue atteint 1 ha (seuil des contours satellite).
+      - name: deces_ou_batiments_touches
+        description: Vrai si le feu a causé un décès ou touché des bâtiments (BDIFF), même quand le nombre n'est pas renseigné.
       - name: niveau_danger
         description: Niveau Météo des forêts du jour de l'alerte (1 à 4). Vide hors saison et avant juin 2024.
         data_tests:
@@ -71,7 +73,9 @@ models:
                 where: "code_region = '75'"
                 severity: warn
       - name: km_point_eau
-        description: Distance au point d'eau OSM le plus proche, poteaux compris (km), Nouvelle-Aquitaine seulement.
+        description: >
+          Distance au point d'eau le plus proche (OpenStreetMap et SDIS 16, 24, 86), poteaux compris (km),
+          Nouvelle-Aquitaine seulement.
         data_tests:
           - not_null:
               config:
@@ -115,6 +119,34 @@ models:
           - not_null
       - name: ha_brules
         description: Surface parcourue par les feux partis ce jour-là (ha).
+        data_tests:
+          - not_null
+
+  - name: fct_vent_stations
+    description: >
+      Vent le plus fort du jour par station Météo-France de Nouvelle-Aquitaine, avec sa direction.
+      Grain : une station x un jour. Affiché en flèches sur la carte.
+    columns:
+      - name: id_mesure
+        data_tests:
+          - unique
+          - not_null
+      - name: nom_station
+      - name: date_mesure
+        data_tests:
+          - not_null
+      - name: lat
+        data_tests:
+          - not_null
+      - name: lon
+        data_tests:
+          - not_null
+      - name: vent_max_ms
+        description: FXY, vent le plus fort du jour (m/s, moyenne sur 10 min).
+        data_tests:
+          - not_null
+      - name: direction_vent_max
+        description: DXY, direction d'où vient ce vent (degrés depuis le nord).
         data_tests:
           - not_null
 

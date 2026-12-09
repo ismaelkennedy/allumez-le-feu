@@ -31,6 +31,7 @@ python extract/extract_meteo_des_forets.py    # niveau de danger
 python extract/extract_meteo_quotidienne.py   # température max et humidité min (~290 Mo, une fois)
 python extract/extract_geo_communes.py        # centre et intercommunalité des communes
 python extract/extract_osm.py                 # casernes et points d'eau
+python extract/extract_pei.py                 # points d'eau des SDIS 16, 24 et 86 (PIGMA)
 
 # 2. Calcul qui a besoin des communes (geo) et des casernes (OSM) : ~5 min
 python extract/calculer_temps_trajet.py
@@ -38,10 +39,21 @@ python extract/calculer_temps_trajet.py
 # 3. Construction de la base
 dbt build
 
-# 4. Contours des feux, lus directement par la carte (ils partent des feux de la base)
+# 4. Contours et images des feux, lus directement par la carte (ils partent des feux de la base)
 python extract/extract_effis.py 2022 2025
 python extract/calculer_contours_feux.py 2022 2025   # long : une dizaine de secondes par feu
+python extract/extract_images_apres.py               # image Sentinel-2 après chaque feu dont on a cherché le contour
 ```
+
+### Lancer l'app
+
+```bash
+streamlit run main/app.py
+```
+
+L'app (carte et tableau de bord) lit les tables `marts` de `data/warehouse/feux.duckdb`, en lecture seule, et les
+contours et images des feux dans `data/raw/`. Les tables sont gardées en cache : après un nouveau `dbt build`,
+relancer l'app pour les relire.
 
 ## Organisation
 
@@ -52,7 +64,8 @@ python extract/calculer_contours_feux.py 2022 2025   # long : une dizaine de sec
 | `data/warehouse/` | Base DuckDB `feux.duckdb` (**non versionnée**) |
 | `models/staging/` | Une vue par source : typée, renommée, colonnes utiles seulement |
 | `models/intermediate/` | Consolidation : tables de correspondance, rejets |
-| `models/marts/` | Schéma en étoile : faits et dimensions |
+| `models/marts/` | Schéma en étoile : faits et dimensions, lus par l'app |
+| `main/` | App Streamlit : carte (`app.py`), tableau de bord (`tableau_de_bord.py`), lecture des marts (`donnees.py`) |
 | `seeds/` | Petits référentiels saisis à la main (CSV versionnés) |
 | `snapshots/` | Dimensions historisées (SCD2) |
 | `docs/` | Analyses, fiches sources, journal des décisions |
