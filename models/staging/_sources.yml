@@ -107,7 +107,7 @@ sources:
 
   - name: pei
     description: >
-      Points d'eau incendie publiés par les SDIS de Charente, Dordogne et Vienne sur PIGMA (service WFS,
+      Points d'eau incendie publiés par les SDIS de Charente, Dordogne, Pyrénées-Atlantiques et Vienne sur PIGMA (service WFS,
       sans compte ; publiés en accès libre, licence à vérifier). Les autres SDIS de la région ne publient
       pas les leurs. Extraction : extract/extract_pei.py
     tables:

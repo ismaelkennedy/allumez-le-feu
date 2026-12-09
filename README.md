@@ -41,10 +41,11 @@ python extract/extract_meteo_des_forets.py    # niveau de danger
 python extract/extract_meteo_quotidienne.py   # température max et humidité min (~290 Mo, une fois)
 python extract/extract_geo_communes.py        # centre et intercommunalité des communes
 python extract/extract_osm.py                 # casernes et points d'eau
-python extract/extract_pei.py                 # points d'eau des SDIS 16, 24 et 86 (PIGMA)
+python extract/extract_pei.py                 # points d'eau des SDIS 16, 24, 64 et 86 (PIGMA)
 python extract/extract_calendrier.py          # vacances scolaires et jours fériés
 python extract/extract_sdis_interventions.py  # interventions des SDIS (contrôle de volume)
 python extract/extract_boisement.py           # taux de boisement communal (IGN), pour les massifs
+python extract/extract_zones_exposees.py      # zones exposées au feu de forêt (ARDFCI, PIGMA)
 
 # 2. Calcul qui a besoin des communes (geo) et des casernes (OSM) : ~5 min
 python extract/calculer_temps_trajet.py

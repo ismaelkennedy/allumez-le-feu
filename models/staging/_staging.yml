@@ -276,7 +276,7 @@ models:
 
   - name: stg_pei_sdis
     description: >
-      Points d'eau incendie des SDIS de Charente, Dordogne et Vienne (PIGMA), types ramenés à ceux
+      Points d'eau incendie des SDIS de Charente, Dordogne, Pyrénées-Atlantiques et Vienne (PIGMA), types ramenés à ceux
       d'OpenStreetMap. Grain : un point d'eau. Servent à la distance au point d'eau, pas à la carte.
     columns:
       - name: code_departement
@@ -284,7 +284,7 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: ['16', '24', '86']
+                values: ['16', '24', '64', '86']
       - name: type
         description: fire_hydrant (poteau, bouche), water_tank (réserve, citerne) ou suction_point (aspiration).
         data_tests:
