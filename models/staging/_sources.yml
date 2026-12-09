@@ -1,0 +1,127 @@
+version: 2
+
+# Couche raw : les fichiers déposés tels quels par les scripts extract/*.py.
+# dbt ne les copie pas : DuckDB les lit directement sur le disque (external_location).
+# Les options de lecture sont écrites ici, une seule fois, pour que les modèles staging
+# n'aient plus à s'en soucier.
+
+sources:
+  - name: meteo_des_forets
+    description: >
+      Archives de la Météo des forêts (Météo-France, data.gouv.fr, Licence Ouverte 2.0).
+      Un bulletin par jour et par département de métropole, publié l'après-midi,
+      avec le niveau de danger prévu pour le lendemain (niveau_j1) et le surlendemain (niveau_j2).
+      Extraction : extract/extract_meteo_des_forets.py
+    tables:
+      - name: bulletins
+        description: >
+          Un fichier par saison (mdf_AAAA.csv.gz), lus ensemble. Le format change selon l'année
+          (séparateur, nom de la colonne du nom de département) : union_by_name aligne les colonnes,
+          tout est lu en texte et typé dans stg_meteo_des_forets.
+        config:
+          meta:
+            external_location: "read_csv('data/raw/meteo_des_forets/mdf_*.csv.gz', union_by_name = true, all_varchar = true, filename = true)"
+
+  - name: bdiff
+    description: >
+      BDIFF, base de données sur les incendies de forêt en France (bdiff.agriculture.gouv.fr,
+      Licence Ouverte 2.0). Un feu de forêt par ligne, France entière.
+      Extraction : extract/extract_bdiff.py (procédure : docs/procedures/bdiff.md)
+    tables:
+      - name: incendies
+        description: >
+          Export CSV du portail. Avant les titres, 2 ou 3 lignes d'informations selon l'export,
+          et les fins de ligne mélangent LF et CRLF. On lit donc toutes les lignes avec des
+          colonnes nommées c01 à c24 (ordre de l'export), et stg_bdiff_incendies ne garde que
+          les lignes qui commencent par une année.
+        config:
+          meta:
+            # Pas d'accolades ici : dbt-duckdb les prendrait pour des variables. D'où names = [...].
+            external_location: >-
+              read_csv('data/raw/bdiff/incendies_france_*.csv', header = false, all_varchar = true,
+              delim = ';', quote = '"', escape = '"', null_padding = true, strict_mode = false, filename = true,
+              names = ['c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'c11', 'c12',
+              'c13', 'c14', 'c15', 'c16', 'c17', 'c18', 'c19', 'c20', 'c21', 'c22', 'c23', 'c24'])
+
+  - name: cog
+    description: >
+      Code officiel géographique de l'INSEE (data.gouv.fr, Licence Ouverte), millésime choisi
+      par la variable dbt `millesime_cog` (dbt_project.yml).
+      Extraction : extract/extract_communes.py
+    tables:
+      - name: communes
+        description: Communes, communes déléguées et associées, arrondissements municipaux au 1er janvier du millésime.
+        config:
+          meta:
+            external_location: "read_csv('data/raw/cog/{{ var('millesime_cog') }}/v_commune_{{ var('millesime_cog') }}.csv', all_varchar = true)"
+      - name: communes_depuis_1943
+        description: Chaque commune avec ses périodes de validité (nom, existence) depuis 1943.
+        config:
+          meta:
+            external_location: "read_csv('data/raw/cog/{{ var('millesime_cog') }}/v_commune_depuis_1943.csv', all_varchar = true)"
+      - name: mouvements
+        description: Événements sur les communes (fusions, changements de nom, de code...) depuis 1943.
+        config:
+          meta:
+            external_location: "read_csv('data/raw/cog/{{ var('millesime_cog') }}/v_mvt_commune_{{ var('millesime_cog') }}.csv', all_varchar = true)"
+      - name: departements
+        config:
+          meta:
+            external_location: "read_csv('data/raw/cog/{{ var('millesime_cog') }}/v_departement_{{ var('millesime_cog') }}.csv', all_varchar = true)"
+      - name: regions
+        config:
+          meta:
+            external_location: "read_csv('data/raw/cog/{{ var('millesime_cog') }}/v_region_{{ var('millesime_cog') }}.csv', all_varchar = true)"
+
+  - name: meteo_quotidienne
+    description: >
+      Données climatologiques de base quotidiennes (Météo-France, data.gouv.fr, Licence Ouverte 2.0),
+      stations des 12 départements de Nouvelle-Aquitaine. Une ligne par station et par jour.
+      Fichiers par département et par période (ex. previous-1950-2024, latest-2025-2026) : les périodes
+      ne se chevauchent pas. Extraction : extract/extract_meteo_quotidienne.py
+    tables:
+      - name: temperatures
+        description: Fichiers RR-T-Vent (pluie, température, vent). On en tire TX, la température maximale.
+        config:
+          meta:
+            external_location: "read_csv('data/raw/meteo_quotidienne/Q_*_RR-T-Vent.csv.gz', delim = ';', all_varchar = true, union_by_name = true, filename = true)"
+      - name: autres_parametres
+        description: Fichiers autres-parametres (humidité, ensoleillement...). On en tire UN, l'humidité relative minimale.
+        config:
+          meta:
+            external_location: "read_csv('data/raw/meteo_quotidienne/Q_*_autres-parametres.csv.gz', delim = ';', all_varchar = true, union_by_name = true, filename = true)"
+
+  - name: osm
+    description: >
+      Casernes de pompiers et points d'eau incendie de Nouvelle-Aquitaine, OpenStreetMap via Overpass
+      (licence ODbL, « © contributeurs OpenStreetMap »). Saisis par des bénévoles : peut être incomplet.
+      Extraction : extract/extract_osm.py
+    tables:
+      - name: secours
+        description: >
+          Réponse JSON d'Overpass déposée telle quelle (un seul document). Lue en texte :
+          les balises (tags) varient d'un objet à l'autre, stg_osm_secours extrait celles qui servent.
+        config:
+          meta:
+            external_location: "read_text('data/raw/osm/secours_nouvelle_aquitaine.json')"
+
+  - name: geo
+    description: >
+      API Découpage administratif (geo.api.gouv.fr) : centre et intercommunalité (EPCI) de chaque
+      commune de France, d'après le COG en vigueur. Extraction : extract/extract_geo_communes.py
+    tables:
+      - name: communes
+        config:
+          meta:
+            external_location: "read_json('data/raw/geo/communes.json', maximum_object_size = 100000000)"
+
+  - name: osrm
+    description: >
+      Temps de trajet par la route entre le centre de chaque commune de Nouvelle-Aquitaine et la caserne
+      la plus proche, calculé avec le serveur de démonstration OSRM (données OSM, ODbL).
+      Calcul : extract/calculer_temps_trajet.py
+    tables:
+      - name: temps_trajet
+        config:
+          meta:
+            external_location: "read_csv('data/raw/osrm/temps_trajet_communes.csv', all_varchar = true)"
