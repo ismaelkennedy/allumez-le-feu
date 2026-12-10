@@ -7,7 +7,8 @@ le chemin de chaque donnée est dans la [généalogie](genealogie.md).
 Ce catalogue décrit les sources **réellement chargées**. L'inventaire de toutes les sources envisagées au départ
 (avec les sources payantes et les axes d'amélioration) est `docs/catalogue_sources.md` (branche `dev`).
 
-Mise à jour : 9 décembre 2026, BDIFF 2016-2025, COG 2026, 162 tests dbt.
+Mise à jour : 10 décembre 2026, BDIFF 2016-2025, COG 2026, 183 tests dbt (dont 1 test unitaire), tous réussis.
+Les fichiers de `data/raw/` sont copiés dans le schéma `raw` de la base par `extract/charger_raw.py`, puis lus par dbt ; `python pipeline.py` enchaîne tout.
 
 ## 1. Sources utilisées
 
@@ -33,6 +34,10 @@ Mise à jour : 9 décembre 2026, BDIFF 2016-2025, COG 2026, 162 tests dbt.
 ## 2. Ce qu'on garde de chaque source
 
 Toutes les sources se téléchargent avec `python extract/telecharger_sources.py` (voir le `README.md`).
+
+Les coûts et les seuils des recommandations ne viennent pas de données téléchargées mais de documents publics
+(Cour des comptes, Sénat, arrêté de 2023, classes EFFIS) : liste dans `SOURCES.md` et calculs dans
+[docs/kpi/methode_calculs.md](../kpi/methode_calculs.md), section 9.
 
 | Source | Colonnes retenues | Couverture chargée | Script | Fichiers dans `data/raw/` |
 |---|---|---|---|---|
@@ -128,6 +133,8 @@ la BDIFF seulement les feux de forêt. Mais la part tombe à 17 % en 2024 : la B
 | `staging.stg_osm_secours` | silver | un objet OSM | 33 038 | Casernes et points d'eau classés |
 | `staging.stg_pei_sdis` | silver | un point d'eau | 41 702 | Points d'eau des SDIS 16, 24, 64 et 86, type ramené aux catégories OSM, indisponibles exclus |
 | `staging.stg_temps_trajet` | silver | une commune | 4 293 | Minutes et km depuis la caserne la plus proche |
+| `staging.stg_contours_feux` | silver | un feu qui a un contour | 49 | Centre de la surface brûlée (Sentinel-2 fiable, sinon EFFIS) |
+| `staging.stg_ifm_copernicus` | silver | une case de 0,25° × un jour | 585 861 | IFM Copernicus (2016-2019 chargées, le reste en cours) |
 | `staging.stg_calendrier_vacances` | silver | un jour | 14 245 | Vacances zone A et leur nom |
 | `staging.stg_calendrier_jours_feries` | silver | un jour férié | 285 | Date et nom |
 | `staging.stg_sdis_interventions` | silver | un SDIS × une année | 891 | Feux de végétation, nombres nettoyés |
@@ -136,15 +143,19 @@ la BDIFF seulement les feux de forêt. Mais la part tombe à 17 % en 2024 : la B
 | `intermediate.int_feux_rejets` | silver | un feu rejeté | 0 | Feux non rattachables, avec le motif |
 | `intermediate.int_feux_niveau_danger` | silver | un feu | 27 444 | Niveau de danger du jour de l'alerte |
 | `intermediate.int_meteo_departement_jour` | silver | un département × un jour | 47 928 | Moyennes TX et UN des stations |
-| `intermediate.int_communes_distance_point_eau` | silver | une commune | 4 293 | Distance au point d'eau le plus proche (OSM et PEI des SDIS) |
+| `intermediate.int_feux_position` | silver | un feu | 27 444 | Position du feu : centre de la surface brûlée si contour (49 feux), sinon centre de la commune |
+| `intermediate.int_feux_distance_point_eau` | silver | un feu de Nouvelle-Aquitaine | 4 003 | Distance au point d'eau le plus proche (OSM et PEI des SDIS), depuis la position du feu |
+| `intermediate.int_ifm_cases` | silver | un feu ou une commune | 8 296 | Case de la grille IFM la plus proche |
+| `intermediate.int_ifm_departement_jour` | silver | un département × un jour | 17 532 | IFM moyen du département |
 | `intermediate.int_calendrier_jours` | silver | un jour | 14 245 | Jour de la semaine, week-end, vacances zone A, jour férié |
 | `marts.fct_feux` | gold | un feu | 27 444 | Tout ce que la carte affiche pour un feu, avec le calendrier |
 | `marts.fct_jours_departement` | gold | un département × un jour | 368 953 | Danger, météo, calendrier, départs et ha brûlés, jours sans feu compris |
 | `marts.fct_vent_stations` | gold | une station × un jour | 284 974 | Vent le plus fort et sa direction, pour la carte |
 | `marts.fct_controle_sdis_bdiff` | gold | un département × une année | 882 | Feux de végétation SDIS, feux BDIFF et leur rapport, 2016-2024 |
-| `marts.dim_secours` | gold | une caserne ou un point d'eau | 33 038 | Secours affichés sur la carte |
+| `marts.dim_secours` | gold | une caserne ou un point d'eau | 74 740 | 579 casernes et 74 161 points d'eau (OSM et PEI des SDIS), affichés sur la carte |
+| `snapshots.snap_bdiff_incendies` | historique | une version d'un feu | 27 444 | Historique des corrections de la BDIFF (SCD2) |
 
-Les taux de boisement et les zones exposées sont téléchargés mais pas encore lus par dbt. L'IFM est dans la base (`stg_ifm_copernicus`, `int_ifm_cases`, `int_ifm_departement_jour`, colonnes `ifm` et `classe_ifm` des faits), 2016-2019 chargées, le reste en cours de téléchargement.
+Les taux de boisement et les zones exposées sont téléchargés mais pas encore lus par dbt. L'IFM est dans la base (colonnes `ifm` et `classe_ifm` de `fct_feux` et `fct_jours_departement`).
 
 Les colonnes de chaque table sont décrites dans les fichiers `.yml` de `models/` ; `dbt docs generate` puis
 `dbt docs serve` les affiche dans un site de documentation.

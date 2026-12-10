@@ -36,7 +36,7 @@ Quand une définition dépend d'un choix du projet, la colonne « Dans le projet
 | **Massif forestier** | Grand ensemble de forêt d'un seul tenant, unité d'organisation de la DFCI (en Gironde : Landes girondines, Médoc, Bassin d'Arcachon...). | La liste officielle des massifs (ARDFCI) est sur PIGMA, avec un compte : accès demandé. En attendant, un massif sera approché par les communes boisées à 50 % ou plus, regroupées par intercommunalité. Pas encore construit. |
 | **Taux de boisement** | Part de la surface d'une commune couverte par la forêt (%), mesurée par l'IGN sur photos aériennes. | Couche `taux_boisement_communal` de l'IGN, photos de 2009 en Gironde. Téléchargé, pas encore dans dbt. |
 | **Zone exposée** | Zone où le risque de feu de forêt impose des obligations (débroussaillement, règles d'urbanisme), fixée par arrêté. | 479 zones de l'ARDFCI (Gironde, Dordogne, Landes, Lot-et-Garonne). Téléchargées, pas encore dans dbt. |
-| **Centre de la commune** | Point fourni par l'API Découpage administratif, situé dans la commune. | Position de chaque feu sur la carte, car la BDIFF ne donne pas de coordonnées. |
+| **Centre de la commune** | Point fourni par l'API Découpage administratif, situé dans la commune. | Position d'un feu quand on n'a pas son contour (27 395 feux sur 27 444), car la BDIFF ne donne pas de coordonnées. Les 49 feux qui ont un contour fiable sont placés au centre de la surface brûlée. |
 | **Nouvelle-Aquitaine** | Région de code INSEE 75, 12 départements : 16, 17, 19, 23, 24, 33, 40, 47, 64, 79, 86, 87. | Périmètre de la carte et du tableau de bord (Gironde par défaut). Les marts gardent la France entière pour comparer. |
 
 ## 3. Le danger et la météo
@@ -51,7 +51,7 @@ Quand une définition dépend d'un choix du projet, la colonne « Dans le projet
 | **Station météo** | Point de mesure de Météo-France, identifié par un numéro à 8 chiffres (`NUM_POSTE`) dont les 2 premiers sont le département. | 301 stations actives en Nouvelle-Aquitaine depuis 2016. |
 | **TX** | Température maximale du jour (°C), mesurée sous abri. | `temperature_max` : moyenne des stations du département dans `fct_jours_departement`. |
 | **UN** | Humidité relative minimale du jour (%). | `humidite_min`. Moins de stations la mesurent que la température. |
-| **IFM (Indice forêt météo)** | En anglais FWI (*Fire Weather Index*). Indice canadien calculé chaque jour à partir de la température, de l'humidité, du vent et de la pluie des jours précédents : plus il est haut, plus un feu part et se propage facilement. Pas de borne maximale fixe. | Valeurs de Copernicus (jeu `cems-fire-historical-v1`, grille de ~25 km), car Météo-France ne publie que le niveau de 1 à 4. Disponible tous les jours de 2016 à 2025, contrairement à la Météo des forêts. Téléchargement en cours, pas encore dans dbt. |
+| **IFM (Indice forêt météo)** | En anglais FWI (*Fire Weather Index*). Indice canadien calculé chaque jour à partir de la température, de l'humidité, du vent et de la pluie des jours précédents : plus il est haut, plus un feu part et se propage facilement. Pas de borne maximale fixe. | Valeurs de Copernicus (jeu `cems-fire-historical-v1`, grille de ~25 km), car Météo-France ne publie que le niveau de 1 à 4. Disponible tous les jours de 2016 à 2025, contrairement à la Météo des forêts. Dans la base : `ifm` et `classe_ifm` de `fct_feux` et `fct_jours_departement` (2016-2019 chargées, le reste en cours). |
 | **Seuil d'IFM** | Valeur d'IFM à partir de laquelle on renforce le dispositif. | KPI P1 de [docs/kpi/kpi.md](../kpi/kpi.md) ; le seuil actuel n'est publié nulle part, il se mesure. |
 | **Code qualité** | Note de Météo-France sur chaque mesure : 1 validée, 0 protégée, 9 non vérifiée. | Les mesures « 9 » sont écartées. |
 
@@ -91,6 +91,21 @@ Quand une définition dépend d'un choix du projet, la colonne « Dans le projet
 | **Schéma en étoile** | Modèle avec des tables de faits (les événements, les mesures) entourées de dimensions (le contexte : lieu, date...). | Faits : feux, jours × départements, vent par station, contrôle SDIS ; une dimension : secours. |
 | **Grain** | Ce que représente une ligne d'une table. | `fct_feux` : un feu ; `fct_jours_departement` : un département un jour. |
 | **id_feu** | Identifiant unique d'un feu : année-département-numéro (ex. 2025-33-15965). | Le numéro BDIFF seul n'est unique que par année et département. |
-| **Test dbt** | Requête qui vérifie une règle de qualité ; elle échoue si elle trouve des lignes fautives. | 162 tests (dernier `dbt build`, 9 décembre 2026), dont « aucun feu perdu entre les couches ». |
+| **Test dbt** | Requête qui vérifie une règle de qualité ; elle échoue si elle trouve des lignes fautives. | 183 tests (dernier `dbt build`, 10 décembre 2026), dont « aucun feu perdu entre les couches ». |
 | **Rejet** | Feu écarté du pipeline faute de pouvoir le rattacher, gardé avec son motif. | `int_feux_rejets` : vide avec la BDIFF 2016-2025 et le COG 2026. |
 | **Glossaire / catalogue / généalogie** | Le glossaire définit les mots ; le catalogue décrit les sources (origine, licence, contenu) ; la généalogie (*data lineage*) décrit le chemin d'une donnée de la source au résultat. | Les trois fichiers de `docs/modele/`. |
+
+## 7. Après le feu (ouverture)
+
+Détail et chiffres : `docs/kpi/ouverture_apres_feu.md`.
+
+| Terme | Définition | Dans le projet |
+|---|---|---|
+| **Bois sur pied** | Arbre vendu debout : l'acheteur paie la coupe et le transport. Son prix est donné en € par m³. | Pin maritime : 53 €/m³ en 2025 (France Bois Forêt). |
+| **Décote du bois brûlé** | Baisse du prix d'un bois brûlé par rapport à un bois sain. Elle augmente avec le temps (insectes, bleuissement). | 15 à 40 % selon la presse ; c'est le KPI A2 (délai de récolte) qui la fait varier. |
+| **Reconstitution** | Replantation d'une forêt détruite (feu, tempête, maladie). Obligatoire pour une forêt gérée durablement. | 2 000 à 4 000 €/ha (Sénat). |
+| **Label bas-carbone** | Label de l'État : une entreprise finance un projet (ici une replantation) et reçoit des certificats pour le CO₂ stocké. | Environ 159 t de CO₂ certifiées par ha replanté, à 35 € la tonne (I4CE 2025). |
+| **Rabais** (Label bas-carbone) | Part des tonnes de CO₂ qu'on ne certifie pas, par prudence (risque de feu, de tempête...). | 22 % en moyenne. |
+| **ASA de DFCI** | Association syndicale autorisée de défense des forêts contre l'incendie : les propriétaires du massif landais, regroupés depuis le feu de 1949, entretiennent pistes et points d'eau. | Acteur de la piste O3. |
+| **Sinistre de grande ampleur** | Arrêté qui permet aux propriétaires d'abattre les arbres brûlés sans autorisation préalable. | Pris en 2022 et en 2026 en Gironde. |
+| **NBR** (*Normalized Burn Ratio*) | Indice calculé sur une image satellite, qui baisse quand la végétation brûle et remonte quand elle repousse. | Déjà utilisé pour les contours ; servirait au KPI A6 (repousse). |

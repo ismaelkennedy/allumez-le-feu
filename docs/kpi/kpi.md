@@ -5,6 +5,8 @@
 | Statut | Liste retenue le 9 décembre 2026 : document de référence |
 | Remplace | `KPI.pdf` et `fiche_kpi_v3.md`, rangés dans [archives/](archives/) |
 | Données | BDIFF 2016-2025, Gironde (1 380 feux), base `data/warehouse/feux.duckdb` |
+| Calculs et graphiques | [notebooks/analyse_kpi.ipynb](../../notebooks/analyse_kpi.ipynb) |
+| Chaque calcul expliqué pas à pas | [methode_calculs.md](methode_calculs.md) |
 | Voir aussi | [catalogue](../modele/catalogue.md), [glossaire](../modele/glossaire.md), [généalogie](../modele/genealogie.md) |
 
 Ce document reprend la méthode de `KPI.pdf` (cadrage, GQM, arbre, fiches) et la liste de KPI testée sur les
@@ -42,7 +44,7 @@ mais 99,5 % de la surface brûlée. Empêcher un feu de dépasser 1 ha, c'est le
 | P2 | Pilotage | **Départs hors portée rapide** : part des départs à 15 min ou plus d'une caserne, et leur échappement | R2 : moyens avancés dans les communes concernées | Oui |
 | P3 | Pilotage | **Départs par créneau** : heure, jour, vacances, mois | R3 : patrouilles aux créneaux à risque | Oui |
 | T | Test | **Échappement selon la distance au point d'eau** | R4 : financer ou non des points d'eau | Oui |
-| S | Synthèse | **Surface évitable et ROI** de R1 à R4 | Ordre de priorité des recommandations | Non : coûts à trouver |
+| S | Synthèse | **Surface évitable et ROI** de R1 à R4 | Ordre de priorité des recommandations | Oui : coûts publics sourcés, 3 scénarios d'effet |
 | C | Contexte | Surface brûlée brute, feux de plus de 10 ha et de plus de 100 ha (moyenne sur 5 ans) | Aucune : montre le poids d'une année comme 2022 | Oui |
 
 ## 4. Arbre et équations
@@ -76,13 +78,17 @@ flowchart TD
 | P2 | Trajet < 10 min : **18,8 %** (560 feux, 122 communes) · 10-15 min : **22,6 %** (571 feux, 106 communes) · ≥ 15 min : **25,7 %** (249 feux, **39 communes**) | Plus la caserne est loin, plus les feux échappent |
 | P3 | **64 %** des départs entre 12 h et 20 h (échappement 24,5 %, contre 16,4 % le reste du temps) ; 12 h-16 h : 28,4 % ; **73 %** des départs de juin à septembre | On sait quand patrouiller |
 | P3 | Week-end hors vacances : 15,5 % d'échappement, contre 21,8 % à 22,9 % les autres jours | À confirmer à IFM égal |
-| T | Point d'eau de massif (sans les poteaux) : < 1 km **26,2 %** (107 feux), 1-3 km **20,0 %** (380), > 3 km **21,7 %** (893) | Pas d'effet visible des points d'eau de massif |
+| T | Point d'eau de massif (sans les poteaux) : < 1 km **26,9 %** (108 feux), 1-3 km **19,8 %** (379), > 3 km **21,7 %** (893) | Pas d'effet visible des points d'eau de massif |
 | C | 31 793 ha brûlés, dont 28 728 ha en 2022 (90 %) ; 35 feux de plus de 10 ha, 9 de plus de 100 ha | Un KPI en hectares est écrasé par 2022 |
 
 ### Premiers résultats avec l'IFM (Gironde, 2016-2019 seulement)
 
 L'IFM est dans la base (`fct_feux.ifm`, `fct_jours_departement.ifm`, classes de danger d'EFFIS). Le téléchargement
 des années 2020-2025 est en cours : ces chiffres portent sur 664 feux et seront recalculés sur 2016-2025.
+
+Les trois premières colonnes lisent l'IFM **par jour** (moyenne du département) ; le taux d'échappement le lit
+**par feu** (IFM à l'endroit du feu), d'où des effectifs différents. Explication et tableaux complets :
+[methode_calculs.md, P1](methode_calculs.md#p1--seuil-difm).
 
 | Classe d'IFM (EFFIS) | Jours | Départs par jour | Feux ≥ 1 ha par jour | Taux d'échappement |
 |---|---|---|---|---|
@@ -183,25 +189,42 @@ effet de l'eau. C'est pourquoi T se lit sur les points d'eau de massif.
 | Définition | Taux d'échappement selon la distance au point d'eau de massif le plus proche (< 1, 1-3, > 3 km), à IFM égal |
 | Sources | OpenStreetMap ; PEI des SDIS 16, 24, 64 et 86 (aucun pour la Gironde) |
 | Colonnes | `fct_feux.km_point_eau_massif`, `depasse_1ha` |
-| Valeur actuelle | 26,2 % / 20,0 % / 21,7 % : pas d'effet visible |
+| Valeur actuelle | 26,9 % / 19,8 % / 21,7 % : pas d'effet visible |
 | Recommandation | Si le test reste nul à IFM égal : ne pas financer de points d'eau sur ce seul critère (budget évité) |
-| Limites | Distance depuis le centre de la commune ; OSM incomplet ; points DFCI de la Gironde non publics |
+| Limites | Distance depuis la position du feu (centre de la commune pour 99,8 % des feux) ; OSM incomplet ; points DFCI de la Gironde non publics |
 
 ### S · Surface évitable et ROI
 
-| Champ | Contenu |
-|---|---|
-| Définition | Hectares des feux échappés qu'une recommandation aurait pu éviter, et rapport gain / coût |
-| Formule | `coût d'un feu échappé = surface moyenne d'un feu de 1 ha ou plus × coût par ha` ; `ROI = (gain − coût) ÷ coût` ; chaque feu compté une fois |
-| Scénarios | Prudent, central, optimiste (efficacité estimée sur les données quand c'est possible, sinon supposée et dite comme telle) |
-| Valeur actuelle | Non calculée : coûts à trouver (ha brûlé, journée de renfort, astreinte, heure de patrouille) |
+Calcul complet : [notebook, partie 9](../../notebooks/analyse_kpi.ipynb). Chaque calcul pas à pas et la liste complète des références (documents [C1] à [C4], données [D1] à [D6]) : [methode_calculs.md, sections 6 et 9](methode_calculs.md).
 
-| Reco | Contenu | Gain annuel | Coût annuel |
-|---|---|---|---|
-| R1 | Renforcer le dispositif dès le seuil d'IFM `s'` | feux échappés captés en plus × efficacité × coût d'un feu | jours en plus × coût d'une journée de renfort |
-| R2 | Avancer des moyens près des 39 communes hors portée | feux échappés hors portée × efficacité × coût d'un feu | sites × astreinte × jours de saison |
-| R3 | Patrouiller de 12 h à 20 h, de juin à septembre | départs évités × taux d'échappement × coût d'un feu | heures × coût horaire |
-| R4 | Ne pas créer de points d'eau si le test reste nul | budget évité | 0 |
+**Coûts unitaires (sources publiques)**
+
+| Poste | Montant | Source |
+|---|---|---|
+| Lutte du SDIS 33 par ha brûlé | 517 €/ha | 10,75 M€ de coûts directs des feux de 2022 : Cour des comptes, [rapport sur le SDIS 33](https://www.ccomptes.fr/sites/default/files/2024-01/NAR2024-003.pdf) (2023), p. 40 ; 20 800 ha : [Sénat, rapport n° 856](https://www.senat.fr/rap/r21-856/r21-856_mono.html) (2022) |
+| Zones d'appui de l'État par ha brûlé | 144 €/ha | 3 M€ pour la Gironde en 2022 : [Cour des comptes 2023](https://www.ccomptes.fr/sites/default/files/2024-01/NAR2024-003.pdf), p. 41 ; ÷ 20 800 ha (Sénat) |
+| Reconstitution forestière | 2 000 à 4 000 €/ha | Ministère de l'Agriculture (DGPE), cité par le [Sénat, rapport n° 856](https://www.senat.fr/rap/r21-856/r21-856_mono.html), partie H.1 |
+| **Coût public d'un ha brûlé** | **2 661 à 4 661 €/ha** | Somme des trois lignes : estimation basse (sans bois perdu, carbone, évacuations) |
+| Colonne de renfort | 4 529 à 6 964 €/jour | Montants remboursés entre SDIS : [Cour des comptes 2023](https://www.ccomptes.fr/sites/default/files/2024-01/NAR2024-003.pdf), p. 40, tableau 9 |
+| Groupe d'intervention | 1 697 à 2 911 €/jour | Même tableau, renforts de 2 jours |
+| Heure de sapeur-pompier volontaire | 8,61 à 10,43 €/h | Indemnité horaire, sapeur à sous-officier : arrêté du 26 septembre 2023, NOR IOME2321525A (revalorisé d'environ 1 % depuis, effet négligeable) |
+
+**Volumes** : 3 179 ha brûlés par an en Gironde (341 hors 2022), soit 8,5 à 14,8 M€ de coût public par an.
+Un feu de 1 ha ou plus fait en moyenne 13 ha hors 2022, 106 ha en comptant 2022.
+
+**Résultat** (effet de chaque mesure en 3 scénarios ; le seuil de rentabilité, lui, n'en dépend pas) :
+
+| Reco | Coût | Temps | Rentable dès | ROI central, feux ordinaires | ROI central, grands feux compris |
+|---|---|---|---|---|---|
+| R1. Colonne de renfort dès IFM ≥ 21,3 | 177 à 272 k€/an | 39 jours/an | 38 à 102 ha évités/an | −0,2 | **+5,7** |
+| R2. Groupe avancé près des 39 communes hors portée | 66 à 114 k€/an | 39 jours/an, ~13 min gagnées par départ | 14 à 43 ha/an | −0,5 | +2,7 |
+| R3. Patrouille 12 h-20 h, juin-septembre | 34 à 41 k€/an (personnel) | 976 h/an, 3 904 h de personnel | **7 à 15 ha/an** | **+1,0** | +15,2 |
+| R4. Pas de nouveaux points d'eau | 0 | — | — | budget évité | — |
+
+**Recommandation d'ensemble** : R3 + R1, en plaçant la colonne de R1 près des communes isolées (R2 sans coût en plus),
+pour **0,21 à 0,31 M€ par an**, soit **1,4 à 3,6 %** (environ 2 %) du coût public moyen des feux en Gironde.
+Les gains ne s'additionnent pas : R1 et R3 visent en partie les mêmes jours d'été.
+R3 est rentable dans tous les cas. R1 l'est dès qu'elle aide à contenir un seul grand feu.
 
 ## 7. Contrôle RACER
 
@@ -217,13 +240,32 @@ fiable » ; E : calculable avec nos sources ; R : même sens sur 2016-2020 et 20
 | T | ✔ | ✔ | ⚠ | ✔ | ⚠ | OSM incomplet | Conclure sur la donnée disponible |
 | S | ✔ | ⚠ | ⚠ | ⚠ | ⚠ | Coûts et efficacité supposés | Trois scénarios |
 
+## 7 bis. Ouverture : après le feu
+
+Les KPI ci-dessus portent sur **avant et pendant** le feu. Ce qui a brûlé garde une valeur. Les pistes de l'après-feu
+sont dans [ouverture_apres_feu.md](ouverture_apres_feu.md) :
+
+| Piste | Chiffre clé | Source |
+|---|---|---|
+| O1 · Récolter le bois brûlé dans l'année | ~5 100 € de bois par ha au maximum ; 16 à 42 M€ perdus en 2022 selon la décote | Sénat, France Bois Forêt, presse |
+| O2 · Financer la replantation par le Label bas-carbone | ~5 600 € de certificats par ha, pour 2 000 à 4 000 € de replantation ; 13 % des surfaces de 2022 | I4CE 2025 |
+| O3 · Replanter plus résistant, avec pistes et coupures placées grâce à P2 | 86 % de pin maritime replanté après 2022 | I4CE 2025, Sénat |
+| O4 · Suivre la repousse par satellite | Coût nul (Sentinel-2, déjà dans le projet) | — |
+
+KPI proposés (à construire) : A1 valeur de bois sauvée, A2 délai de récolte, A3 taux de replantation à 3 ans
+(28 à 41 % après 2022), A4 part financée par le carbone (13 %), A5 diversité replantée (86 % de pin maritime),
+A6 repousse mesurée par satellite.
+
+Contexte : le feu de Saumos (juillet 2026, ~39 800 ha) est postérieur à nos données. Il rend ces pistes urgentes :
+jusqu'à 200 M€ de bois à sauver et 80 à 160 M€ de replantation.
+
 ## 8. Ce qu'il reste à faire
 
 | Besoin | Débloque | État |
 |---|---|---|
 | IFM 2020-2025 | D et P1 sur toute la période, et le « à IFM égal » partout | Branché dans la base ; 2016-2019 chargées, le reste en cours de téléchargement |
 | Massifs | D par massif | Massifs officiels ARDFCI demandés sur PIGMA ; à défaut, taux de boisement IGN (téléchargé) |
-| Coûts | S | Recherche par l'équipe (rapports du Sénat 2022, Cour des comptes, budget du SDIS 33) |
+| Coûts | S | Fait : Cour des comptes 2023 et Sénat 2022. À affiner : coût d'un véhicule pour R3, coût d'un point d'eau pour R4 |
 | Historique des vigilances | P1 avec la décision réelle | Arrêtés préfectoraux, à relever à la main |
 
 ## 9. Ce qui a changé par rapport à `KPI.pdf` et `fiche_kpi_v3.md`
