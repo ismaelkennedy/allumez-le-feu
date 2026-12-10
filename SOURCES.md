@@ -32,4 +32,4 @@ Les sources utilisées par l'app (carte et tableau de bord). Les scripts d'extra
 |---|---|---|
 | Heures d'alerte, de départ et d'arrivée des pompiers | SDIS | Délai d'intervention réel (Q1) |
 | Points d'eau DFCI, avec leur état | GIP ATGeRi (plateforme PIGMA), DFCI | Couverture en eau des massifs (fiche KPI 3) |
-| Contours des feux | SDIS, DFCI. Le satellite (Sentinel-2, EFFIS) n'en donne que 16 sur 136 feux de 1 ha ou plus en 2025 | Feux passés à moins de 200 m d'une maison |
+| Contours des feux | SDIS, DFCI. Le satellite (Sentinel-2, EFFIS) n'en donne que 14 sur 136 feux de 1 ha ou plus en 2025 | Feux passés à moins de 200 m d'une maison |

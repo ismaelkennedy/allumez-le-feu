@@ -2,10 +2,21 @@
 # Pas de bouton Deploy ni d'options de développeur : le menu ⋮ garde l'impression et le choix du thème.
 toolbarMode = "viewer"
 
-# Thème natif de Streamlit (police, tailles, fonds) ; seule la couleur d'accent passe au vert pin.
+# Thème façon Power BI : sa police (Segoe UI, présente sous Windows ; police native de Streamlit ailleurs), un fond
+# gris sous les tuiles blanches (style.css), l'accent vert pin.
 # Le rouge n'est pas dans le thème : il est réservé aux données (feux, danger élevé).
+[theme]
+font = "'Segoe UI', sans-serif"
+baseRadius = "small"
+
 [theme.light]
 primaryColor = "#2f6b4c"
+backgroundColor = "#f3f2f1"
 
 [theme.dark]
 primaryColor = "#7fbf98"
+# Fonds et texte sombres natifs, écrits ici : lancé depuis la racine, l'app lit aussi .streamlit/config.toml (app de
+# qualité des données), dont le fond blanc passerait au thème sombre (vert clair sur blanc : contraste 2,1 pour 1).
+backgroundColor = "#171614"
+secondaryBackgroundColor = "#2d2b27"
+textColor = "#edebe8"

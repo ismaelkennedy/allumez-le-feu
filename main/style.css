@@ -1,9 +1,44 @@
-/* Style natif de Streamlit : seules deux retouches.
+/* Style façon Power BI : des tuiles posées sur le fond gris de la page (thème clair, voir config.toml).
    Pas de balise HTML dans ce fichier : st.html supprimerait tout le style. */
+
+/* Streamlit pose color-scheme: light ou dark sur .stApp, selon le thème affiché (système ou choisi dans le
+   menu ⋮) : light-dark() suit donc toujours le bon thème, même quand on bascule sans recharger. */
+
+/* Une tuile = un conteneur à clé « tuile-… » (st.container(key=...)). */
+.stApp [class*="st-key-tuile-"] {
+  background: light-dark(#ffffff, #22201d);
+  box-shadow: 0 1px 2px light-dark(rgba(29, 51, 40, 0.12), transparent);
+  border-color: transparent;
+  border-radius: 6px;
+}
+
+/* Étiquettes de valeurs des graphiques (fill: currentColor, tableau_de_bord.barres) : la couleur du texte du thème,
+   pas le gris pâle que Streamlit donne aux graphiques (3,7 pour 1 sur blanc). */
+.stApp [data-testid="stVegaLiteChart"] svg {
+  color: light-dark(#31333f, #edebe8);
+}
+
+/* Le KPI de décision, en tête de l'arbre, se distingue des 4 KPI de pilotage. */
+.stApp .st-key-tuile-kpi-decision {
+  border-top: 4px solid light-dark(#2f6b4c, #7fbf98);
+}
 
 /* Chiffres de même largeur : les indicateurs se comparent d'un coup d'œil. */
 .stApp [data-testid="stMetricValue"] {
   font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* Les indicateurs opérationnels, plus petits : les 5 KPI restent ce qu'on lit en premier. */
+.stApp .st-key-tuile-operationnels [data-testid="stMetricValue"] {
+  font-size: 1.5rem;
+}
+
+/* Nom du KPI en entier, sur deux lignes s'il le faut, plutôt que coupé par « … ». */
+.stApp [data-testid="stMetricLabel"] p {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 /* Le pointillé signale ce qui reste à rédiger (onglet Méthode et données). */

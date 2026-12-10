@@ -18,8 +18,16 @@ BASE = RACINE / "data" / "warehouse" / "feux.duckdb"
 
 def lire(requete):
     """Résultat d'une requête sur la base. En lecture seule et fermée aussitôt : sinon `dbt build` est bloqué."""
-    with duckdb.connect(str(BASE), read_only=True) as connexion:
-        return connexion.sql(requete).df()
+    try:
+        with duckdb.connect(str(BASE), read_only=True) as connexion:
+            return connexion.sql(requete).df()
+    except (duckdb.IOException, duckdb.CatalogException) as erreur:
+        # Fichier pris par un autre processus, illisible ou sans la table : l'erreur de DuckDB en clair, pas une trace.
+        # Le toast se voit depuis tous les onglets : l'onglet ouvert au départ n'est pas celui qui charge les données.
+        message = f"La base {BASE.name} n'a pas pu être lue. Si un `dbt build` est en cours, recharge la page quand il est fini."
+        st.toast(message, icon=":material/error:", duration="infinite")
+        st.error(f"{message}\n\nErreur DuckDB : {erreur}")
+        st.stop()
 
 
 @st.cache_data
@@ -43,7 +51,8 @@ def charger_secours():
 @st.cache_data
 def charger_vent():
     """Vent le plus fort du jour par station (m/s) et direction d'où il vient (degrés depuis le nord)."""
-    return lire("select * from marts.fct_vent_stations")
+    # Sans les identifiants, inutiles à la carte : 18,7 Mo en cache au lieu de 30,4, et une lecture plus courte.
+    return lire("select * exclude (id_mesure, code_station) from marts.fct_vent_stations")
 
 
 def charger_contours():
@@ -54,7 +63,14 @@ def charger_contours():
     """
 
     def entites(chemin):
-        return json.loads(chemin.read_text(encoding="utf-8"))["features"] if chemin.exists() else []
+        if not chemin.exists():
+            return []
+        try:
+            return json.loads(chemin.read_text(encoding="utf-8"))["features"]
+        except (ValueError, KeyError, TypeError) as erreur:
+            # Fichier à moitié écrit (extract/ l'écrit sans fichier temporaire) ou abîmé : la carte garde les ronds.
+            st.warning(f"Contours ignorés : {chemin.relative_to(RACINE).as_posix()} illisible ({erreur!r}).")
+            return []
 
     effis = {e["properties"]["id_feu"]: e["geometry"] for e in entites(RAW / "effis" / "contours_feux.geojson")}
     sentinel = entites(RAW / "sentinel" / "contours_feux.geojson")
@@ -68,12 +84,22 @@ def charger_images_apres():
     index = RAW / "sentinel" / "images_apres.json"
     if not index.exists():
         return {}
-    images = json.loads(index.read_text(encoding="utf-8"))
+    try:
+        images = json.loads(index.read_text(encoding="utf-8"))
+    except ValueError as erreur:
+        st.warning(f"Images après les feux ignorées : {index.relative_to(RACINE).as_posix()} illisible ({erreur!r}).")
+        return {}
+    dossier = RAW / "sentinel" / "apres"
+    # Une image listée mais absente ne doit pas faire tomber la carte : on la saute et on le dit.
+    manquantes = [id_feu for id_feu in images if not (dossier / f"{id_feu}.jpg").exists()]
+    if manquantes:
+        st.warning(f"Images listées dans images_apres.json mais absentes de {dossier.relative_to(RACINE).as_posix()} : {', '.join(manquantes)}.")
     return {
         id_feu: (
-            "data:image/jpeg;base64," + base64.b64encode((RAW / "sentinel" / "apres" / f"{id_feu}.jpg").read_bytes()).decode(),
+            "data:image/jpeg;base64," + base64.b64encode((dossier / f"{id_feu}.jpg").read_bytes()).decode(),
             i["date"],
             i["coins"],
         )
         for id_feu, i in images.items()
+        if id_feu not in manquantes
     }

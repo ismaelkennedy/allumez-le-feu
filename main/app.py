@@ -47,6 +47,9 @@ FOND_SENTINEL = "data:application/json," + quote(json.dumps({
 }))
 # D'où vient le vent, par secteur de 45° depuis le nord.
 VENANT = ["du nord", "du nord-est", "de l'est", "du sud-est", "du sud", "du sud-ouest", "de l'ouest", "du nord-ouest"]
+# Feux dessinés à taille réelle à partir de ce seuil, les autres en point fixe : la légende sous la carte les reprend.
+HA_TAILLE_REELLE = 1
+PIXELS_FEU = 3
 
 st.set_page_config(page_title="Saison feux 2027, SDIS 33", page_icon=":material/local_fire_department:", layout="wide")
 st.html(f"<style>{(ICI / 'style.css').read_text(encoding='utf-8')}</style>")
@@ -64,28 +67,32 @@ def voile_hors(zone):
     return {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [cadre, *trous]}}
 
 
+def couleur_feu(jour):
+    # Orange clair en début de mois, rouge sombre en fin de mois : on suit l'évolution des feux jour après jour.
+    a = (jour - 1) / 30
+    return [int(229 - 107 * a), int(140 - 124 * a), int(69 - 53 * a)]
+
+
 @st.cache_data
 def charger_feux_carte():
     feux = charger_feux()
     feux["mois"] = feux["date_heure_alerte"].dt.month
     feux["j"] = feux["date_heure_alerte"].dt.day
     feux["date"] = feux["date_heure_alerte"].dt.strftime("%d/%m/%Y à %Hh%M")
-    feux["ha"] = feux["ha"].round(2)
     # Taille réelle : le rond a la surface brûlée (rayon en mètres). 67 ha font un rond de 460 m de rayon.
     feux["rayon"] = np.sqrt(feux.ha * 10_000 / np.pi)
-    # Orange clair en début de mois, rouge sombre en fin de mois : on suit l'évolution des feux jour après jour.
-    avancement = (feux.j - 1) / 30
-    feux["couleur"] = [[int(229 - 107 * a), int(140 - 124 * a), int(69 - 53 * a), 220] for a in avancement]
+    feux["couleur"] = [[*couleur_feu(j), 220] for j in feux.j]
     images = charger_images_apres()
+    # Surface telle que la BDIFF la donne (4 décimales au plus) : arrondie à 2, un feu de quelques m² affichait « 0,0 ha ».
+    # itertuples et pas iterrows : 5 fois plus rapide sur les 4 000 feux.
     feux["info"] = [
-        f"{f['nom_commune']}\n{f['date']}\n{str(f['ha']).replace('.', ',')} ha brûlés"
-        + (f"\nCaserne la plus proche : {f['minutes_trajet']:.0f} min par la route" if pd.notna(f["minutes_trajet"]) else "")
-        + (
-            f"\nImage satellite après le feu : {images[f['id_feu']][1][8:]}/{images[f['id_feu']][1][5:7]}"
-            if f["id_feu"] in images
-            else ""
-        )
-        for _, f in feux.iterrows()
+        f"{commune}\n{date}\n"
+        + (f"{ha:.4f}".rstrip("0").rstrip(".").replace(".", ",") + " ha brûlés" if pd.notna(ha) else "Surface inconnue")
+        + (f"\nCaserne la plus proche : {minutes:.0f} min par la route" if pd.notna(minutes) else "")
+        + (f"\nImage satellite après le feu : {images[id_feu][1][8:]}/{images[id_feu][1][5:7]}" if id_feu in images else "")
+        for id_feu, commune, date, ha, minutes in feux[
+            ["id_feu", "nom_commune", "date", "ha", "minutes_trajet"]
+        ].itertuples(index=False)
     ]
     return feux[["id_feu", "annee", "code_departement", "mois", "j", "lon", "lat", "ha", "rayon", "couleur", "info"]]
 
@@ -162,13 +169,17 @@ tableau, carte, presentation, mentions = st.tabs(["Tableau de bord", "Carte", "M
 with carte:
     departements = charger_geo("departements-nouvelle-aquitaine")
     zones_fond, zones_texte, secours, points_feux, apres, vent = [], [], [], [], [], []
-    if BASE.exists():
-        feux = charger_feux_carte()
+    # Base absente ou sans feu : pas de mois à proposer (mode() d'une table vide n'a pas de valeur).
+    feux = charger_feux_carte() if BASE.exists() else pd.DataFrame()
+    if not feux.empty:
         annee = int(feux["annee"].max())
+        de_l_annee = feux[feux["annee"] == annee]
+        # Par défaut, le mois qui compte le plus de départs l'année affichée, pas toutes années confondues.
         mois = st.select_slider(
-            "Mois", options=list(range(1, 13)), value=int(feux.mois.mode()[0]), format_func=lambda m: MOIS[m - 1]
+            "Mois", options=list(range(1, 13)), value=int(de_l_annee.mois.mode()[0]), format_func=lambda m: MOIS[m - 1],
+            help=f"Départs de feu de {annee}, la dernière année présente dans la base.",
         )
-        du_mois = feux[(feux.mois == mois) & (feux["annee"] == annee)]
+        du_mois = de_l_annee[de_l_annee.mois == mois]
         if du_mois.empty:
             st.markdown(f"Aucun départ de feu en Nouvelle-Aquitaine en {MOIS[mois - 1]} {annee}.")
         else:
@@ -179,17 +190,22 @@ with carte:
             )
         # Jour après jour : les feux s'accumulent depuis le 1er, ceux du jour choisi ressortent.
         gauche, droite = st.columns([3, 2])
+        fin = calendar.monthrange(annee, mois)[1]
         jour = gauche.slider(
             "Jour",
             1,
-            calendar.monthrange(annee, mois)[1],
+            fin,
             int(du_mois.j.mode()[0]) if not du_mois.empty else 15,
             help="Déplace le curseur pour faire défiler le mois : les feux s'ajoutent jour après jour.",
         )
-        couche = droite.segmented_control("Zones", [*COUCHES, "Aucune"], default="Aucune")
+        couche = droite.segmented_control(
+            "Zones", [*COUCHES, "Aucune"], default="Aucune",
+            help="Colore chaque département selon la météo du jour choisi : moyenne des stations Météo-France du département.",
+        )
         # Couches éteintes au départ : la carte s'ouvre sur les feux seuls.
         afficher = droite.pills(
-            "Afficher", ["Après le feu", "Vent", "Casernes", "Points d'eau"], selection_mode="multi", default=[]
+            "Afficher", ["Après le feu", "Vent", "Casernes", "Points d'eau"], selection_mode="multi", default=[],
+            help="Couches à superposer aux feux ; le vent est celui du jour choisi. Légende sous la carte.",
         )
         visibles = du_mois[du_mois.j <= jour].copy()
         visibles["couleur"] = [c[:3] + [255 if j == jour else 80] for c, j in zip(visibles.couleur, visibles.j)]
@@ -200,6 +216,14 @@ with carte:
             f"en Gironde** ({len(du_jour)} en Nouvelle-Aquitaine), {(visibles['code_departement'] == '33').sum()} en "
             "Gironde depuis le 1er."
         )
+        if not visibles.empty:
+            # Les teintes affichées sont celles de la carte, calculées pour quelques jours du mois choisi.
+            reperes = [*range(1, fin, 10), fin]
+            legende(
+                "Départs de feu, selon le jour",
+                [f"rgb{tuple(couleur_feu(j))}" for j in reperes],
+                [f"le {j}{'er' if j == 1 else ''}" for j in reperes],
+            )
         date_choisie = pd.Timestamp(annee, mois, jour)
 
         if couche in COUCHES:
@@ -235,8 +259,18 @@ with carte:
                     apres.append(pdk.Layer("BitmapLayer", image=f"'{image}'", bounds=coins))
             if not images:
                 st.caption("Pas d'image après les feux : lance `python extract/extract_images_apres.py`.")
+            else:
+                # Tous les feux n'ont pas d'image : le compte évite de croire la couche vide ou complète.
+                n_gironde = (visibles["code_departement"] == "33").sum()
+                st.caption(
+                    f"Feux de Gironde affichés : {n_gironde}, dont {len(apres)} avec une image après le feu."
+                    if n_gironde else "Aucun feu de Gironde affiché, donc pas d'image après le feu."
+                )
         if "Vent" in afficher:
-            du_jour_vent = charger_vent().query("date_mesure == @date_choisie")
+            # Sans vitesse ou sans direction, pas de flèche possible (et round(NaN) planterait).
+            du_jour_vent = charger_vent().query("date_mesure == @date_choisie").dropna(
+                subset=["vent_max_ms", "direction_vent_max"]
+            )
             # La flèche part dans le sens où souffle le vent : la direction dit d'où il vient. Angle de deck.gl : sens
             # inverse des aiguilles d'une montre, et « ↑ » pointe au nord.
             du_jour_vent = du_jour_vent.assign(
@@ -286,8 +320,8 @@ with carte:
         ]
         # Autres feux de 1 ha ou plus à l'échelle de la carte, sans plafond : ils grossissent quand on zoome et gardent
         # leur emprise sur le terrain. Les plus petits (et ceux sans surface) restent un point fixe de 3 pixels, par-dessus.
-        grands = (visibles["ha"] >= 1) & ~avec_contour
-        petits = ~(visibles["ha"] >= 1)
+        grands = (visibles["ha"] >= HA_TAILLE_REELLE) & ~avec_contour
+        petits = ~(visibles["ha"] >= HA_TAILLE_REELLE)
         style_feu = dict(
             get_position=["lon", "lat"], get_fill_color="couleur", stroked=True, get_line_color=[255, 255, 255],
             line_width_min_pixels=0.5, pickable=True,
@@ -300,10 +334,10 @@ with carte:
             pdk.Layer(
                 "ScatterplotLayer", visibles[grands], get_radius="rayon",
                 radius_units="'meters'",  # guillemets internes : sinon pydeck lit « meters » comme une expression
-                radius_min_pixels=3,  # dézoomé au-delà de la vue de départ, ils restent visibles
+                radius_min_pixels=PIXELS_FEU,  # dézoomé au-delà de la vue de départ, ils restent visibles
                 **style_feu,
             ),
-            pdk.Layer("ScatterplotLayer", visibles[petits], get_radius=3, radius_units="'pixels'", **style_feu),
+            pdk.Layer("ScatterplotLayer", visibles[petits], get_radius=PIXELS_FEU, radius_units="'pixels'", **style_feu),
         ]
     else:
         st.info("Pour afficher les départs de feu, construis la base : voir « Lancer le pipeline » dans README.md.")
@@ -344,15 +378,15 @@ with carte:
     st.caption(
         "La Gironde est mise en avant, les autres départements sont estompés. "
         "Points orange à rouges : départs de feu, placés au centre de la surface brûlée quand on a leur contour, sinon au "
-        "centre de leur commune (la BDIFF ne donne pas l'emplacement exact). Les feux de 1 ha ou plus sont à taille réelle : le rond a la surface brûlée, ou le contour vu par satellite "
+        f"centre de leur commune (la BDIFF ne donne pas l'emplacement exact). Les feux de {HA_TAILLE_REELLE} ha ou plus sont à taille réelle : le rond a la surface brûlée, ou le contour vu par satellite "
         "quand on l'a (le nôtre tracé sur Sentinel-2 s'il est fiable, sinon celui d'EFFIS), à son vrai emplacement. "
-        "Zoome pour les voir, dézoomés ils restent un point de 3 pixels. "
+        f"Zoome pour les voir, dézoomés ils restent un point de {PIXELS_FEU} pixels. "
         "Leur couleur va de "
         "l'orange clair (début du mois) au "
         "rouge sombre (fin du mois). Les feux du jour choisi sont pleins, ceux des jours précédents estompés."
     )
     st.caption(
-        "Bouton « Après le feu » : pour chaque feu de Gironde de 1 ha ou plus affiché, un carré de 10 km de l'image Sentinel-2 prise après lui (date au survol du feu) ; la zone brûlée y apparaît en brun sombre. "
+        "Bouton « Après le feu » : pour les feux de Gironde affichés qui en ont une (le compte s'affiche au-dessus de la carte), l'image Sentinel-2 prise après le feu, autour du centre de sa commune (date au survol du feu) ; la zone brûlée y apparaît en brun sombre. "
         "Flèches blanches : vent le plus fort du jour mesuré par les stations Météo-France, dans le sens où il souffle ; plus la flèche est grande, plus il est fort (vitesse au survol). "
         "Ronds blancs cerclés de vert : casernes de pompiers. Points bleus : points d'eau des massifs (citernes, réserves, "
         "points d'aspiration), sans les poteaux incendie des bourgs. Le temps de trajet affiché au survol "
@@ -371,25 +405,68 @@ with presentation:
         "ses moyens et à partir de quel niveau de la Météo des forêts déclencher le dispositif renforcé. "
         "Rendu à la direction le 11 décembre."
     )
+    # Chiffres de cet onglet calculés sur la base à chaque lancement (tables en cache, déjà lues par la carte) :
+    # ils suivent les données quand le pipeline est relancé.
+    feux_na = charger_feux() if BASE.exists() else pd.DataFrame()
     st.header("Contexte")
-    a_rediger("les feux de l'été 2026, les moyens actuels du SDIS 33, ce que mesure la Météo des forêts.")
+    if not feux_na.empty:
+        niveaux = charger_jours().dropna(subset=["niveau_danger"])
+        st.markdown(
+            "La **Météo des forêts** de Météo-France prévoit la veille un niveau de danger de feu par département, de 1 "
+            "(faible) à 4 (très élevé), en saison seulement. Un seul niveau vaut pour toute la Gironde. Jours où le "
+            "niveau prévu en Gironde a atteint chaque seuil :\n\n"
+            "| Été | Période | Jours avec un niveau | Niveau 2 ou plus | Niveau 3 ou plus | Niveau 4 |\n"
+            "|---|---|---|---|---|---|\n"
+            + "".join(
+                f"| {a} | du {j['date_jour'].min():%d/%m} au {j['date_jour'].max():%d/%m} | {len(j)} | "
+                f"{(j['niveau_danger'] >= 2).sum()} | {(j['niveau_danger'] >= 3).sum()} | {(j['niveau_danger'] == 4).sum()} |\n"
+                for a, j in niveaux[niveaux["code_departement"] == "33"].groupby("annee")
+            )
+        )
+    a_rediger(
+        "les feux de l'été 2026"
+        + (f" (les données de feux s'arrêtent en {feux_na['annee'].max()})" if not feux_na.empty else "")
+        + ", les moyens actuels du SDIS 33, ce qui entre dans le calcul du niveau de la Météo des forêts."
+    )
     st.header("Les données")
     st.markdown(
-        "- **Départs de feu** : BDIFF, depuis 2016, 12 départements de Nouvelle-Aquitaine. Commune, date de l'alerte, "
-        "surface brûlée par type de végétation, cause, bâtiments détruits.\n"
+        "- **Départs de feu** : BDIFF, départements de Nouvelle-Aquitaine. Commune, date de l'alerte, surface brûlée "
+        "par type de végétation, cause, bâtiments détruits.\n"
         "- **Seuil actuel** : archives de la Météo des forêts (Météo-France), niveau de danger prévu la veille pour "
-        "chaque département, de juin à septembre, depuis 2024.\n"
-        "- **Météo** : température maximale et humidité minimale du jour, stations Météo-France, moyennées par département.\n"
-        "- **Moyens** : casernes et points d'eau d'OpenStreetMap ; temps de trajet par la route calculé avec OSRM. Pour "
-        "les distances, les points d'eau publiés par les SDIS de Charente, Dordogne et Vienne s'ajoutent à ceux "
-        "d'OpenStreetMap (pas sur la carte).\n"
+        "chaque département, en saison seulement.\n"
+        "- **Météo** : température maximale et humidité minimale du jour, moyennées par département sur les stations "
+        "Météo-France qui ont mesuré au moins 90 % des jours ; vent le plus fort du jour par station (carte).\n"
+        "- **Moyens** : casernes et points d'eau d'OpenStreetMap ; temps de trajet par la route calculé avec OSRM. Les "
+        "points d'eau publiés par les SDIS de Charente, Dordogne et Vienne s'ajoutent à ceux d'OpenStreetMap, sur la "
+        "carte et dans les distances ; ceux du SDIS de la Gironde n'y sont pas.\n"
         "- **Massifs** : approchés par l'intercommunalité de chaque commune (geo.api.gouv.fr), faute de la liste des "
         "massifs DFCI.\n"
         "- **Contours des feux** : tracés par nous sur les images Sentinel-2 (avant et après l'alerte), gardés s'ils "
-        "sont fiables ; sinon ceux d'EFFIS (Copernicus). En 2025, 16 des 136 feux de 1 ha ou plus en ont un, "
-        "dont 3 en Gironde.\n\n"
-        "**Limites** : un feu sans contour est placé au centre de sa commune ; les surfaces sont "
-        "surtout estimées ; OpenStreetMap est incomplet en forêt ; le temps de trajet n'est pas le délai "
+        "sont fiables ; sinon ceux d'EFFIS (Copernicus)."
+    )
+    if not feux_na.empty:
+        texte = (
+            f"**Dans la base** : {f'{len(feux_na):,}'.replace(',', ' ')} départs de feu de {feux_na['annee'].min()} à "
+            f"{feux_na['annee'].max()}, dans {feux_na['code_departement'].nunique()} départements. Surface estimée pour "
+            f"{100 * (feux_na['precision_surfaces'] == 'estimées').mean():.0f} % des feux, mesurée pour "
+            f"{100 * (feux_na['precision_surfaces'] == 'mesurées').mean():.0f} %, non précisée pour les autres."
+        )
+        if not niveaux.empty:
+            texte += f" Niveau de la Météo des forêts de {niveaux['annee'].min()} à {niveaux['annee'].max()}."
+        feux_1ha = feux_na[feux_na["ha"] >= 1]
+        a_contour = feux_1ha["id_feu"].isin(charger_contours().keys())
+        if a_contour.any():
+            annees_contours = sorted(feux_1ha.loc[a_contour, "annee"].unique())
+            derniere = feux_1ha["annee"] == annees_contours[-1]
+            texte += (
+                f" Contours pour les feux de {', '.join(map(str, annees_contours))} ; en {annees_contours[-1]}, "
+                f"{(a_contour & derniere).sum()} des {derniere.sum()} feux de 1 ha ou plus en ont un, dont "
+                f"{(a_contour & derniere & (feux_1ha['code_departement'] == '33')).sum()} en Gironde."
+            )
+        st.markdown(texte)
+    st.markdown(
+        "**Limites** : un feu sans contour est placé au centre de sa commune ; les surfaces sont plus souvent "
+        "estimées que mesurées ; OpenStreetMap est incomplet en forêt ; le temps de trajet n'est pas le délai "
         "d'intervention réel. Licences et mentions dans l'onglet « Sources et mentions »."
     )
     st.header("La méthode")
@@ -400,11 +477,13 @@ with presentation:
         "selon la **température** et l'**humidité** du jour (la matière du nouveau seuil).\n"
         "4. On divise par le **nombre de jours** de chaque catégorie : sans cela, les catégories fréquentes "
         "paraîtraient plus dangereuses.\n"
-        "5. Pour chaque niveau de danger, chaque massif et chaque tranche de distance, on calcule aussi la **part des "
-        "départs qui atteignent 1 ha** : le risque qu'un départ échappe à l'attaque.\n\n"
-        f"**Garde-fous** : une catégorie vue moins de {tableau_de_bord.JOURS_MINI} jours n'est pas affichée ; un écart "
-        f"calculé sur moins de {tableau_de_bord.FEUX_MINI} feux est signalé « à confirmer ». Un lien entre deux "
-        "mesures ne prouve pas que l'une cause l'autre."
+        "5. Pour chaque niveau de danger, chaque massif, chaque tranche de temps de trajet depuis la caserne et de "
+        "distance au point d'eau, on calcule aussi la **part des départs qui atteignent 1 ha** : l'objectif est "
+        "d'arrêter chaque départ avant.\n\n"
+        f"**Garde-fous** : une catégorie vue moins de {tableau_de_bord.JOURS_MINI} jours n'entre pas dans les moyennes "
+        "par jour ; un écart "
+        f"calculé sur moins de {tableau_de_bord.FEUX_MINI} feux est signalé « à confirmer ». Chaque KPI est affiché "
+        "avec son niveau de confiance et ses limites. Un lien entre deux mesures ne prouve pas que l'une cause l'autre."
     )
     st.header("L'équipe")
     st.markdown("Projet « Allumez le feu » : Elias, Ismaël, Hoa, Melissa et Rim.")
@@ -415,10 +494,12 @@ with mentions:
     st.markdown(
         "| Donnée | Source | Producteur | Licence |\n|---|---|---|---|\n"
         "| Départs de feu : commune, date, surface, cause, dégâts | [BDIFF](https://bdiff.agriculture.gouv.fr) | "
-        "Ministère chargé de l'agriculture | Conditions du site : citer la source, pas d'usage commercial |\n"
+        "Ministère chargé de l'agriculture, application gérée par l'IGN | Pas de licence ouverte "
+        "([mentions légales du site](https://bdiff.agriculture.gouv.fr/mentions-legales), section 7) : citer la source, "
+        "pas d'usage commercial ni publicitaire |\n"
         "| Niveau de danger prévu la veille | [Archives de la Météo des forêts]"
         "(https://www.data.gouv.fr/datasets/archives-de-la-meteo-des-forets) | Météo-France | Licence Ouverte 2.0 |\n"
-        "| Température maximale, humidité minimale | [Données climatologiques quotidiennes]"
+        "| Température maximale, humidité minimale, vent le plus fort du jour | [Données climatologiques quotidiennes]"
         "(https://www.data.gouv.fr/datasets/donnees-climatologiques-de-base-quotidiennes) | Météo-France | "
         "Licence Ouverte 2.0 |\n"
         "| Casernes, points d'eau | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Contributeurs "
@@ -442,6 +523,7 @@ with mentions:
         "EOX IT Services, données Copernicus Sentinel | CC BY-NC-SA 4.0 (usage non commercial) |"
     )
     st.header("Mentions à reproduire")
+    annees_s2 = sorted({date[:4] for _, date, _ in charger_images_apres().values()})
     st.markdown("À reprendre avec toute copie d'un chiffre, d'un graphique ou de la carte (rapport, diaporama).")
     st.code(
         "Départs de feu : BDIFF, https://bdiff.agriculture.gouv.fr. Droits de reproduction réservés et strictement limités.\n"
@@ -450,8 +532,9 @@ with mentions:
         "Points d'eau : SDIS de la Charente, de la Dordogne et de la Vienne, publiés sur PIGMA.\n"
         "Communes : Code officiel géographique, INSEE, Licence Ouverte 2.0 ; geo.api.gouv.fr (INSEE, IGN). "
         "Contours : france-geojson, d'après l'IGN.\n"
-        "Contient des données Copernicus Sentinel modifiées (2025).\n"
-        "Contours EFFIS : © Union européenne, CC BY 4.0 ; modifiés : rattachés par nous aux feux de la BDIFF.\n"
+        # Années des images Sentinel-2 chargées : une image après chaque feu dont on a cherché le contour.
+        + (f"Contient des données Copernicus Sentinel modifiées ({', '.join(annees_s2)}).\n" if annees_s2 else "")
+        + "Contours EFFIS : © Union européenne, CC BY 4.0 ; modifiés : rattachés par nous aux feux de la BDIFF.\n"
         "Fond de carte : Sentinel-2 cloudless 2025 by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025), CC BY-NC-SA 4.0.",
         language=None,
         wrap_lines=True,
@@ -461,7 +544,8 @@ with mentions:
         "- **Projet étudiant** « Allumez le feu », réalisé pour le SDIS de la Gironde. Ce n'est pas une publication "
         "officielle du SDIS 33 ni des producteurs des données.\n"
         "- **Prototype** : les chiffres sont à valider avant toute décision.\n"
-        "- **Pas d'usage commercial** : les conditions de la BDIFF l'excluent.\n"
+        "- **Pas d'usage commercial** : les conditions de la BDIFF et la licence du fond de carte (EOX, CC BY-NC-SA) "
+        "l'excluent.\n"
         "- **Données transformées** : feux placés au centre de leur commune ou de leur contour, moyennes par département, contours "
         "tracés ou rattachés par nous. Les erreurs de traitement sont les nôtres, pas celles des producteurs."
     )
