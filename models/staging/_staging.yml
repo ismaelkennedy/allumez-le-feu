@@ -276,11 +276,11 @@ models:
 
   - name: stg_pei_sdis
     description: >
-      Points d'eau incendie des SDIS de Charente, Dordogne et Vienne (PIGMA), types ramenés à ceux
+      Points d'eau incendie des SDIS de Charente, Dordogne, Pyrénées-Atlantiques et Vienne (PIGMA), types ramenés à ceux
       d'OpenStreetMap. Grain : un point d'eau. Servent à la distance au point d'eau et à la carte (dim_secours).
     columns:
       - name: id_pei
-        description: Identifiant de l'objet dans la couche WFS du SDIS.
+        description: Identifiant de l'objet dans la couche WFS du SDIS, ou à défaut empreinte du point (département + contenu).
         data_tests:
           - unique
           - not_null
@@ -289,7 +289,7 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: ['16', '24', '86']
+                values: ['16', '24', '64', '86']
       - name: type
         description: fire_hydrant (poteau, bouche), water_tank (réserve, citerne) ou suction_point (aspiration).
         data_tests:
@@ -375,6 +375,58 @@ models:
         data_tests:
           - not_null
 
+  - name: stg_calendrier_vacances
+    description: >
+      Vacances scolaires de la zone A (toute la Nouvelle-Aquitaine), jour par jour, de 1990 à 2028.
+      Grain : un jour.
+    columns:
+      - name: date_jour
+        data_tests:
+          - unique
+          - not_null
+      - name: est_vacances_zone_a
+        data_tests:
+          - not_null
+      - name: nom_vacances
+        description: Nom de la période (ex. « Vacances d'été ») ; vide hors vacances.
+
+  - name: stg_calendrier_jours_feries
+    description: >
+      Jours fériés de métropole (calendrier.api.gouv.fr), de 2006 à 5 ans après l'année en cours.
+      Grain : un jour férié.
+    columns:
+      - name: date_jour
+        data_tests:
+          - unique
+          - not_null
+      - name: nom_jour_ferie
+        data_tests:
+          - not_null
+
+  - name: stg_sdis_interventions
+    description: >
+      Interventions des SDIS par année : feux de végétation, incendies, total. Grain : un SDIS x une année.
+      Numéros ramenés aux codes département (BSPP -> 75, BMPM -> 13).
+    columns:
+      - name: code_departement
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_cog_departements')
+                field: code_departement
+      - name: annee
+        data_tests:
+          - not_null
+      - name: nb_feux_vegetation
+        description: >
+          Interventions sur des feux de végétation (herbes, broussailles, talus, forêt). Vide quand la source
+          indique « N.C. » (non communiqué) ou rien : 3 cas en outre-mer (972 en 2018, 976 en 2019 et 2022).
+        data_tests:
+          - not_null:
+              config:
+                where: "code_departement not like '97%'"
+
   - name: stg_contours_feux
     description: >
       Contour retenu pour chaque feu (le nôtre sur Sentinel-2 s'il est fiable, sinon EFFIS), réduit au centre
@@ -394,5 +446,16 @@ models:
         data_tests:
           - not_null
       - name: lon
+        data_tests:
+          - not_null
+
+  - name: stg_ifm_copernicus
+    description: >
+      IFM journalier de Copernicus sur une grille de 0,25° couvrant la Nouvelle-Aquitaine. Grain : une case x un jour.
+    columns:
+      - name: date_jour
+        data_tests:
+          - not_null
+      - name: ifm
         data_tests:
           - not_null

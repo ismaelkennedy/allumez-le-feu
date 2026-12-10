@@ -1,6 +1,7 @@
 # Améliorations de l'app avant le rendu : tableau de bord simplifié et lecture critique des KPI
 
 > **Décision** : le tableau de bord est **façon Power BI** : des filtres en haut, **nos 5 KPI en tuiles** (le KPI de décision et les 4 KPI de pilotage de `KPI.pdf`), chacune avec sa **valeur**, sa **question** (Q1 à Q3) et un **badge de confiance** dont la raison s'affiche au survol ; puis une grille de graphiques où **un clic sur une barre filtre les autres**. La lecture critique (**ce que ces chiffres permettent de dire, et ce qu'ils ne permettent pas de dire**) et les limites sont repliées en bas.
+> **À aligner** : depuis la PR #14 (fusionnée le 10 décembre 2026), la liste de KPI de référence est `docs/kpi/kpi.md`, et `KPI.pdf` est archivé. Le tableau de bord suit encore l'arbre de `KPI.pdf` : l'écart, KPI par KPI, est en section 8.
 > **Règle suivie partout : rien n'est inventé.** Chaque chiffre affiché est calculé à l'exécution à partir de la base (`data/warehouse/feux.duckdb`) ou de `data/raw/`. Ce qui n'est pas dans les données reste « À rédiger » ou « Non mesuré ».
 > La carte, le chargement des données et les onglets de texte ont aussi été corrigés : les affirmations fausses relevées sont listées avec leur correction (sections 2.3, 3 et 5), et l'app ne plante plus sur une base verrouillée ou un fichier abîmé.
 
@@ -8,7 +9,7 @@
 |---|---|
 | Date | 2026-12-10 |
 | Rédigé par | Hoa Cong |
-| Statut | Proposé, à valider par le groupe. Rien n'est commité |
+| Statut | Proposé, à valider par le groupe. Commité sur `dev` (`aa47154`), fusionné avec la PR #14 |
 | Fichiers modifiés | `main/tableau_de_bord.py`, `main/app.py`, `main/donnees.py`, `main/style.css`, `main/.streamlit/config.toml`, `SOURCES.md`, `docs/decisions/choix-app-tableau-de-bord.md` (sections 4 et 5) |
 
 ---
@@ -18,7 +19,7 @@
 | Décision | Pourquoi |
 |---|---|
 | **Quatre chantiers en parallèle, un périmètre chacun** : la carte (`app.py`, bloc `with carte:`), le tableau de bord (`tableau_de_bord.py`), le chargement (`donnees.py`), les textes et le style (onglets « Méthode et données » et « Sources et mentions », `config.toml`) | Travailler en parallèle sans se marcher dessus la veille du rendu |
-| **Aucun commit, aucune installation** | Le groupe relit le diff (`git diff`) avant de décider ; l'environnement `env/` reste tel quel |
+| **Aucun commit pendant le travail, aucune installation** | Le groupe a relu le diff (`git diff`) avant de commiter ; l'environnement `env/` reste tel quel |
 | **Chaque chiffre ajouté a sa source** (requête DuckDB, colonne ou fichier), et une partie a été **recalculée une seconde fois** indépendamment (section 6) | Consigne : rien d'inventé, tout vient des données |
 | **Vérification** : `streamlit.testing.v1.AppTest` sur `main/app.py`, en changeant les sélecteurs (Gironde, Nouvelle-Aquitaine, Creuse, Charente, Deux-Sèvres, Lot-et-Garonne ; années 2016 à 2025) et les commandes de la carte | Aucune exception dans aucun cas. La version Power BI a aussi été regardée dans Edge, en thème clair et sombre, avec un clic sur un graphique (section 2.4) |
 
@@ -46,7 +47,7 @@ Aucune analyse n'a été supprimée.
 | Décision | Pourquoi | Alternative écartée |
 |---|---|---|
 | **Vue KPI = 5 tuiles** (valeur, détail, question, badge de confiance, raison au survol) | Demande du groupe : du visuel plutôt que du texte. Le niveau de confiance reste visible sans survol, grâce au badge | Le tableau de texte de la première version : complet, mais trop de texte à lire |
-| **Questions Q1 à Q3 mot pour mot d'après `KPI.pdf`** (partie III ; le fichier a été retiré du dépôt au commit `b48fa70`, il reste dans l'historique) | Ne pas reformuler une question validée par le groupe | Des reformulations plus courtes, écartées : elles changeaient le sens |
+| **Questions Q1 à Q3 mot pour mot d'après `KPI.pdf`** (partie III ; le fichier est archivé dans `docs/kpi/archives/` depuis la PR #14). `docs/kpi/kpi.md` garde les mêmes questions | Ne pas reformuler une question validée par le groupe | Des reformulations plus courtes, écartées : elles changeaient le sens |
 | **Valeur du KPI de décision affichée avec sa division** : « 29,8 ha », et dessous « 119 ha brûlés de juin à septembre ÷ 4 jours de danger élevé » | Le nom seul se lit « 29,8 ha brûlés chacun de ces jours », ce qui est faux : ces 4 jours n'ont brûlé que 20,25 ha. La formule de la fiche 1 divise la surface de toute la saison par le nombre de jours de danger élevé | Renommer le KPI, qui garde son nom du glossaire et de `KPI.pdf` |
 | **Confiance calculée** : solide, fragile, proxy, non mesuré, ou non calculable (0 jour de danger élevé) | Chaque niveau découle d'un effectif, d'une mesure de remplacement ou d'une donnée absente, pas d'un jugement | Une note chiffrée ou un feu tricolore : le rouge est réservé aux feux, et une note cache la raison |
 | **Taux d'échappement « fragile » sous 10 feux de plus de 10 ha** (`GRANDS_FEUX_MINI`), avec la fourchette « un feu de plus ou de moins » | Gironde 2025 : 129 départs mais 3 feux de plus de 10 ha ; un de plus ou de moins donne 1,6 % ou 3,1 % au lieu de 2,3 % | Le garde-fou `FEUX_MINI` (30 feux) seul, qui aurait dit « solide » ; un intervalle statistique, illisible pour la direction |
@@ -129,7 +130,7 @@ Neuf cas testés (base absente, abîmée, sans `marts`, verrouillée ; geojson t
 | **Méthode, étape 5 : « l'objectif est d'arrêter chaque départ avant 1 ha »** au lieu de « échappe à l'attaque » | « Échappement » désigne les feux de plus de 10 ha dans le tableau de bord : les deux se confondaient | — |
 | **Garde-fous : « n'entre pas dans les moyennes par jour »** au lieu de « n'est pas affichée » | Faux : les barres de part de feux de 1 ha ou plus montrent tous les niveaux | — |
 | **Vent ajouté aux sources** ; BDIFF : lien vers les mentions légales (section 7) ; année de la mention Copernicus calculée depuis `images_apres.json` | Le tableau des sources de l'app doit suivre `SOURCES.md` | — |
-| **`SOURCES.md` : 16 → 14 feux avec contour sur 136 en 2025** | Vérifié dans la base (`source_position like 'contour%'`) | — |
+| **`SOURCES.md` : 16 → 14 feux avec contour sur 136 en 2025** | Vérifié dans la base (`source_position like 'contour%'`). Remplacé, à la fusion de la PR #14, par la phrase de Melissa sur 2022 et 2025 (section 7) | — |
 | **`style.css` inchangé** | Tous les contrastes passent AA (texte 17,6:1 en clair, 15,2:1 en sombre ; légendes 4,6:1 et 6,1:1) | — |
 
 ## 6. Chiffres recalculés une seconde fois, directement dans la base
@@ -164,4 +165,29 @@ Requêtes DuckDB en lecture seule sur `marts.fct_feux` et `marts.fct_jours_depar
 | **Phrases non vérifiables par les données**, gardées dans l'app | « OpenStreetMap incomplet en forêt », « un camion roule moins vite sur les pistes », « BD Forêt V3 encore un jeu de test », critère des 200 m (fiche), « très fréquentées l'été » | Les sourcer ou les retirer |
 | **Cache sans durée de vie** | Après un nouveau `dbt build`, l'app garde les anciennes données jusqu'au redémarrage | Redémarrer l'app après chaque build (déjà dit dans le README) |
 | **Décimales à l'anglaise dans le tableau des communes** | « 8.7 ha », « 4.9 km » : le tableau `st.dataframe` suit la langue du navigateur, pas le format français des graphiques | Garder (le tri des colonnes reste juste), ou passer les nombres en texte et perdre le tri |
+| **Base à reconstruire après la PR #14** | La PR ajoute les points d'eau du SDIS 64, l'IFM (Copernicus) et le calendrier (week-end, fériés, vacances). La base locale date d'avant : la couverture en eau et les chiffres de la section 6 peuvent changer | `python extract/telecharger_sources.py` (compte EWDS pour l'IFM), puis `dbt build` ; relancer l'app et refaire les vérifications de la section 6 |
+| **Contours Sentinel-2 : « 19 sur 338 »** (`SOURCES.md`, PR #14) | Pas reproductible sur la base locale : `data/raw/sentinel/contours_feux.geojson` n'a que 67 feux traités, tous de 2025, dont 4 fiables. Le chiffre EFFIS de la même ligne est vérifié : 38 contours pour 356 feux de 1 ha ou plus en Nouvelle-Aquitaine (220 en 2022, 136 en 2025) | Relancer `extract/calculer_contours_feux.py` sur 2022 et 2025, ou corriger le chiffre |
+| **Heure d'alerte dite « non publique »** (`docs/kpi/kpi.md`, section 9) | La BDIFF la donne : les 1 380 feux de Gironde ont une heure d'alerte (`fct_feux.date_heure_alerte`). Seules les heures de départ et d'arrivée des pompiers manquent | Corriger la phrase dans `kpi.md` |
+| **PR ouvertes #15 et #16** | Essai de fusion à blanc avec `dev` (le 10 décembre 2026, après la PR #14) : aucune n'entre en conflit. La #15 (RIM1967) ajoute 10 tests de qualité et `docs/decisions/choix-qualite.md`, sans toucher à l'app. La #16 (Melissa) ajoute le chiffrage des recommandations, l'après-feu, le guide de présentation et le notebook (`nbformat` et `nbconvert` en plus dans `requirements.txt`) | Les relire et les fusionner ; refaire la section 8 si la #16 change encore `kpi.md` |
 | **Écritures non atomiques dans `extract/`** | `calculer_contours_feux.py`, `extract_effis.py`, `extract_images_apres.py` écrivent sans fichier temporaire ; `extract/commun.py` a déjà une écriture atomique | Réutiliser celle de `commun.py` |
+
+## 8. Écart avec la liste de KPI retenue (`docs/kpi/kpi.md`, PR #14)
+
+La PR #14 de Melissa fait de `docs/kpi/kpi.md` la référence. Le tableau de bord a été construit sur l'arbre de `KPI.pdf` : il n'est pas encore aligné. **Rien n'a été changé dans l'app** : à décider en groupe avant le rendu.
+
+La PR #16 (ouverte) va dans le même sens : sa présentation suit `kpi.md` (slides 4 à 7 : D, P1, P2, P3 et T), et la slide 10 annonce « suivre ces KPI dans le tableau de bord » comme la suite du projet. Si le jury ouvre l'app après les slides, il verra l'ancien arbre : le dire à l'oral, ou aligner les tuiles avant.
+
+| KPI de `kpi.md` | Dans le tableau de bord aujourd'hui | Pour aligner |
+|---|---|---|
+| **D · Taux d'échappement à 1 ha** (KPI de décision), par massif et par classe d'IFM | Tuile « Taux d'échappement (plus de 10 ha) », le seuil de `KPI.pdf`. La part des feux de 1 ha ou plus est dans les graphiques (niveau de danger, trajet, point d'eau) et par intercommunalité ; rien par classe d'IFM | Passer la tuile à 1 ha et en faire le KPI de décision ; ajouter la classe d'IFM une fois la base reconstruite |
+| **P1 · Seuil d'IFM** | Seuil lu sur le niveau de la Météo des forêts et sur la grille température × humidité | Remplacer le niveau par la classe d'IFM (`fct_jours_departement.classe_ifm`) |
+| **P2 · Départs hors portée** (15 min ou plus d'une caserne) | Graphique par trajet en 3 tranches : moins de 10, 10 à 20, 20 min ou plus | Tranches de `kpi.md` : moins de 10, 10 à 15, 15 min ou plus |
+| **P3 · Créneaux** (heure, jour, vacances, mois) | Mois et heures, cliquables ; part du week-end dans la lecture critique ; pas de vacances | Ajouter le jour de la semaine et les vacances (`fct_feux.jour_semaine`, `est_vacances_scolaires`) |
+| **T · Test de l'eau** (moins de 1, 1 à 3, plus de 3 km) | Tuile « Couverture en eau » (part des départs à moins de 2 km) et graphique en 3 tranches : moins de 2, 2 à 5, 5 km ou plus | Tranches de `kpi.md` ; la tuile devient le test |
+| **S · Surface évitable et ROI** | Absent | Sur `dev`, `kpi.md` le dit non calculé. La PR #16 (ouverte) le calcule : coûts publics sourcés (Cour des comptes 2023, Sénat 2022) et ROI de R1 à R4 en 3 scénarios, dans `notebooks/analyse_kpi.ipynb`. Une fois fusionnée : afficher le seuil de rentabilité de chaque recommandation |
+| **C · Contexte** (surface brute, feux de plus de 10 ha et de plus de 100 ha) | La surface par jour de danger élevé est la tuile du KPI de décision ; les feux de plus de 100 ha sont dans la rangée opérationnelle | La tuile passe en contexte |
+| Délai d'intervention (écarté, remplacé par P2) | Tuile « Non mesuré » | Retirer la tuile |
+| Feux touchant les habitations (écarté en Gironde, aucun cas) | Tuile, et la liste des feux dans un volet | Retirer la tuile |
+
+Les valeurs de `kpi.md` (sections 5 et 6) n'ont pas été recalculées ici.
+

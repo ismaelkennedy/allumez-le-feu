@@ -41,6 +41,10 @@ le pipeline recharge la base une seconde fois.
 les sources telles quelles dans `data/raw/`, puis `charger_raw.py` les copie dans le schéma `raw` de la base (une
 table par source, tout en texte, avec `_loaded_at`), d'où partent les modèles dbt :
 
+`extract_ifm.py` n'est pas lancé par `pipeline.py` : il demande un compte Copernicus (clé dans `~/.cdsapirc`).
+`python extract/telecharger_sources.py` télécharge toutes les sources, IFM compris, sans charger la base
+(`--liste` pour les voir, `--sources calendrier,sdis` pour n'en lancer que certaines).
+
 ```bash
 # 1. Sources indépendantes (dans n'importe quel ordre)
 python extract/extract_communes.py            # référentiel des communes (COG INSEE)
@@ -49,7 +53,12 @@ python extract/extract_meteo_des_forets.py    # niveau de danger
 python extract/extract_meteo_quotidienne.py   # température max et humidité min (~290 Mo, une fois)
 python extract/extract_geo_communes.py        # centre et intercommunalité des communes
 python extract/extract_osm.py                 # casernes et points d'eau
-python extract/extract_pei.py                 # points d'eau des SDIS 16, 24 et 86 (PIGMA)
+python extract/extract_pei.py                 # points d'eau des SDIS 16, 24, 64 et 86 (PIGMA)
+python extract/extract_calendrier.py          # vacances scolaires et jours fériés
+python extract/extract_sdis_interventions.py  # interventions des SDIS (contrôle de volume)
+python extract/extract_boisement.py           # taux de boisement communal (IGN), pour les massifs
+python extract/extract_zones_exposees.py      # zones exposées au feu de forêt (ARDFCI, PIGMA)
+python extract/extract_ifm.py                 # IFM journalier Copernicus (compte EWDS, clé dans ~/.cdsapirc)
 
 # 2. Calcul qui a besoin des communes (geo) et des casernes (OSM) : ~5 min, seulement si elles ont changé
 python extract/calculer_temps_trajet.py
@@ -94,6 +103,6 @@ relancer l'app pour les relire.
 | `snapshots/` | Historique (SCD2) des feux de la BDIFF |
 | `docs/` | Analyses, fiches sources, journal des décisions |
 
-Les choix techniques sont expliqués dans [docs/decisions/choix-techno.md](docs/decisions/choix-techno.md) (branche `docs/choix-techno`).
+Les choix techniques sont expliqués dans [docs/decisions/choix-techno.md](docs/decisions/choix-techno.md). Le modèle de données (catalogue, glossaire, généalogie, diagramme UML) est dans [docs/modele/](docs/modele/), les KPI retenus dans [docs/kpi/kpi.md](docs/kpi/kpi.md).
 
 **Règle :** aucune donnée ni fichier `.duckdb` n'est poussé sur GitHub.

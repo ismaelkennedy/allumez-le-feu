@@ -37,7 +37,7 @@ FEUX_MINI = 30  # en dessous, un pourcentage calculé sur ces feux est fragile
 GRANDS_FEUX_MINI = 10  # en dessous, un feu de plus ou de moins change le taux d'échappement de plus de 10 %
 # Colonnes des feux qu'un clic sur un graphique peut filtrer (filtre croisé façon Power BI).
 FILTRES = ("mois_lib", "heure_lib", "cause_lib", "intercommunalite")
-# Questions GQM mot pour mot, d'après KPI.pdf (partie III, supprimé du dépôt au commit b48fa70).
+# Questions GQM mot pour mot, d'après KPI.pdf (partie III, archivé dans docs/kpi/archives/) ; docs/kpi/kpi.md les garde.
 Q1 = "Q1 – Les feux sont-ils attaqués assez vite pour rester petits ?"
 Q2 = "Q2 – Les pompiers ont-ils de l'eau là où les feux se déclarent ?"
 Q3 = "Q3 – Les dégâts diminuent-ils réellement, à météo égale ?"
