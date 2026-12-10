@@ -8,6 +8,7 @@ import pandas as pd
 import pydeck as pdk
 import streamlit as st
 
+import synthese
 import tableau_de_bord
 from donnees import (
     BASE,
@@ -152,19 +153,18 @@ def legende(titre, teintes, libelles):
     st.markdown(f'<p style="font-size:.875rem;margin-bottom:.25rem">{titre} : {cases}</p>', unsafe_allow_html=True)
 
 
-def a_rediger(texte):
-    st.markdown(f'<p class="a-rediger">À rédiger : {texte}</p>', unsafe_allow_html=True)
-
-
 st.title("Saison feux 2027", anchor=False)
 st.caption(
-    "Aide à la décision pour le SDIS de la Gironde : où concentrer les moyens, et à partir de quel niveau de la "
-    "Météo des forêts déclencher le dispositif renforcé. Rendu le 11 décembre 2026. Prototype, chiffres à valider."
+    "Aide à la décision pour le SDIS de la Gironde : où, quand et à quel niveau de danger renforcer le dispositif. "
+    "Rendu le 11 décembre 2026."
 )
 
-# L'arbre de KPI d'abord : c'est ce que lit la direction. Le code remplit les onglets dans un autre ordre (la carte
-# charge les contours des départements dont le tableau de bord a besoin), ce qui ne change pas leur ordre à l'écran.
-tableau, carte, presentation, mentions = st.tabs(["Tableau de bord", "Carte", "Méthode et données", "Sources et mentions"])
+# La synthèse du pptx d'abord, puis l'arbre de KPI : c'est ce que lit la direction. Le code remplit les onglets dans un
+# autre ordre (la carte charge les contours des départements dont le tableau de bord a besoin), ce qui ne change pas
+# leur ordre à l'écran.
+resume, tableau, carte, presentation, mentions = st.tabs(
+    ["Synthèse", "Tableau de bord", "Carte", "Méthode et données", "Sources et mentions"]
+)
 
 with carte:
     departements = charger_geo("departements-nouvelle-aquitaine")
@@ -423,11 +423,6 @@ with presentation:
                 for a, j in niveaux[niveaux["code_departement"] == "33"].groupby("annee")
             )
         )
-    a_rediger(
-        "les feux de l'été 2026"
-        + (f" (les données de feux s'arrêtent en {feux_na['annee'].max()})" if not feux_na.empty else "")
-        + ", les moyens actuels du SDIS 33, ce qui entre dans le calcul du niveau de la Météo des forêts."
-    )
     st.header("Les données")
     st.markdown(
         "- **Départs de feu** : BDIFF, départements de Nouvelle-Aquitaine. Commune, date de l'alerte, surface brûlée "
@@ -543,12 +538,14 @@ with mentions:
     st.markdown(
         "- **Projet étudiant** « Allumez le feu », réalisé pour le SDIS de la Gironde. Ce n'est pas une publication "
         "officielle du SDIS 33 ni des producteurs des données.\n"
-        "- **Prototype** : les chiffres sont à valider avant toute décision.\n"
         "- **Pas d'usage commercial** : les conditions de la BDIFF et la licence du fond de carte (EOX, CC BY-NC-SA) "
         "l'excluent.\n"
         "- **Données transformées** : feux placés au centre de leur commune ou de leur contour, moyennes par département, contours "
         "tracés ou rattachés par nous. Les erreurs de traitement sont les nôtres, pas celles des producteurs."
     )
+
+with resume:
+    synthese.afficher()
 
 with tableau:
     tableau_de_bord.afficher({d["properties"]["code"]: d["properties"]["nom"] for d in departements["features"]})

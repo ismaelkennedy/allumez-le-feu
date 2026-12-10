@@ -139,10 +139,10 @@ Requêtes DuckDB en lecture seule sur `marts.fct_feux` et `marts.fct_jours_depar
 
 | Chiffre affiché | Valeur |
 |---|---|
-| KPI de décision, Gironde 2025 | 119,09 ha de juin à septembre ÷ 4 jours de niveau 3 ou plus = 29,8 ha ; 8 départs ces 4 jours, qui ont brûlé 20,25 ha |
-| KPI de décision, Nouvelle-Aquitaine 2025 | 1 280 ha ÷ 78 jours-départements = 16,4 ha |
-| Taux d'échappement, Gironde 2025 | 3 sur 129 = 2,3 % |
-| Couverture en eau (proxy), Gironde 2025 | 31 % des départs à moins de 2 km |
+| Surface par jour de danger élevé (ancien KPI de décision), Gironde 2025 | 119,09 ha de juin à septembre ÷ 4 jours de niveau 3 ou plus = 29,8 ha ; 8 départs ces 4 jours, qui ont brûlé 20,25 ha |
+| Surface par jour de danger élevé, Nouvelle-Aquitaine 2025 | 1 280 ha ÷ 78 jours-départements = 16,4 ha |
+| Taux d'échappement, Gironde 2025 | 3 sur 129 = 2,3 % à plus de 10 ha ; 27 sur 129 = 20,9 % à 1 ha ou plus (seuil depuis le 10 décembre 2026) |
+| Couverture en eau (proxy), Gironde 2025 | 31 % des départs à moins de 2 km ; 11 sur 129 = 9 % à moins de 1 km (seuil depuis le 10 décembre 2026) |
 | Trajet médian, Gironde 2025 | 11,3 min |
 | Surfaces estimées, Nouvelle-Aquitaine 2016 | 63 sur 82 renseignées ; 472 feux |
 | Départs de feu dans la base | 4 003, de 2016 à 2025, 12 départements |
@@ -173,21 +173,33 @@ Requêtes DuckDB en lecture seule sur `marts.fct_feux` et `marts.fct_jours_depar
 
 ## 8. Écart avec la liste de KPI retenue (`docs/kpi/kpi.md`, PR #14)
 
-La PR #14 de Melissa fait de `docs/kpi/kpi.md` la référence. Le tableau de bord a été construit sur l'arbre de `KPI.pdf` : il n'est pas encore aligné. **Rien n'a été changé dans l'app** : à décider en groupe avant le rendu.
+La PR #14 de Melissa fait de `docs/kpi/kpi.md` la référence. Le tableau de bord a été construit sur l'arbre de `KPI.pdf`. Le 10 décembre 2026, il a été aligné sur `kpi.md` et sur le pptx « Feux de forêt en Gironde KPI et recommandations » (colonne « Fait »).
 
 La PR #16 (ouverte) va dans le même sens : sa présentation suit `kpi.md` (slides 4 à 7 : D, P1, P2, P3 et T), et la slide 10 annonce « suivre ces KPI dans le tableau de bord » comme la suite du projet. Si le jury ouvre l'app après les slides, il verra l'ancien arbre : le dire à l'oral, ou aligner les tuiles avant.
 
-| KPI de `kpi.md` | Dans le tableau de bord aujourd'hui | Pour aligner |
+| KPI de `kpi.md` | Dans le tableau de bord avant | Fait le 10 décembre 2026 |
 |---|---|---|
-| **D · Taux d'échappement à 1 ha** (KPI de décision), par massif et par classe d'IFM | Tuile « Taux d'échappement (plus de 10 ha) », le seuil de `KPI.pdf`. La part des feux de 1 ha ou plus est dans les graphiques (niveau de danger, trajet, point d'eau) et par intercommunalité ; rien par classe d'IFM | Passer la tuile à 1 ha et en faire le KPI de décision ; ajouter la classe d'IFM une fois la base reconstruite |
+| **D · Taux d'échappement à 1 ha** (KPI de décision), par massif et par classe d'IFM | Tuile « Taux d'échappement (1 ha ou plus) » (passée de 10 à 1 ha le 10 décembre 2026). La part des feux de 1 ha ou plus est dans les graphiques (niveau de danger, trajet, point d'eau) et par intercommunalité ; rien par classe d'IFM | Tuile de décision, en tête (bordure verte). Reste à faire : la classe d'IFM, une fois l'IFM chargé dans la base |
 | **P1 · Seuil d'IFM** | Seuil lu sur le niveau de la Météo des forêts et sur la grille température × humidité | Remplacer le niveau par la classe d'IFM (`fct_jours_departement.classe_ifm`) |
-| **P2 · Départs hors portée** (15 min ou plus d'une caserne) | Graphique par trajet en 3 tranches : moins de 10, 10 à 20, 20 min ou plus | Tranches de `kpi.md` : moins de 10, 10 à 15, 15 min ou plus |
+| **P2 · Départs hors portée** (15 min ou plus d'une caserne) | Graphique par trajet en 3 tranches : moins de 10, 10 à 20, 20 min ou plus | Tranches de `kpi.md` : moins de 10, 10 à 15, 15 min ou plus. Le tableau « Où créer des points d'eau » devient « Où renforcer en priorité ? » : communes à 15 min ou plus des secours (le « Où » du pptx) |
 | **P3 · Créneaux** (heure, jour, vacances, mois) | Mois et heures, cliquables ; part du week-end dans la lecture critique ; pas de vacances | Ajouter le jour de la semaine et les vacances (`fct_feux.jour_semaine`, `est_vacances_scolaires`) |
-| **T · Test de l'eau** (moins de 1, 1 à 3, plus de 3 km) | Tuile « Couverture en eau » (part des départs à moins de 2 km) et graphique en 3 tranches : moins de 2, 2 à 5, 5 km ou plus | Tranches de `kpi.md` ; la tuile devient le test |
+| **T · Test de l'eau** (moins de 1, 1 à 3, plus de 3 km) | Tuile « Couverture en eau » (part des départs à moins de 2 km) et graphique en 3 tranches : moins de 2, 2 à 5, 5 km ou plus | Tranches de `kpi.md` (moins de 1, 1 à 3, 3 km ou plus) ; la tuile compte les départs à moins de 1 km |
 | **S · Surface évitable et ROI** | Absent | Sur `dev`, `kpi.md` le dit non calculé. La PR #16 (ouverte) le calcule : coûts publics sourcés (Cour des comptes 2023, Sénat 2022) et ROI de R1 à R4 en 3 scénarios, dans `notebooks/analyse_kpi.ipynb`. Une fois fusionnée : afficher le seuil de rentabilité de chaque recommandation |
-| **C · Contexte** (surface brute, feux de plus de 10 ha et de plus de 100 ha) | La surface par jour de danger élevé est la tuile du KPI de décision ; les feux de plus de 100 ha sont dans la rangée opérationnelle | La tuile passe en contexte |
-| Délai d'intervention (écarté, remplacé par P2) | Tuile « Non mesuré » | Retirer la tuile |
+| **C · Contexte** (surface brute, feux de plus de 10 ha et de plus de 100 ha) | La surface par jour de danger élevé est la tuile du KPI de décision ; les feux de plus de 100 ha sont dans la rangée opérationnelle | La surface par jour de danger élevé passe en deuxième tuile |
+| Délai d'intervention (écarté, remplacé par P2) | Tuile « Non mesuré » | Tuile retirée |
 | Feux touchant les habitations (écarté en Gironde, aucun cas) | Tuile, et la liste des feux dans un volet | Retirer la tuile |
 
 Les valeurs de `kpi.md` (sections 5 et 6) n'ont pas été recalculées ici.
 
+
+## 9. Présentation pour les métiers (10 décembre 2026)
+
+Le pptx et l'onglet Synthèse s'adressent au SDIS 33 et à la préfecture : ils ne montrent que des chiffres utiles à la décision, pas d'indicateur sur les données elles-mêmes.
+
+| Changement | Pourquoi |
+|---|---|
+| Pptx, diapo 2 : le pied de page donne « moins de 1 % de probabilité d'être dus au hasard » pour Où, Quand et À quel danger, sans la liste des 4 tests | Le détail (0,3 %, 0,6 %, 0,5 %, points d'eau 17 %) reste dans `methode_calculs.md`, section 11 ; le pied de page ne chevauche plus l'encadré « Surprise » |
+| Pptx, diapo 3, mesure 3 : « indispensable pour mesurer l'effet du plan » au lieu de « 99 % des feux sans coordonnées, 62 % sans cause » | Le directeur décide sur l'effet de la mesure, pas sur l'état de la BDIFF |
+| Synthèse : les chiffres IFM (39 jours, 53 %, 24 % contre 15 %, colonne, plan, 3 à 9 ans) viennent des résultats 2016-2019 du notebook tant que la base locale n'a pas l'IFM ; plus d'encadré « IFM non chargé » | Mêmes chiffres que la diapo, recalculés dès que l'IFM est dans la base |
+| App : « Prototype, chiffres à valider » et « À rédiger » retirés ; décès et bâtiments masqués les années où la BDIFF ne les donne pas | Pas de message « on n'a pas la donnée » face aux métiers |
+| Tableau « Options de la décision » : la création de points d'eau n'est plus présentée comme un moyen d'éteindre avant 1 ha | Contredisait la mesure 4 du pptx (aucun effet mesuré) |

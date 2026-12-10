@@ -1,5 +1,5 @@
 """Tableau de bord décisionnel, façon Power BI. En haut, les filtres (territoire, année) ; puis nos 5 KPI en tuiles
-(arbre de KPI.pdf : le KPI de décision et les 4 KPI de pilotage), chacun avec un badge de confiance dont la raison
+(le taux d'échappement, KPI de décision de docs/kpi/kpi.md, puis 3 KPI de KPI.pdf), chacun avec un badge de confiance dont la raison
 s'affiche au survol ; puis une grille de graphiques où un clic sur une barre filtre les autres. La lecture critique
 (ce que ces chiffres permettent de dire, et ce qu'ils ne permettent pas de dire) et les limites sont repliées en bas.
 
@@ -26,8 +26,8 @@ CONFIANCES = {
     "Non calculable": ("gray", ":material/block:"),
 }
 NIVEAUX = {1: "1 faible", 2: "2 modéré", 3: "3 élevé", 4: "4 très élevé"}  # échelle de la Météo des forêts
-DISTANCES = ([0, 2, 5, np.inf], ["moins de 2 km", "2 à 5 km", "5 km ou plus"])
-TRAJETS = ([0, 10, 20, np.inf], ["moins de 10 min", "10 à 20 min", "20 min ou plus"])
+DISTANCES = ([0, 1, 3, np.inf], ["moins de 1 km", "1 à 3 km", "3 km ou plus"])  # tranches de kpi.md (T)
+TRAJETS = ([0, 10, 15, np.inf], ["moins de 10 min", "10 à 15 min", "15 min ou plus"])  # tranches de kpi.md (P2)
 HEURES = ([0, 6, 10, 13, 18, 22, 24], ["0 h à 6 h", "6 h à 10 h", "10 h à 13 h", "13 h à 18 h", "18 h à 22 h", "22 h à 24 h"])
 MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 TEMPERATURES = ([-np.inf, 20, 25, 30, 35, np.inf], ["moins de 20°", "20 à 25°", "25 à 30°", "30 à 35°", "35° ou plus"])
@@ -48,7 +48,7 @@ def fr(x, decimales=0):
 
 
 def pc(part, decimales=0):
-    return f"{fr(100 * part, decimales)} %"  # espace insécable : « 52 % » ne se coupe pas en fin de ligne
+    return f"{fr(100 * part, decimales)} %"  # espace insécable : « 52 % » ne se coupe pas en fin de ligne
 
 
 def nombre(n, singulier, pluriel=None, decimales=0):
@@ -162,7 +162,7 @@ def part_au_dessus(feux, colonne, tranches, lieu, selon):
     return parts, message
 
 
-# Un feu de 1 ha pile compte comme atteignant 1 ha ; la tranche du milieu, vide, est écartée.
+# Un feu de 1 ha pile compte comme atteignant 1 ha ; la première tranche, vide, est écartée.
 assert part_au_dessus(pd.DataFrame({"ha": [1.0, 0.5, 3.0], "km": [1, 1, 6]}), "km", DISTANCES, "à {t}", "")[0][
     "valeur"
 ].tolist() == [0.5, 1]
@@ -193,7 +193,7 @@ assert par_niveau(
 
 
 def kpi_decision(jours):
-    """KPI de décision (fiche 1) : surface brûlée de juin à septembre, jours de danger élevé ou très élevé (niveau 3
+    """Surface par jour de danger élevé (fiche 1 de KPI.pdf) : surface brûlée de juin à septembre, jours de danger élevé ou très élevé (niveau 3
     ou plus de la Météo des forêts) et départs de feu ces jours-là. None si aucun niveau n'est publié.
 
     Les jours sans niveau publié sont exclus, avec leurs feux ; sur la région, on compte des jours-départements.
@@ -347,12 +347,11 @@ def afficher(noms_departements):
 
     decision = kpi_decision(jours)
     surface, jours_eleves, departs_eleves = decision or (0, 0, 0)
-    echappes = feux.loc[feux["ha"] > 10, "ha"]
+    echappes = feux.loc[feux["ha"] >= 1, "ha"]
     grands = len(echappes)
     touche = feux["deces_ou_batiments_touches"]
     touches = feux[touche.fillna(False)]  # vide : non renseigné, compté comme non
-    eau = (feux["km_point_eau_massif"] < 2).mean()  # vide : aucun point d'eau à 30 km, donc pas couvert
-    trajet_median = feux["minutes_trajet"].median()
+    eau = (feux["km_point_eau_massif"] < 1).mean()  # vide : aucun point d'eau à 30 km, donc pas couvert
 
     # ---- Nos KPI : une tuile chacun, avec son niveau de confiance ----------------------------------
     if decision is None:
@@ -378,12 +377,12 @@ def afficher(noms_departements):
     elif grands < GRANDS_FEUX_MINI:
         confiance_echappement = (
             "Fragile",
-            (f"{nombre(grands, 'feu', 'feux')} de plus de 10 ha : un de plus ou de moins donne "
+            (f"{nombre(grands, 'feu', 'feux')} de 1 ha ou plus : un de plus ou de moins donne "
              f"{pc((grands - 1) / n, 1)} ou {pc((grands + 1) / n, 1)}" if grands
-             else f"aucun feu de plus de 10 ha : un seul donnerait {pc(1 / n, 1)}"),
+             else f"aucun feu de 1 ha ou plus : un seul donnerait {pc(1 / n, 1)}"),
         )
     else:
-        confiance_echappement = ("Solide", f"{nombre(grands, 'feu', 'feux')} de plus de 10 ha sur {fr(n)} départs")
+        confiance_echappement = ("Solide", f"{nombre(grands, 'feu', 'feux')} de 1 ha ou plus sur {fr(n)} départs")
 
     # Couverture en eau : les points d'eau des SDIS ne sont dans la base que pour quelques départements.
     if territoire == "NA":
@@ -409,30 +408,25 @@ def afficher(noms_departements):
 
     # Valeur de chaque année sur le territoire, pour la courbe des tuiles ; une année sans donnée n'a pas de point.
     par_annee = feux_territoire.groupby("annee")
-    serie_echappement = par_annee["ha"].apply(lambda s: (s > 10).mean())
-    serie_eau = par_annee["km_point_eau_massif"].apply(lambda s: (s < 2).mean())
+    serie_echappement = par_annee["ha"].apply(lambda s: (s >= 1).mean())
+    serie_eau = par_annee["km_point_eau_massif"].apply(lambda s: (s < 1).mean())
     serie_habitations = par_annee["deces_ou_batiments_touches"].apply(
         lambda s: s.fillna(False).sum() if s.notna().any() else np.nan
     )
 
-    colonnes = st.columns([1.3, 1, 1, 1, 1])
+    # Le taux d'échappement est le KPI de décision (docs/kpi/kpi.md, pptx) : en tête, avec la bordure de la décision.
+    colonnes = st.columns([1.3, 1, 1, 1])
     with colonnes[0]:
-        tuile_kpi("decision", f"Surface brûlée par {jour[0]} de danger élevé", valeur_decision, detail_decision, Q3,
-                  *confiance_decision)
-    with colonnes[1]:
-        tuile_kpi("echappement", "Taux d'échappement (plus de 10 ha)", pc(grands / n, 1),
-                  f"{nombre(grands, 'feu', 'feux')} de plus de 10 ha sur {fr(n)} départs", Q1, *confiance_echappement,
+        tuile_kpi("decision", "Taux d'échappement (1 ha ou plus)", pc(grands / n, 1),
+                  f"{nombre(grands, 'feu', 'feux')} de 1 ha ou plus sur {fr(n)} départs", Q1, *confiance_echappement,
                   serie=serie_echappement)
+    with colonnes[1]:
+        tuile_kpi("surface", f"Surface brûlée par {jour[0]} de danger élevé", valeur_decision, detail_decision, Q3,
+                  *confiance_decision)
     with colonnes[2]:
-        tuile_kpi("delai", "Délai d'intervention", "—",
-                  f"Trajet estimé : {fr(trajet_median)} min en médiane" if pd.notna(trajet_median) else "", Q1,
-                  "Non mesuré",
-                  "heures de départ et d'arrivée des secours : données du SDIS, absentes de la base (la BDIFF n'a que "
-                  "l'alerte) ; seul le trajet par la route depuis la caserne la plus proche est estimé")
-    with colonnes[3]:
-        tuile_kpi("eau", "Couverture en eau des massifs", pc(eau), "des départs à moins de 2 km d'un point d'eau", Q2,
+        tuile_kpi("eau", "Couverture en eau des massifs", pc(eau), "des départs à moins de 1 km d'un point d'eau", Q2,
                   *confiance_eau, serie=serie_eau)
-    with colonnes[4]:
+    with colonnes[3]:
         tuile_kpi("habitations", "Feux touchant les habitations", valeur_habitations, detail_habitations, Q3,
                   *confiance_habitations, serie=serie_habitations)
 
@@ -441,14 +435,17 @@ def afficher(noms_departements):
         return fr(feux[colonne].sum()) if feux[colonne].notna().any() else "—"  # BDIFF : une colonne vide n'est pas un zéro
 
     distance_mediane = feux["km_point_eau_massif"].median()
+    # BDIFF : décès et bâtiments ne sont remplis que certaines années (2023 et 2024 en Gironde) ; sinon on ne les montre pas.
+    bilan = feux[["nb_deces", "nb_batiments_detruits", "nb_batiments_partiellement_detruits"]].notna().any().any()
     with st.container(border=True, key="tuile-operationnels"):
-        colonnes = st.columns(7)
-        colonnes[0].metric("Départs de feu", fr(n), help="Contexte du KPI de décision : départs de l'année civile, "
+        colonnes = st.columns(7 if bilan else 5)
+        colonnes[0].metric("Départs de feu", fr(n), help="Contexte du taux d'échappement : départs de l'année civile, "
                            f"feux sans surface exclus ({nombre(sans_surface, 'feu', 'feux')}).")
         colonnes[1].metric(
             f"Départs par {jour[0]} de danger élevé", fr(departs_eleves / jours_eleves, 1) if jours_eleves else "—",
-            help=(f"Contexte du KPI de décision : {fr(departs_eleves)} départs ÷ {nombre(jours_eleves, *jour)} de niveau 3 "
-                  "ou plus, de juin à septembre." if jours_eleves else f"Contexte du KPI de décision : {sans_niveau}."),
+            help=(f"Contexte de la surface par {jour[0]} de danger élevé : {fr(departs_eleves)} départs ÷ "
+                  f"{nombre(jours_eleves, *jour)} de niveau 3 ou plus, de juin à septembre." if jours_eleves
+                  else f"Contexte de la surface par {jour[0]} de danger élevé : {sans_niveau}."),
         )
         colonnes[2].metric("Éteints à moins de 1 ha", pc((feux["ha"] < 1).mean()),
                            help="Opérationnel du taux d'échappement : feux maîtrisés avant 1 ha.")
@@ -457,10 +454,11 @@ def afficher(noms_departements):
         colonnes[4].metric("Point d'eau de massif le plus proche",
                            f"{fr(distance_mediane, 1)} km" if pd.notna(distance_mediane) else "—",
                            help=f"Opérationnel de la couverture en eau : distance médiane. Points d'eau : {sources_eau}.")
-        colonnes[5].metric("Bâtiments détruits / endommagés",
-                           f"{somme('nb_batiments_detruits')} / {somme('nb_batiments_partiellement_detruits')}",
-                           help="Opérationnel des feux touchant les habitations (BDIFF). « — » : colonne non renseignée.")
-        colonnes[6].metric("Décès", somme("nb_deces"), help="BDIFF. « — » : colonne non renseignée.")
+        if bilan:
+            colonnes[5].metric("Bâtiments détruits / endommagés",
+                               f"{somme('nb_batiments_detruits')} / {somme('nb_batiments_partiellement_detruits')}",
+                               help="Opérationnel des feux touchant les habitations (BDIFF).")
+            colonnes[6].metric("Décès", somme("nb_deces"), help="BDIFF.")
 
     # ---- Filtre croisé : un clic sur une barre filtre les autres graphiques -------------------------
     feux = feux.assign(
@@ -632,10 +630,10 @@ def afficher(noms_departements):
     if any(selection[col] for col in ("heure_lib", "cause_lib", "intercommunalite")):
         st.caption("Les deux graphiques du seuil ne suivent que le filtre des mois : un jour n'a ni heure, ni cause, ni massif.")
 
-    # ---- Où créer des points d'eau : la liste d'actions ---------------------------------------------
+    # ---- Où renforcer : communes loin des secours (le « Où » du pptx, cible des patrouilles et de la colonne) -----
     with st.container(border=True, key="tuile-communes"):
         loin = (
-            filtres[filtres["km_point_eau_massif"] >= 2]
+            filtres[filtres["minutes_trajet"] >= 15]
             .groupby(["nom_commune", "code_departement"])
             .agg(
                 departs=("id_feu", "size"),
@@ -648,11 +646,11 @@ def afficher(noms_departements):
             .sort_values(["plus_1ha", "departs", "ha"], ascending=False)
         )
         if loin.empty:
-            st.markdown("**Aucun départ de feu à 2 km ou plus d'un point d'eau de massif.**")
+            st.markdown("**Aucun départ de feu à 15 min ou plus des secours.**")
         else:
             st.markdown(
-                f"**Où créer des points d'eau en priorité ? {nombre(len(loin), 'commune')} avec un départ de feu à 2 km "
-                "ou plus d'un point d'eau de massif, celles aux feux les plus étendus d'abord**"
+                f"**Où renforcer en priorité ? {nombre(len(loin), 'commune')} avec un départ de feu à 15 min ou plus "
+                "des secours, celles aux feux les plus étendus d'abord**"
             )
             st.dataframe(
                 loin.head(15).assign(code_departement=lambda d: d["code_departement"].map(noms_departements)),
@@ -670,7 +668,7 @@ def afficher(noms_departements):
                     "minutes": st.column_config.NumberColumn("Trajet depuis la caserne (min)", format="%.0f"),
                 },
             )
-            st.caption(f"Points d'eau : {sources_eau}. Ne pas comparer les départements entre eux sur ce point.")
+            st.caption("Trajet par la route depuis la caserne la plus proche.")
 
     if not touches.empty:
         with st.expander(f"Les {nombre(len(touches), 'feu', 'feux')} ayant touché des habitations (BDIFF)"):
@@ -695,7 +693,7 @@ def afficher(noms_departements):
                      icon=":material/fact_check:"):
         dire = [
             f"En {annee}, {nom_territoire} : {nombre(n, 'départ de feu', 'départs de feu')}, dont "
-            f"{pc((feux['ha'] < 1).mean())} restés sous 1 ha et {fr(grands)} de plus de 10 ha.",
+            f"{pc((feux['ha'] < 1).mean())} restés sous 1 ha et {fr((feux['ha'] > 10).sum())} de plus de 10 ha.",
             f"{pc(feux['date_heure_alerte'].dt.dayofweek.isin([5, 6]).mean())} des départs ont lieu le samedi ou le "
             f"dimanche, contre {pc(2 / 7)} (2 jours sur 7) s'ils étaient répartis au hasard.",
         ]
@@ -724,12 +722,12 @@ def afficher(noms_departements):
             )
         else:
             pas_dire.append(f"À partir de quel niveau déclencher : {sans_niveau}.")
-        # Le KPI de décision se lit d'une saison à l'autre : il faut au moins deux saisons solides.
+        # La surface par jour de danger élevé se lit d'une saison à l'autre : il faut au moins deux saisons solides.
         saisons = {a: kpi_decision(j) for a, j in jours_territoire.groupby("annee")}
         solides = [a for a, k in saisons.items() if k and k[1] >= JOURS_MINI]
         if len(solides) >= 2:
             dire.append(
-                f"KPI de décision des saisons d'au moins {JOURS_MINI} {jour[1]} de danger élevé : "
+                f"Surface par {jour[0]} de danger élevé des saisons d'au moins {JOURS_MINI} {jour[1]} de ce niveau : "
                 + liste(f"{a} : {fr(saisons[a][0] / saisons[a][1], 1)} ha" for a in solides) + "."
             )
         else:
@@ -739,7 +737,8 @@ def afficher(noms_departements):
                                         else "la base n'en a aucune.")
             )
         pas_dire += [
-            "Si les secours arrivent assez vite : le délai d'intervention n'est pas mesuré, seul le trajet est estimé.",
+            "Combien de minutes compte l'intervention entière : le trajet depuis la caserne est mesuré, pas l'alerte ni "
+            "le départ.",
             "Quelle part de la forêt est couverte en eau : on mesure la part des départs de feu près d'un point d'eau.",
             "Qu'une option (prévisions, points d'eau, débroussaillement) réduit les surfaces : aucun chiffre ici ne compare "
             "des feux avec et sans l'option. Un écart entre feux proches et loin d'une caserne ou d'un point d'eau est une "
@@ -750,12 +749,12 @@ def afficher(noms_departements):
         droite.markdown("**Ne permettent pas de dire**\n" + "\n".join(f"- {phrase}" for phrase in pas_dire))
         st.caption(
             f"{nom_territoire}, {annee}. Confiance : **solide**, au moins {FEUX_MINI} départs, {JOURS_MINI} jours de danger "
-            f"élevé ou {GRANDS_FEUX_MINI} feux de plus de 10 ha derrière le chiffre ; **fragile**, en dessous ; **proxy**, "
-            "une autre mesure remplace celle de la fiche ; **non mesuré**, la donnée manque. KPI de décision : niveau prévu "
-            "la veille, jours sans niveau publié exclus avec leurs feux"
+            f"élevé ou {GRANDS_FEUX_MINI} feux de 1 ha ou plus derrière le chiffre ; **fragile**, en dessous ; **proxy**, "
+            "une autre mesure remplace celle de la fiche ; **non mesuré**, la donnée manque. Surface par jour de danger "
+            "élevé : niveau prévu la veille, jours sans niveau publié exclus avec leurs feux"
             + (" ; sur la région, un jour compte une fois par département." if territoire == "NA" else ".")
             + f" {surfaces_estimees[0].upper()}{surfaces_estimees[1:]} ; {nombre(sans_surface, 'feu', 'feux')} sans "
-            "surface, exclus. Surface brûlée ≈ départs × taux d'échappement × surface moyenne d'un feu de plus de 10 ha"
+            "surface, exclus. Surface brûlée ≈ départs × taux d'échappement × surface moyenne d'un feu de 1 ha ou plus"
             + (f" : {fr(n)} × {pc(grands / n, 1)} × {fr(echappes.mean())} ha ≈ {fr(echappes.sum())} ha, sur "
                f"{fr(feux['ha'].sum())} ha brûlés dans l'année." if grands else ".")
         )
@@ -763,10 +762,11 @@ def afficher(noms_departements):
     with st.expander("Options de la décision et limites", icon=":material/info:"):
         st.markdown(
             "| Option | Branche de l'arbre | Pourquoi |\n|---|---|---|\n"
-            "| Prévisions | Délai d'intervention, puis taux d'échappement | "
+            "| Prévisions | Taux d'échappement | "
             "Savoir où et quand le risque est fort permet de placer les pompiers à l'avance et d'arriver plus vite. |\n"
-            "| Création de points d'eau | Couverture en eau des massifs, puis taux d'échappement | "
-            "De l'eau à proximité permet d'éteindre le feu avant qu'il dépasse 10 ha. |\n"
+            "| Création de points d'eau | Couverture en eau des massifs | "
+            "Aucun effet mesuré en Gironde : près d'un point d'eau, les feux ne passent pas moins souvent 1 ha "
+            "(onglet Synthèse, mesure 4). |\n"
             "| Débroussaillement | Feux touchant les habitations, grands feux de plus de 100 ha | "
             "Moins de végétation : le feu se propage moins vite et atteint moins les maisons. |"
         )
@@ -779,9 +779,9 @@ def afficher(noms_departements):
             "- **Pins** : pas de carte récente des essences. La BD Forêt V2 de l'IGN est antérieure aux feux de 2022 en "
             "Gironde ; la BD Forêt V3 n'est encore qu'un jeu de test.\n"
             f"- **Cause** : inconnue pour {pc(causes_annee.get('Inconnue', 0) / n)} des départs dans la BDIFF.\n"
-            f"- **Surfaces estimées** : {surfaces_estimees}. Un feu de 9 ou 11 ha peut changer de côté du seuil de "
-            "10 ha selon l'estimation.\n"
-            f"- **Petits effectifs** : {nombre(grands, 'feu', 'feux')} de plus de 10 ha en {annee} ; lisser sur 3 à 5 ans.\n"
+            f"- **Surfaces estimées** : {surfaces_estimees}. Un feu de 0,9 ou 1,1 ha peut changer de côté du seuil de "
+            "1 ha selon l'estimation.\n"
+            f"- **Petits effectifs** : {nombre(grands, 'feu', 'feux')} de 1 ha ou plus en {annee} ; lisser sur 3 à 5 ans.\n"
             "- **Lieu du feu** : la BDIFF ne donne que la commune. La distance au point d'eau part du centre de la surface "
             "brûlée quand on a le contour du feu (surtout les grands feux), sinon du centre de la commune ; le trajet part "
             "toujours du centre de la commune.\n"

@@ -1,4 +1,4 @@
-# **Feux de forêt en Gironde : où, quand et à quel niveau de danger un départ de feu risque-t-il de devenir géant ?**
+# Feux de forêt en Gironde : où, quand et à quel niveau de danger un départ de feu risque-t-il de devenir géant ?
 
 Projet de données sur 1 380 départs de feu en Gironde (2016-2025). Il s'adresse au directeur du SDIS 33 et à la
 préfecture, qui décident des renforts, du placement des moyens et des patrouilles. Le projet va des sources
@@ -6,10 +6,9 @@ publiques jusqu'à des recommandations chiffrées en temps et en euros.
 
 ## La problématique
 
-> **Dans les forêts de pins de Gironde, très fréquentées l'été, dans quels massifs et à quel niveau de danger un
+> Dans les forêts de pins de Gironde, très fréquentées l'été, dans quels massifs et à quel niveau de danger un
 > départ de feu risque-t-il le plus de devenir géant, et comment le SDIS 33 peut-il adapter son intervention et sa
-> prévention pour l'arrêter avant 1 hectare ?**
-
+> prévention pour l'arrêter avant 1 hectare ?
 
 ## L'équipe
 
@@ -23,42 +22,40 @@ publiques jusqu'à des recommandations chiffrées en temps et en euros.
 
 ## Ce qu'on a trouvé
 
-Les lettres viennent de la méthode des KPI : **D** = KPI de **décision**, le chiffre qu'on veut faire baisser ;
-**P** = KPI de **pilotage**, qui disent quand, où et à quelle heure agir ; **T** = **test** d'une idée, ici
-rejetée.
+Le 22 juillet 2026, le feu de Saumos a brûlé ~39 800 ha, plus que les 31 793 ha brûlés en Gironde de 2016 à 2025.
+Pourtant **78 %** des départs de feu sont éteints avant 1 ha : le taux d'échappement, notre KPI de décision, est de
+**21,6 %**. Ces feux qui passent 1 ha font 99,5 % de la surface brûlée, et trois feux de 2022 (Landiras deux fois,
+La Teste-de-Buch) en font à eux seuls 79 %.
 
-| KPI | Résultat (Gironde) | Ce qu'on en fait |
+Les feux qui passent 1 ha ont une adresse, une heure et un seuil :
+
+| | Résultat (Gironde) | Probabilité que l'écart soit dû au hasard |
 |---|---|---|
-| **D** · Taux d'échappement | **21,6 %** des feux atteignent 1 ha, et font 99,5 % de la surface brûlée | Le chiffre à faire baisser |
-| **P1** · Quand : seuil d'IFM | Au-dessus d'un IFM de **21,3** : 2,5 fois plus de départs ; ~39 jours par an qui regroupent 53 % des feux échappés | Renforcer ces jours-là |
-| **P2** · Où : distance aux secours | 25,7 % d'échappement à 15 min ou plus d'une caserne, contre 18,8 % sous 10 min ; **39 communes** | Avancer des moyens près d'elles |
-| **P3** · À quelle heure | Juin à septembre, 12 h-20 h : 45 % des départs, **52 %** des feux échappés | Patrouiller sur ce créneau |
-| **T** · Points d'eau | Pas moins d'échappement près d'un point d'eau | Ne pas en créer sur ce seul critère |
-
-**D** = KPI de **décision**
-**P** = KPI de **pilotage**
-**T** = **test** d'une idée
-
+| **Où** | 3 zones (sud du massif landais, Médoc, nord du Bassin) : 23 communes à 15 min ou plus des secours. **30 %** des feux y passent 1 ha, contre 20 % ailleurs | 0,3 % |
+| **Quand** | Juin à septembre, 12 h-20 h : **52 %** des feux qui passent 1 ha ; 25 % d'échappement, contre 19 % le reste du temps | 0,6 % |
+| **À quel danger** | IFM ≥ 21,3, environ 39 jours par an : **53 %** des feux qui passent 1 ha ; 24 % d'échappement, contre 15 % (2016-2019) | 0,5 % |
+| **Points d'eau** | Pas moins d'échappement près d'un point d'eau : 27 % à moins de 1 km, contre 21 % ailleurs | 17 % : écart non significatif |
 
 ## Ce qu'on recommande
 
-Un hectare brûlé coûte au moins **2 661 à 4 661 €** d'argent public, et les feux coûtent **8,5 à 14,8 M€ par an**
-en Gironde.
+Un hectare brûlé coûte au moins **2 661 à 4 661 €** d'argent public. Les feux coûtent **8,5 à 14,8 M€ par an** en
+Gironde, et Saumos 2026 à lui seul 106 à 186 M€.
 
-| Recommandation | Coût par an | Se rembourse dès |
+| Mesure, par priorité | Coût par an | Se rembourse dès |
 |---|---|---|
-| **R3** · Patrouilles de juin à septembre, 12 h-20 h | 34 à 41 k€ | 7 à 15 ha évités |
-| **R1** · Colonne de renfort quand l'IFM dépasse 21,3 | 177 à 272 k€ | 38 à 102 ha évités |
-| **R2** · Groupe près des 39 communes isolées, fusionné avec R1 | inclus dans R1 | — |
-| **R4** · Pas de nouveau point d'eau sur le seul critère de distance | 0 € | — |
+| **1** · Patrouilles d'été dans les 23 communes isolées, 12 h-20 h, de juin à septembre (976 h) | 34 à 41 k€ | 7 à 15 ha évités |
+| **2** · Alerte rouge : les 39 jours où l'IFM dépasse 21,3, une colonne de renfort dans les 3 zones isolées | 177 à 272 k€ | 38 à 102 ha évités |
+| **3** · Géolocaliser chaque départ et noter sa cause : indispensable pour mesurer l'effet du plan | faible | — |
+| **4** · Arrêter de créer des points d'eau sur le seul critère de distance : aucun effet mesuré | économie | — |
 
-**Ensemble : 0,21 à 0,31 M€ par an, environ 2 % du coût des feux.** Il se rembourse dès 45 à 118 ha évités par an.
+Le plan (mesures 1 + 2) coûte **0,21 à 0,31 M€ par an**, environ 2 % du coût des feux. Éviter 1 % de Saumos
+(~400 ha) en paie 3 à 9 ans.
 
-**Ouverture, après le feu** : un hectare brûlé garde jusqu'à ~5 100 € de bois s'il est récolté vite, et peut porter
-~5 600 € de certificats carbone, plus que le coût de sa replantation.
+Après le feu : un hectare brûlé garde jusqu'à ~5 100 € de bois s'il est récolté vite, et peut porter ~5 600 € de
+certificats carbone, plus que le coût de sa replantation.
 
-Chaque chiffre est relié à sa source (BDIFF, Copernicus, Cour des comptes, Sénat...) et à son calcul : rien n'est
-donné sans explication.
+Chaque chiffre renvoie à sa source (BDIFF, Copernicus, Cour des comptes, Sénat...) et à son calcul dans
+[docs/kpi/methode_calculs.md](docs/kpi/methode_calculs.md).
 
 ## Où trouver quoi
 
@@ -73,20 +70,22 @@ donné sans explication.
 | Savoir pourquoi ces outils | [docs/decisions/choix-techno.md](docs/decisions/choix-techno.md) |
 | Préparer la présentation orale | [docs/presentation/guide_presentation.md](docs/presentation/guide_presentation.md) |
 
-**Limites principales** :
-- l'IFM n'est chargé que pour 2016-2019 ;
+## Limites
+
+- l'IFM n'est chargé que pour 2016-2019 (2020-2025 en cours) ;
 - chaque feu est placé au centre de sa commune ;
 - les résultats sont des corrélations, pas des preuves de cause ;
 - la BDIFF 2024 est incomplète (chaque KPI est vérifié sans 2024) ;
-- le mégafeu de juillet 2026 n'est pas dans les données.
+- le feu de Saumos (juillet 2026, ~39 800 ha) n'est pas dans les données : la BDIFF s'arrête en 2025.
 
 ## Lancer le pipeline
 
-Prérequis : Python 3.11 à 3.13.
+Prérequis : Python 3.11 à 3.13. Toutes les commandes se lancent **depuis la racine du dépôt** (c'est là que se
+trouve `profiles.yml`), environnement activé.
 
 ```bash
 # 1. Créer l'environnement (une seule fois)
-python3 -m venv .venv              # Windows : python3 -m venv .venv 
+python3 -m venv .venv              # Windows : python -m venv .venv
 source .venv/bin/activate          # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
 
@@ -100,11 +99,10 @@ python pipeline.py --contours             # ajoute les contours Sentinel-2 et le
 python pipeline.py --annees 2022 2025     # années des contours (EFFIS, Sentinel-2) ; 2022 et 2025 par défaut
 ```
 
-Toutes les commandes se lancent **depuis la racine du dépôt** (c'est là que se trouve `profiles.yml`).
 Le pipeline s'arrête à la première étape en échec. Les scripts sont idempotents : relancer ne réécrit que ce qui a
 changé chez le producteur, et le chargement remplace les tables `raw` en une transaction. Les contours partent des
-feux de la base puis y reviennent (ils placent les feux au centre de la surface brûlée) : quand ils sont calculés,
-le pipeline recharge la base une seconde fois.
+feux de la base puis y reviennent (ils placent les feux au centre de la surface brûlée) : quand ils sont téléchargés
+(EFFIS) ou calculés (Sentinel-2), le pipeline recharge la base une seconde fois.
 
 ### Contrôles
 
@@ -113,17 +111,13 @@ le pipeline recharge la base une seconde fois.
   unitaire du rattachement des feux aux communes (`models/intermediate/_intermediate.yml`).
 - `dbt source freshness` : avertit si la base n'a pas été rechargée depuis plus de 7 jours.
 - `snapshots.snap_bdiff_incendies` garde l'historique des corrections de la BDIFF (une version par changement d'un
-  feu), à partir du premier `dbt build`. Il vit dans la base : la supprimer le perd.
+  feu), à partir du premier `dbt build`. Il est stocké dans la base : supprimer la base efface cet historique.
 
 ### Le détail des étapes
 
 `pipeline.py` lance ces scripts dans cet ordre. On peut aussi les lancer un par un. Les scripts de `extract/` déposent
 les sources telles quelles dans `data/raw/`, puis `charger_raw.py` les copie dans le schéma `raw` de la base (une
 table par source, tout en texte, avec `_loaded_at`), d'où partent les modèles dbt :
-
-`extract_ifm.py` n'est pas lancé par `pipeline.py` : il demande un compte Copernicus (clé dans `~/.cdsapirc`).
-`python extract/telecharger_sources.py` télécharge toutes les sources, IFM compris, sans charger la base
-(`--liste` pour les voir, `--sources calendrier,sdis` pour n'en lancer que certaines).
 
 ```bash
 # 1. Sources indépendantes (dans n'importe quel ordre)
@@ -138,7 +132,7 @@ python extract/extract_calendrier.py          # vacances scolaires et jours fér
 python extract/extract_sdis_interventions.py  # interventions des SDIS (contrôle de volume)
 python extract/extract_boisement.py           # taux de boisement communal (IGN), pour les massifs
 python extract/extract_zones_exposees.py      # zones exposées au feu de forêt (ARDFCI, PIGMA)
-python extract/extract_ifm.py                 # IFM journalier Copernicus (compte EWDS, clé dans ~/.cdsapirc)
+python extract/extract_ifm.py                 # IFM journalier Copernicus : pas lancé par pipeline.py (voir plus bas)
 
 # 2. Calcul qui a besoin des communes (geo) et des casernes (OSM) : ~5 min, seulement si elles ont changé
 python extract/calculer_temps_trajet.py
@@ -156,6 +150,10 @@ python extract/extract_images_apres.py               # image Sentinel-2 après c
 python extract/charger_raw.py
 dbt build
 ```
+
+`extract_ifm.py` n'est pas lancé par `pipeline.py` : il demande un compte Copernicus EWDS (clé dans `~/.cdsapirc`).
+`python extract/telecharger_sources.py` télécharge toutes les sources, IFM compris, sans charger la base
+(`--liste` pour les voir, `--sources calendrier,sdis` pour n'en lancer que certaines).
 
 ### Relancer l'analyse
 
@@ -177,9 +175,10 @@ relancer l'app pour les relire.
 
 ## Organisation
 
-| Dossier | Contenu |
+| Fichier ou dossier | Contenu |
 |---|---|
 | `pipeline.py` | Lance tout le pipeline dans l'ordre (extraction, chargement, `dbt build`, contours) |
+| `profiles.yml` | Connexion dbt à la base DuckDB (aucun secret) |
 | `extract/` | Scripts Python qui téléchargent les sources vers `data/raw/`, et `charger_raw.py` qui les charge dans la base |
 | `data/raw/` | Fichiers sources tels quels (**non versionnés**) |
 | `data/warehouse/` | Base DuckDB `feux.duckdb` : schémas `raw`, `staging`, `intermediate`, `marts`, `snapshots` (**non versionnée**) |
@@ -189,15 +188,22 @@ relancer l'app pour les relire.
 | `main/` | App Streamlit : carte (`app.py`), tableau de bord (`tableau_de_bord.py`), lecture des marts (`donnees.py`) |
 | `seeds/` | Petits référentiels saisis à la main (CSV versionnés) |
 | `snapshots/` | Historique (SCD2) des feux de la BDIFF |
+| `tests/` | Tests dbt : cohérence de chaque couche (`staging/`, `intermediate/`, `marts/`) et règles qualité (`qualite/`) |
+| `macros/` | Macros dbt |
 | `notebooks/` | Analyse des KPI et des recommandations (`analyse_kpi.ipynb`) |
 | `docs/` | KPI et calculs (`kpi/`), modèle de données (`modele/`), présentation (`presentation/`), fiches sources, décisions |
 
-**Règle :** aucune donnée ni fichier `.duckdb` n'est poussé sur GitHub.
+Aucune donnée ni fichier `.duckdb` n'est poussé sur GitHub.
 
 ## Historique des branches
 
 Chaque fonctionnalité a été développée sur sa propre branche, puis fusionnée dans `dev` par une pull request (PR).
-**Une fois la PR fusionnée, sa branche est supprimée** pour garder un dépôt lisible. Rien n'est perdu : les commits
+Une fois la PR fusionnée, sa branche est supprimée pour garder un dépôt lisible. Rien n'est perdu : les commits
 sont dans `dev`, et GitHub garde chaque PR avec tout son contenu.
+
+## Licence
+
+Le code est sous licence MIT ([LICENSE](LICENSE)). Les données gardent la licence de leur producteur :
+voir [SOURCES.md](SOURCES.md).
 
 

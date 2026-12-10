@@ -329,3 +329,31 @@ Le détail et les pistes sont dans [ouverture_apres_feu.md](ouverture_apres_feu.
 | Perte possible en 2026 | 200 M€ × 15 à 40 % = **30 à 80 M€** | Hypothèse |
 | Replantation 2026 | 39 800 ha × 2 000 à 4 000 € = **80 à 160 M€** | Calcul sur [C2] et [C8] |
 | Carbone 2026, si 13 % comme en 2022 | 5 200 ha × 5 600 € = **29 M€** | Hypothèse |
+
+## 11. Chiffres de la présentation (pptx du 10 décembre 2026, 3 diapos)
+
+L'onglet « Synthèse » de l'app (`main/synthese.py`) les recalcule à chaque ouverture sur `marts.fct_feux`, Gironde
+2016-2025. Ceux qui dépendent de l'IFM viennent du tableau P1 par feu (section 3, 2016-2019).
+
+| Chiffre | Calcul |
+|---|---|
+| 78 % des départs éteints avant 1 ha | 1 − 298 ÷ 1 380 : complément du taux d'échappement D |
+| 3 feux font 79 % de la surface brûlée | Les 3 plus gros feux, tous de 2022 (Landiras 12 552 ha et 6 743 ha, La Teste-de-Buch 5 709 ha) ÷ 31 793 ha |
+| Saumos : plus que les dix années précédentes réunies | 39 800 ha [C8] contre 31 793 ha brûlés de 2016 à 2025 |
+| 106 à 186 M€ pour Saumos | 39 800 ha × 2 661 à 4 661 €/ha, soit plus de dix fois les 8,5 à 14,8 M€ par an |
+| 3 zones, 23 communes | Communes dont le centre est à 15 min ou plus d'une caserne (`minutes_trajet ≥ 15`) et qui sont dans 7 intercommunalités : sud du massif landais (CC du Sud Gironde, CC du Bazadais, CC Convergence Garonne, CC du Val de l'Eyre), Médoc (CC Médoc Atlantique, CC Médoc Cœur de Presqu'île), nord du Bassin (COBAN). Ce sont 23 des 39 communes de P2, regroupées après coup |
+| 30 % contre 20 % | Taux d'échappement dans les zones contre le reste de la Gironde. Les zones font 13 % des départs et 65 % de la surface brûlée (42 % sans 2022) |
+| 25 % contre 19 % | Créneau de P3 contre le reste du temps (25,0 % et 18,8 %) |
+| 24 % contre 15 % | IFM à l'endroit du feu ≥ 21,3 : 65 feux échappés sur 269 (élevé et très élevé) ; sous 21,3 : 61 sur 395 |
+| 27 % contre 21 % | Feux à moins de 1 km d'un point d'eau de forêt (108 feux, 26,9 %) contre 1 km ou plus (1 272 feux, 21,1 %) |
+| Mesure 3 : géolocaliser et noter la cause, « indispensable pour mesurer l'effet du plan » | La BDIFF localise chaque feu à la commune : 1 370 feux sur 1 380 restent au centre de leur commune (les 10 autres sont placés sur leur contour EFFIS) et la cause est vide pour 62 % des feux. Sans point de départ ni cause, on ne peut pas comparer les feux des zones patrouillées avant et après le plan |
+| Éviter 1 % de Saumos paie 3 à 9 ans de plan | 398 ha × 2 661 à 4 661 € = 1,1 à 1,9 M€, ÷ 0,21 à 0,31 M€ par an |
+
+**Probabilité qu'un écart soit dû au hasard** : test du khi² sur le tableau 2 × 2 (dans le groupe ou non × feu de
+1 ha ou plus ou non), sans correction, 1 degré de liberté : p = erfc(√(khi² ÷ 2)).
+
+- zones 0,3 % ; créneau 0,6 % ; IFM 0,5 %. La diapo 2 les résume en « moins de 1 % de probabilité d'être dus au
+  hasard » ;
+- points d'eau 17 % : l'écart n'est pas significatif (seuil usuel de 5 %). On ne conclut pas que les points d'eau
+  augmentent le risque, seulement qu'ils ne le baissent pas ;
+- distance seule (P2) : 2,5 % en comparant 15 min ou plus à moins de 10 min, mais 8,2 % contre tous les autres feux.
