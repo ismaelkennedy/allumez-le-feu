@@ -1,0 +1,200 @@
+version: 2
+
+# Couche raw : les fichiers déposés tels quels dans data/raw/ par les scripts extract/*.py,
+# copiés dans le schéma raw de la base par extract/charger_raw.py (une table par source, tout en texte,
+# plus _loaded_at). Les options de lecture des fichiers sont dans charger_raw.py.
+
+sources:
+  - name: meteo_des_forets
+    description: >
+      Archives de la Météo des forêts (Météo-France, data.gouv.fr, Licence Ouverte 2.0).
+      Un bulletin par jour et par département de métropole, publié l'après-midi,
+      avec le niveau de danger prévu pour le lendemain (niveau_j1) et le surlendemain (niveau_j2).
+      Extraction : extract/extract_meteo_des_forets.py
+    schema: raw
+    # `dbt source freshness` : alerte si la base n'a pas été rechargée (python pipeline.py) depuis une semaine.
+    # Défini ici une fois (&fraicheur), repris par les autres sources (*fraicheur).
+    config: &fraicheur
+      loaded_at_field: _loaded_at
+      freshness:
+        warn_after: {count: 7, period: day}
+    tables:
+      - name: bulletins
+        identifier: meteo_des_forets_bulletins
+        description: >
+          Un fichier par saison (mdf_AAAA.csv.gz), lus ensemble. Le format change selon l'année
+          (séparateur, nom de la colonne du nom de département) : union_by_name aligne les colonnes,
+          tout est lu en texte et typé dans stg_meteo_des_forets.
+
+  - name: bdiff
+    description: >
+      BDIFF, base de données sur les incendies de forêt en France (bdiff.agriculture.gouv.fr,
+      Licence Ouverte 2.0). Un feu de forêt par ligne, France entière.
+      Extraction : extract/extract_bdiff.py (procédure : docs/procedures/bdiff.md)
+    schema: raw
+    config: *fraicheur
+    tables:
+      - name: incendies
+        identifier: bdiff_incendies
+        description: >
+          Export CSV du portail. Avant les titres, 2 ou 3 lignes d'informations selon l'export,
+          et les fins de ligne mélangent LF et CRLF. On lit donc toutes les lignes avec des
+          colonnes nommées c01 à c24 (ordre de l'export), et stg_bdiff_incendies ne garde que
+          les lignes qui commencent par une année.
+
+  - name: cog
+    description: >
+      Code officiel géographique de l'INSEE (data.gouv.fr, Licence Ouverte), millésime choisi
+      par la variable dbt `millesime_cog` (dbt_project.yml).
+      Extraction : extract/extract_communes.py
+    schema: raw
+    config: *fraicheur
+    tables:
+      - name: communes
+        identifier: cog_communes
+        description: Communes, communes déléguées et associées, arrondissements municipaux au 1er janvier du millésime.
+      - name: communes_depuis_1943
+        identifier: cog_communes_depuis_1943
+        description: Chaque commune avec ses périodes de validité (nom, existence) depuis 1943.
+      - name: mouvements
+        identifier: cog_mouvements
+        description: Événements sur les communes (fusions, changements de nom, de code...) depuis 1943.
+      - name: departements
+        identifier: cog_departements
+      - name: regions
+        identifier: cog_regions
+
+  - name: meteo_quotidienne
+    description: >
+      Données climatologiques de base quotidiennes (Météo-France, data.gouv.fr, Licence Ouverte 2.0),
+      stations des 12 départements de Nouvelle-Aquitaine. Une ligne par station et par jour, depuis 2016
+      (les fichiers remontent à 1950 : charger_raw.py ne charge que les années utilisées).
+      Fichiers par département et par période (ex. previous-1950-2024, latest-2025-2026) : les périodes
+      ne se chevauchent pas. Extraction : extract/extract_meteo_quotidienne.py
+    schema: raw
+    config: *fraicheur
+    tables:
+      - name: temperatures
+        identifier: meteo_quotidienne_temperatures
+        description: Fichiers RR-T-Vent (pluie, température, vent). On en tire TX, la température maximale, et le vent max.
+      - name: autres_parametres
+        identifier: meteo_quotidienne_autres_parametres
+        description: Fichiers autres-parametres (humidité, ensoleillement...). On en tire UN, l'humidité relative minimale.
+
+  - name: osm
+    description: >
+      Casernes de pompiers et points d'eau incendie de Nouvelle-Aquitaine, OpenStreetMap via Overpass
+      (licence ODbL, « © contributeurs OpenStreetMap »). Saisis par des bénévoles : peut être incomplet.
+      Extraction : extract/extract_osm.py
+    schema: raw
+    config: *fraicheur
+    tables:
+      - name: secours
+        identifier: osm_secours
+        description: >
+          Réponse JSON d'Overpass déposée telle quelle (un seul document). Lue en texte :
+          les balises (tags) varient d'un objet à l'autre, stg_osm_secours extrait celles qui servent.
+
+  - name: pei
+    description: >
+      Points d'eau incendie publiés par les SDIS de Charente, Dordogne, Pyrénées-Atlantiques et Vienne sur PIGMA (service WFS,
+      sans compte ; publiés en accès libre, licence à vérifier). Les autres SDIS de la région ne publient
+      pas les leurs. Extraction : extract/extract_pei.py
+    schema: raw
+    config: *fraicheur
+    tables:
+      - name: sdis
+        identifier: pei_sdis
+        description: >
+          Une couche GeoJSON par SDIS (pei_<département>.geojson), déposée telle quelle. Lue en texte :
+          les propriétés diffèrent d'un SDIS à l'autre, stg_pei_sdis en tire le type et la position.
+
+  - name: geo
+    description: >
+      API Découpage administratif (geo.api.gouv.fr) : centre et intercommunalité (EPCI) de chaque
+      commune de France, d'après le COG en vigueur. Extraction : extract/extract_geo_communes.py
+    schema: raw
+    config: *fraicheur
+    tables:
+      - name: communes
+        identifier: geo_communes
+
+  - name: osrm
+    description: >
+      Temps de trajet par la route entre le centre de chaque commune de Nouvelle-Aquitaine et la caserne
+      la plus proche, calculé avec le serveur de démonstration OSRM (données OSM, ODbL).
+      Calcul : extract/calculer_temps_trajet.py
+    schema: raw
+    config: *fraicheur
+    tables:
+      - name: temps_trajet
+        identifier: osrm_temps_trajet
+
+  - name: contours
+    description: >
+      Contours des feux de Nouvelle-Aquitaine rattachés aux feux de la BDIFF (par id_feu). Calculés à partir des
+      feux de la base, donc après un premier dbt build : tables vides tant qu'ils n'existent pas.
+    schema: raw
+    tables:
+      - name: sentinel
+        identifier: contours_sentinel
+        description: >
+          Nos contours tracés sur Sentinel-2 (extract/calculer_contours_feux.py), avec un indicateur « fiable ».
+          Copernicus Sentinel, mention obligatoire.
+      - name: effis
+        identifier: contours_effis
+        description: Contours EFFIS rattachés aux feux (extract/extract_effis.py). © Union européenne, CC BY 4.0.
+
+  - name: journal
+    description: >
+      Journal des téléchargements (data/raw/_journal_chargement.csv, écrit par extract/commun.py) : date, fichier,
+      URL, statut (nouveau, modifié, inchangé), taille, nombre de lignes et empreinte SHA-256 de chaque dépôt.
+    schema: raw
+    config: *fraicheur
+    tables:
+      - name: chargements
+        identifier: journal_chargement
+
+  - name: calendrier
+    description: >
+      Vacances scolaires et jours fériés. Extraction : extract/extract_calendrier.py
+    schema: raw
+    config: *fraicheur
+    tables:
+      - name: vacances
+        identifier: calendrier_vacances
+        description: >
+          Jeu « Vacances scolaires par zones » (data.gouv.fr) : un jour par ligne de 1990 à 2028, vacances
+          oui/non pour les zones A, B et C. Choisi parce que le calendrier de l'Éducation nationale ne couvre
+          la métropole qu'à partir de 2017-2018.
+      - name: jours_feries
+        identifier: calendrier_jours_feries
+        description: >
+          API calendrier.api.gouv.fr (Etalab, Licence Ouverte), métropole : un objet JSON
+          { date : nom du jour férié }, de 2006 à 5 ans après l'année en cours. Gardé en texte.
+
+  - name: sdis
+    description: >
+      Interventions réalisées par les services d'incendie et de secours (ministère de l'Intérieur, DGSCGC,
+      data.gouv.fr, Licence Ouverte). Un fichier par année, une ligne par SDIS. Extraction :
+      extract/extract_sdis_interventions.py
+    schema: raw
+    config: *fraicheur
+    tables:
+      - name: interventions
+        identifier: sdis_interventions
+        description: >
+          Encodage Windows-1252, séparateur « ; ». Les nombres ont un séparateur des milliers variable
+          (espace en 2016, « ? » en 2024) : tout est en texte et nettoyé dans stg_sdis_interventions.
+
+  - name: copernicus
+    description: >
+      IFM journalier (Fire Weather Index) du Copernicus Emergency Management Service (ECMWF), jeu
+      cems-fire-historical-v1 (réanalyse ERA5), grille de 0,25° sur la Nouvelle-Aquitaine. Compte EWDS gratuit.
+      Extraction : extract/extract_ifm.py (un fichier par année, converti du NetCDF en CSV).
+    schema: raw
+    config: *fraicheur
+    tables:
+      - name: ifm
+        identifier: ifm_copernicus
+        description: Une ligne par case de la grille et par jour (date, lat, lon, ifm). Vide tant que l'IFM n'est pas téléchargé.

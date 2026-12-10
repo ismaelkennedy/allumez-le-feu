@@ -1,0 +1,135 @@
+/* Style façon Power BI : des tuiles posées sur le fond gris de la page (thème clair, voir config.toml).
+   Pas de balise HTML dans ce fichier : st.html supprimerait tout le style. */
+
+/* Streamlit pose color-scheme: light ou dark sur .stApp, selon le thème affiché (système ou choisi dans le
+   menu ⋮) : light-dark() suit donc toujours le bon thème, même quand on bascule sans recharger. */
+
+/* Une tuile = un conteneur à clé « tuile-… » (st.container(key=...)). */
+.stApp [class*="st-key-tuile-"] {
+  background: light-dark(#ffffff, #22201d);
+  box-shadow: 0 1px 2px light-dark(rgba(29, 51, 40, 0.12), transparent);
+  border-color: transparent;
+  border-radius: 6px;
+}
+
+/* Étiquettes de valeurs des graphiques (fill: currentColor, tableau_de_bord.barres) : la couleur du texte du thème,
+   pas le gris pâle que Streamlit donne aux graphiques (3,7 pour 1 sur blanc). */
+.stApp [data-testid="stVegaLiteChart"] svg {
+  color: light-dark(#31333f, #edebe8);
+}
+
+/* Le KPI de décision (taux d'échappement), en tête, se distingue des autres tuiles. */
+.stApp .st-key-tuile-kpi-decision {
+  border-top: 4px solid light-dark(#2f6b4c, #7fbf98);
+}
+
+/* Chiffres de même largeur : les indicateurs se comparent d'un coup d'œil. */
+.stApp [data-testid="stMetricValue"] {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* Les indicateurs opérationnels, plus petits : les 5 KPI restent ce qu'on lit en premier. */
+.stApp .st-key-tuile-operationnels [data-testid="stMetricValue"] {
+  font-size: 1.5rem;
+}
+
+/* Nom du KPI en entier, sur deux lignes s'il le faut, plutôt que coupé par « … ». */
+.stApp [data-testid="stMetricLabel"] p {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* ---- Onglet Synthèse : le style du pptx (3 diapos), limité à son conteneur (synthese.py). --------------------------
+   Mêmes couleurs dans les deux thèmes, comme les diapos. Diapo 1 sur fond sombre, diapos 2 et 3 sur fond crème. Un
+   seul accent par diapo ; sur fond clair, le petit texte prend un accent plus foncé (#a8441a, 5,5 pour 1) car l'orange
+   du pptx (#c4501c, 4,3 pour 1) ne suffit qu'aux grands chiffres. */
+.stApp .st-key-synthese {
+  background: #f7f5ef;
+  color: #16261d;
+  padding: 2rem 2.5rem;
+  border-radius: 8px;
+  font-family: Inter, 'Segoe UI', sans-serif;
+}
+.st-key-synthese .syn-diapo { margin-bottom: 3rem; }
+.st-key-synthese p, .st-key-synthese h2 { margin: 0; color: inherit; }
+.st-key-synthese .syn-surtitre {
+  color: #a8441a;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  margin-bottom: 0.5rem;
+}
+.st-key-synthese .syn-titre, .st-key-synthese .syn-chiffre {
+  font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+  font-weight: 700;
+}
+.st-key-synthese .syn-titre { font-size: 2rem; line-height: 1.1; padding: 0; margin-bottom: 1.5rem; }
+.st-key-synthese .syn-sous-titre { font-size: 1.25rem; margin: -1rem 0 1.5rem; }
+.st-key-synthese .syn-cartes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+.st-key-synthese .syn-cartes-d { grid-template-columns: 1.4fr 1fr 1fr; }
+.st-key-synthese .syn-cartes-2 { grid-template-columns: 1fr 1fr; margin-top: 1.25rem; }
+.st-key-synthese .syn-carte { background: #efebe0; border-radius: 8px; padding: 1.25rem 1.5rem; }
+.st-key-synthese .syn-etiquette {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #4b5a50;
+  margin-bottom: 0.4rem;
+}
+.st-key-synthese .syn-chiffre { font-size: 2.6rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+/* Le KPI principal (78 % éteints avant 1 ha) : le plus grand chiffre de l'onglet, en accent. */
+.st-key-synthese .syn-principal .syn-chiffre { font-size: 4.5rem; }
+.st-key-synthese .syn-legende { color: #4b5a50; font-size: 0.95rem; line-height: 1.4; margin-top: 0.5rem; }
+.st-key-synthese .syn-source { color: #4b5a50; font-size: 0.8rem; margin-top: 1.25rem; }
+.st-key-synthese .syn-surprise { background: #f6e3d8; border-radius: 8px; padding: 1rem 1.5rem; margin-top: 1.25rem; }
+.st-key-synthese .syn-surprise .syn-etiquette { color: #a8441a; }
+.st-key-synthese .syn-table { width: 100%; border-collapse: collapse; border: 1px solid #e0dfd9; font-size: 0.9rem; }
+.st-key-synthese .syn-table th {
+  background: #eceae4;
+  color: #4b5a50;
+  text-align: left;
+  border-bottom: 1px solid #d6d5cf;
+}
+.st-key-synthese .syn-table th, .st-key-synthese .syn-table td {
+  padding: 0.6rem 0.75rem;
+  border-left: none;
+  border-right: none;
+  vertical-align: top;
+}
+.st-key-synthese .syn-table td { border-bottom: 1px solid #e0dfd9; color: #16261d; }
+/* Comme la diapo 3 : mesures 1 et 2 en gras, impact vert (petit coût) ou orange (gros coût), sinon gris. */
+.st-key-synthese .syn-table tr.syn-fort td { font-weight: 700; }
+.st-key-synthese .syn-table td:nth-child(n + 3) { white-space: nowrap; }
+.st-key-synthese .syn-table .syn-impact { color: #4b5a50; }
+.st-key-synthese .syn-table .syn-petit { color: #2e6b47; }
+.st-key-synthese .syn-table .syn-gros { color: #a8441a; }
+.st-key-synthese .syn-legende b { color: #16261d; }
+/* Le nom du KPI (fiches de docs/kpi/kpi.md) au-dessus de chaque carte, comme sur les diapos. */
+.st-key-synthese .syn-kpi {
+  color: #a8441a;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 0.3rem;
+}
+.st-key-synthese .syn-sombre .syn-legende .syn-kpi-nom { display: block; margin-top: 0.6rem; color: #f08a5d; }
+/* Diapo 2 : les trois grands chiffres en accent ; diapo 3 : « Le calcul » sur fond sombre, étiquettes en accent. */
+.st-key-synthese .syn-accent .syn-carte .syn-chiffre { color: #c4501c; }
+.st-key-synthese .syn-cartes-2 .syn-etiquette { color: #a8441a; }
+.st-key-synthese .syn-calcul { background: #16261d; }
+.st-key-synthese .syn-calcul .syn-etiquette { color: #f08a5d; }
+.st-key-synthese .syn-calcul .syn-legende { color: #c9d6cc; }
+.st-key-synthese .syn-calcul .syn-legende b { color: #f7f5ef; }
+/* Diapo 1 : fond sombre, cartes vert foncé, accent orange clair. */
+.st-key-synthese .syn-sombre { background: #16261d; color: #c9d6cc; border-radius: 8px; padding: 2rem 2.5rem; }
+.st-key-synthese .syn-sombre .syn-titre { color: #f7f5ef; }
+.st-key-synthese .syn-sombre .syn-surtitre, .st-key-synthese .syn-sombre .syn-principal .syn-chiffre { color: #f08a5d; }
+.st-key-synthese .syn-sombre .syn-carte { background: #22392b; }
+.st-key-synthese .syn-sombre .syn-chiffre { color: #f7f5ef; }
+.st-key-synthese .syn-sombre .syn-legende, .st-key-synthese .syn-sombre .syn-question { color: #c9d6cc; }
+.st-key-synthese .syn-sombre .syn-question { font-size: 1.05rem; line-height: 1.4; margin-top: 1.5rem; }
+.st-key-synthese .syn-sombre .syn-source { color: #a9bbae; }

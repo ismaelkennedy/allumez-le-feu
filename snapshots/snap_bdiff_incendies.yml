@@ -1,0 +1,30 @@
+snapshots:
+  - name: snap_bdiff_incendies
+    relation: ref('stg_bdiff_incendies')
+    description: >
+      Historique des feux de la BDIFF (SCD2) : la BDIFF corrige des feux passés (surface, cause, commune) et le
+      schéma raw ne garde que le dernier chargement. À chaque dbt build, une nouvelle version d'un feu est
+      enregistrée si une colonne suivie a changé (dbt_valid_from, dbt_valid_to), et un feu retiré de la BDIFF est
+      clôturé. L'historique commence au premier build et vit dans la base : la supprimer le perd.
+      Le nom du fichier source n'est pas suivi : il change à chaque export annuel sans que le feu change.
+    config:
+      unique_key: id_feu
+      strategy: check
+      hard_deletes: invalidate
+      check_cols:
+        - code_commune_declare
+        - date_heure_alerte
+        - surface_parcourue_ha
+        - surface_foret_ha
+        - surface_maquis_garrigues_ha
+        - surface_autres_naturelles_ha
+        - surface_agricole_ha
+        - surface_autres_ha
+        - precision_surfaces
+        - code_type_peuplement
+        - cause
+        - deces_ou_batiments_touches
+        - nb_deces
+        - nb_batiments_detruits
+        - nb_batiments_partiellement_detruits
+        - donnees_partielles

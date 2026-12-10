@@ -1,0 +1,258 @@
+version: 2
+
+# Couche intermediate : les sources reliées entre elles.
+# Règle : aucun feu n'est perdu entre les couches (tests/intermediate/).
+
+models:
+
+  - name: int_feux_rattachement_communes
+    description: >
+      Correspondance entre le code commune déclaré dans la BDIFF (valable à la date du feu) et la
+      commune actuelle du COG, en suivant les fusions et changements de code postérieurs au feu.
+      Grain : un couple (code commune déclaré, date du feu).
+    columns:
+      - name: code_commune_declare
+        data_tests:
+          - not_null
+      - name: date_alerte
+        data_tests:
+          - not_null
+      - name: code_commune
+        description: Code de la commune actuelle. Vide si le rattachement est impossible ou ambigu.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_cog_communes')
+                field: code_commune
+      - name: nb_etapes
+        description: Nombre d'événements du COG suivis (0 = le code est toujours valable).
+      - name: code_perime
+        description: Vrai si la BDIFF utilise un code qui n'existait déjà plus à la date du feu.
+      - name: statut_rattachement
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - 'code actuel'
+                  - 'rattaché via les mouvements du COG'
+                  - 'code périmé à la date du feu, rattaché'
+                  - 'commune introuvable'
+                  - 'commune scindée : rattachement ambigu'
+
+  - name: int_feux_communes
+    description: >
+      Feux rattachés à leur commune, leur département et leur région actuels (COG).
+      Grain : un feu. Base des faits feux du schéma en étoile.
+    columns:
+      - name: id_feu
+        data_tests:
+          - unique
+          - not_null
+      - name: code_commune
+        description: Commune actuelle du feu (COG du millésime choisi).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_cog_communes')
+                field: code_commune
+      - name: code_departement
+        description: Département actuel de la commune.
+        data_tests:
+          - not_null
+      - name: code_region
+        description: Région actuelle de la commune.
+        data_tests:
+          - not_null
+      - name: code_departement_declare
+        description: Département noté dans la BDIFF (sert à la jointure avec la Météo des forêts).
+      - name: statut_rattachement
+        description: Comment la commune a été trouvée (voir int_feux_rattachement_communes).
+
+  - name: int_feux_rejets
+    description: >
+      Feux écartés avec le motif du rejet. Grain : un feu rejeté.
+      Vide pour la BDIFF 2016-2025 avec le COG 2026.
+    columns:
+      - name: id_feu
+        data_tests:
+          - unique
+          - not_null
+      - name: motif_rejet
+        data_tests:
+          - not_null
+
+  - name: int_feux_niveau_danger
+    description: >
+      Chaque feu avec le niveau de danger Météo des forêts de son département le jour de l'alerte.
+      Grain : un feu (niveau vide si aucun bulletin ne couvrait ce jour).
+    columns:
+      - name: id_feu
+        data_tests:
+          - unique
+          - not_null
+      - name: niveau_danger
+        description: Niveau de danger du jour du feu (1 à 4), vide si non couvert.
+      - name: couverture_indice
+        description: >
+          Pourquoi le niveau est présent ou absent. La valeur « département absent du bulletin »
+          n'est pas autorisée : un jour couvert doit l'être pour tous les départements de métropole.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - 'couvert'
+                  - 'outre-mer : hors indice'
+                  - 'jour sans bulletin (hors saison ou avant juin 2024)'
+
+  - name: int_meteo_departement_jour
+    description: >
+      Température maximale et humidité minimale moyennes d'un panel fixe de stations Météo-France (celles qui
+      ont mesuré au moins 90 % des jours), par département de Nouvelle-Aquitaine et par jour.
+      Grain : un département x un jour.
+    columns:
+      - name: code_departement
+        data_tests:
+          - not_null
+      - name: date_jour
+        data_tests:
+          - not_null
+      - name: temperature_max
+        description: Moyenne des TX des stations du panel température du département (°C).
+      - name: humidite_min
+        description: Moyenne des UN des stations du panel humidité du département (%).
+      - name: nb_stations_temperature
+        description: Nombre de stations du panel dans la moyenne de température ce jour-là.
+      - name: nb_stations_humidite
+        description: Nombre de stations du panel dans la moyenne d'humidité ce jour-là.
+
+  - name: int_feux_position
+    description: >
+      Position de chaque feu : centre de la surface brûlée quand on a son contour (stg_contours_feux),
+      sinon centre de sa commune actuelle. Grain : un feu (France entière).
+    columns:
+      - name: id_feu
+        data_tests:
+          - unique
+          - not_null
+      - name: lat
+        data_tests:
+          - not_null
+      - name: lon
+        data_tests:
+          - not_null
+      - name: source_position
+        description: contour Sentinel-2, contour EFFIS ou centre de la commune.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['contour Sentinel-2', 'contour EFFIS', 'centre de la commune']
+
+  - name: int_feux_distance_point_eau
+    description: >
+      Distance de chaque feu de Nouvelle-Aquitaine, depuis sa position (int_feux_position), au point d'eau
+      le plus proche (OpenStreetMap et SDIS 16, 24, 64, 86), avec et sans les poteaux incendie, dans un rayon
+      de 30 km. Grain : un feu de Nouvelle-Aquitaine.
+    columns:
+      - name: id_feu
+        data_tests:
+          - unique
+          - not_null
+      - name: km_point_eau
+        description: Distance au point d'eau le plus proche, poteaux incendie compris (km).
+        data_tests:
+          - not_null
+      - name: km_point_eau_massif
+        description: >
+          Distance au point d'eau le plus proche hors poteaux incendie (citerne, réserve, aspiration), en km.
+          Vide s'il n'y en a aucun à 30 km.
+
+  - name: int_calendrier_jours
+    description: >
+      Pour chaque jour : jour de la semaine, week-end, vacances scolaires de la zone A et jour férié de
+      métropole. Grain : un jour, de 1990 à 2028. Sert à fct_jours_departement et fct_feux.
+    columns:
+      - name: date_jour
+        data_tests:
+          - unique
+          - not_null
+      - name: jour_semaine
+        description: 1 = lundi ... 7 = dimanche.
+        data_tests:
+          - not_null
+      - name: est_ferie
+        description: >
+          Vrai si le jour est férié en métropole. Vide hors de la période du fichier des jours fériés
+          (avant 2006) : inconnu, pas « non ».
+
+
+  - name: int_ifm_cases
+    description: >
+      Case de la grille IFM Copernicus (0,25°) la plus proche de chaque feu (sa position) et de chaque commune
+      (son centre) de Nouvelle-Aquitaine. Grain : un point.
+    columns:
+      - name: lat_case
+        data_tests:
+          - not_null
+      - name: lon_case
+        data_tests:
+          - not_null
+
+  - name: int_ifm_departement_jour
+    description: >
+      IFM moyen et maximal des cases de la grille les plus proches des communes du département.
+      Grain : un département de Nouvelle-Aquitaine x un jour (années de l'IFM téléchargées).
+    columns:
+      - name: ifm
+        data_tests:
+          - not_null
+
+unit_tests:
+  - name: rattachement_communes_cas_connus
+    description: >
+      Les six cas du rattachement d'un code commune déclaré à la commune actuelle, sur des communes fictives :
+      code actuel, fusion après le feu, code déjà périmé à la date du feu, chaîne de deux fusions,
+      commune scindée (ambigu, donc rejeté) et code inconnu du COG.
+    model: int_feux_rattachement_communes
+    given:
+      - input: ref('stg_bdiff_incendies')
+        rows:
+          - {code_commune_declare: '01001', date_alerte: '2020-07-01'}  # commune actuelle
+          - {code_commune_declare: '01002', date_alerte: '2017-08-01'}  # fusionnée dans 01003 en 2019
+          - {code_commune_declare: '01002', date_alerte: '2021-08-01'}  # déclarée après sa fusion
+          - {code_commune_declare: '01004', date_alerte: '2017-08-01'}  # scindée en 01005 et 01006 en 2018
+          - {code_commune_declare: '09999', date_alerte: '2020-07-01'}  # inconnue du COG
+          - {code_commune_declare: '01007', date_alerte: '2016-06-01'}  # 01007 -> 01008 (2017) -> 01009 (2020)
+      - input: ref('stg_cog_communes')
+        rows:
+          - {code_commune: '01001'}
+          - {code_commune: '01003'}
+          - {code_commune: '01005'}
+          - {code_commune: '01006'}
+          - {code_commune: '01009'}
+      - input: ref('stg_cog_communes_historique')
+        rows:
+          - {code_commune: '01001', est_en_cours: true,  date_fin: null}
+          - {code_commune: '01002', est_en_cours: false, date_fin: '2019-01-01'}
+          - {code_commune: '01003', est_en_cours: true,  date_fin: null}
+          - {code_commune: '01004', est_en_cours: false, date_fin: '2018-01-01'}
+          - {code_commune: '01007', est_en_cours: false, date_fin: '2017-01-01'}
+          - {code_commune: '01008', est_en_cours: false, date_fin: '2020-01-01'}
+      - input: ref('stg_cog_mouvements')
+        rows:
+          - {code_commune_avant: '01002', code_commune_apres: '01003', date_effet: '2019-01-01', type_commune_avant: COM, type_commune_apres: COM}
+          - {code_commune_avant: '01004', code_commune_apres: '01005', date_effet: '2018-01-01', type_commune_avant: COM, type_commune_apres: COM}
+          - {code_commune_avant: '01004', code_commune_apres: '01006', date_effet: '2018-01-01', type_commune_avant: COM, type_commune_apres: COM}
+          - {code_commune_avant: '01007', code_commune_apres: '01008', date_effet: '2017-01-01', type_commune_avant: COM, type_commune_apres: COM}
+          - {code_commune_avant: '01008', code_commune_apres: '01009', date_effet: '2020-01-01', type_commune_avant: COM, type_commune_apres: COM}
+    expect:
+      rows:
+        - {code_commune_declare: '01001', date_alerte: '2020-07-01', code_commune: '01001', statut_rattachement: 'code actuel'}
+        - {code_commune_declare: '01002', date_alerte: '2017-08-01', code_commune: '01003', statut_rattachement: 'rattaché via les mouvements du COG'}
+        - {code_commune_declare: '01002', date_alerte: '2021-08-01', code_commune: '01003', statut_rattachement: 'code périmé à la date du feu, rattaché'}
+        - {code_commune_declare: '01004', date_alerte: '2017-08-01', code_commune: null,    statut_rattachement: 'commune scindée : rattachement ambigu'}
+        - {code_commune_declare: '09999', date_alerte: '2020-07-01', code_commune: null,    statut_rattachement: 'commune introuvable'}
+        - {code_commune_declare: '01007', date_alerte: '2016-06-01', code_commune: '01009', statut_rattachement: 'rattaché via les mouvements du COG'}

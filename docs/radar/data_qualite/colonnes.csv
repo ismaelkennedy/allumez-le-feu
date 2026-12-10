@@ -1,0 +1,26 @@
+source;colonne;regles;regle_remplissage
+BDIFF;Date de première alerte;C1 H2 P2;C1
+BDIFF;Code INSEE (commune);C1 H3 H4 P1;C1
+BDIFF;Surface parcourue;C1 E1 E3 E4;C1
+BDIFF;Surface forêt;C2 E2;C2
+BDIFF;Nature (cause du feu);C3;C3
+BDIFF;Précision des surfaces;C4;C4
+BDIFF;Décès et bâtiments touchés;C5 L2;
+BDIFF;Données partielles ou non valides;E5;
+Météo des forêts;date (jour de publication);C1 P2;C1
+Météo des forêts;num_dep (département);C1 H2 H3 P1;C1
+Météo des forêts;niveau_j1 (niveau du lendemain);C1 E1 E2 P3;C1
+Météo des forêts;Historique disponible;C3 C4 C5;
+Données climatologiques quotidiennes;TX (température maximale);C1 E1 E2 E3 E4 H2;
+Données climatologiques quotidiennes;UN (humidité minimale);C1 C2 C3;
+Données climatologiques quotidiennes;RR (pluie);C2 P2;
+Données climatologiques quotidiennes;FXI (rafale de vent);C2 C3;
+Données climatologiques quotidiennes;NUM_POSTE (station);H1 H3 P1;
+BD Forêt V2;CODE_TFV et TFV (type de forêt);C1 H2 H3 E4;C1
+BD Forêt V2;ESSENCE (espèce d'arbre);C1 C3;C3
+BD Forêt V2;Géométrie (forme de chaque forêt);C2 E1 E2 P1 P2;
+BD Forêt V2;Date de la carte;A1;
+Interventions des SDIS;Feux de végétations;C1 E1 E2 E3 P2;C1
+Interventions des SDIS;Numéro de département;H1 H2;
+Interventions des SDIS;Année;A1 H3;
+Interventions des SDIS;Encodage du fichier;L3;
