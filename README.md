@@ -1,4 +1,84 @@
-# allumez-le-feu
+# **Feux de forêt en Gironde : où, quand et à quel niveau de danger un départ de feu risque-t-il de devenir géant ?**
+
+Projet de données sur 1 380 départs de feu en Gironde (2016-2025). Il s'adresse au directeur du SDIS 33 et à la
+préfecture, qui décident des renforts, du placement des moyens et des patrouilles. Le projet va des sources
+publiques jusqu'à des recommandations chiffrées en temps et en euros.
+
+## La problématique
+
+> **Dans les forêts de pins de Gironde, très fréquentées l'été, dans quels massifs et à quel niveau de danger un
+> départ de feu risque-t-il le plus de devenir géant, et comment le SDIS 33 peut-il adapter son intervention et sa
+> prévention pour l'arrêter avant 1 hectare ?**
+
+
+## L'équipe
+
+| Membre | Rôle |
+|---|---|
+| Kennedy | Chef de projet |
+| Isayah | Gestionnaire de la BD |
+| Melissa | Data engineer |
+| Rim | Data quality |
+| Hoa | Data analyst |
+
+## Ce qu'on a trouvé
+
+Les lettres viennent de la méthode des KPI : **D** = KPI de **décision**, le chiffre qu'on veut faire baisser ;
+**P** = KPI de **pilotage**, qui disent quand, où et à quelle heure agir ; **T** = **test** d'une idée, ici
+rejetée.
+
+| KPI | Résultat (Gironde) | Ce qu'on en fait |
+|---|---|---|
+| **D** · Taux d'échappement | **21,6 %** des feux atteignent 1 ha, et font 99,5 % de la surface brûlée | Le chiffre à faire baisser |
+| **P1** · Quand : seuil d'IFM | Au-dessus d'un IFM de **21,3** : 2,5 fois plus de départs ; ~39 jours par an qui regroupent 53 % des feux échappés | Renforcer ces jours-là |
+| **P2** · Où : distance aux secours | 25,7 % d'échappement à 15 min ou plus d'une caserne, contre 18,8 % sous 10 min ; **39 communes** | Avancer des moyens près d'elles |
+| **P3** · À quelle heure | Juin à septembre, 12 h-20 h : 45 % des départs, **52 %** des feux échappés | Patrouiller sur ce créneau |
+| **T** · Points d'eau | Pas moins d'échappement près d'un point d'eau | Ne pas en créer sur ce seul critère |
+
+**D** = KPI de **décision**
+**P** = KPI de **pilotage**
+**T** = **test** d'une idée
+
+
+## Ce qu'on recommande
+
+Un hectare brûlé coûte au moins **2 661 à 4 661 €** d'argent public, et les feux coûtent **8,5 à 14,8 M€ par an**
+en Gironde.
+
+| Recommandation | Coût par an | Se rembourse dès |
+|---|---|---|
+| **R3** · Patrouilles de juin à septembre, 12 h-20 h | 34 à 41 k€ | 7 à 15 ha évités |
+| **R1** · Colonne de renfort quand l'IFM dépasse 21,3 | 177 à 272 k€ | 38 à 102 ha évités |
+| **R2** · Groupe près des 39 communes isolées, fusionné avec R1 | inclus dans R1 | — |
+| **R4** · Pas de nouveau point d'eau sur le seul critère de distance | 0 € | — |
+
+**Ensemble : 0,21 à 0,31 M€ par an, environ 2 % du coût des feux.** Il se rembourse dès 45 à 118 ha évités par an.
+
+**Ouverture, après le feu** : un hectare brûlé garde jusqu'à ~5 100 € de bois s'il est récolté vite, et peut porter
+~5 600 € de certificats carbone, plus que le coût de sa replantation.
+
+Chaque chiffre est relié à sa source (BDIFF, Copernicus, Cour des comptes, Sénat...) et à son calcul : rien n'est
+donné sans explication.
+
+## Où trouver quoi
+
+| Je veux... | Document |
+|---|---|
+| Comprendre les KPI et les recommandations | [docs/kpi/kpi.md](docs/kpi/kpi.md) |
+| Refaire chaque calcul pas à pas, avec ses sources | [docs/kpi/methode_calculs.md](docs/kpi/methode_calculs.md) |
+| Voir les calculs et les graphiques | [notebooks/analyse_kpi.ipynb](notebooks/analyse_kpi.ipynb) |
+| Lire l'ouverture « après le feu » | [docs/kpi/ouverture_apres_feu.md](docs/kpi/ouverture_apres_feu.md) |
+| Connaître les sources et leurs licences | [SOURCES.md](SOURCES.md) |
+| Comprendre le modèle de données | [docs/modele/](docs/modele/) : catalogue, glossaire, généalogie, diagramme UML |
+| Savoir pourquoi ces outils | [docs/decisions/choix-techno.md](docs/decisions/choix-techno.md) |
+| Préparer la présentation orale | [docs/presentation/guide_presentation.md](docs/presentation/guide_presentation.md) |
+
+**Limites principales** :
+- l'IFM n'est chargé que pour 2016-2019 ;
+- chaque feu est placé au centre de sa commune ;
+- les résultats sont des corrélations, pas des preuves de cause ;
+- la BDIFF 2024 est incomplète (chaque KPI est vérifié sans 2024) ;
+- le mégafeu de juillet 2026 n'est pas dans les données.
 
 ## Lancer le pipeline
 
@@ -77,6 +157,14 @@ python extract/charger_raw.py
 dbt build
 ```
 
+### Relancer l'analyse
+
+```bash
+jupyter nbconvert --to notebook --execute --inplace notebooks/analyse_kpi.ipynb
+```
+
+Le notebook lit les tables `marts` de la base en lecture seule : lancer le pipeline avant.
+
 ### Lancer l'app
 
 ```bash
@@ -101,8 +189,15 @@ relancer l'app pour les relire.
 | `main/` | App Streamlit : carte (`app.py`), tableau de bord (`tableau_de_bord.py`), lecture des marts (`donnees.py`) |
 | `seeds/` | Petits référentiels saisis à la main (CSV versionnés) |
 | `snapshots/` | Historique (SCD2) des feux de la BDIFF |
-| `docs/` | Analyses, fiches sources, journal des décisions |
-
-Les choix techniques sont expliqués dans [docs/decisions/choix-techno.md](docs/decisions/choix-techno.md). Le modèle de données (catalogue, glossaire, généalogie, diagramme UML) est dans [docs/modele/](docs/modele/), les KPI retenus dans [docs/kpi/kpi.md](docs/kpi/kpi.md).
+| `notebooks/` | Analyse des KPI et des recommandations (`analyse_kpi.ipynb`) |
+| `docs/` | KPI et calculs (`kpi/`), modèle de données (`modele/`), présentation (`presentation/`), fiches sources, décisions |
 
 **Règle :** aucune donnée ni fichier `.duckdb` n'est poussé sur GitHub.
+
+## Historique des branches
+
+Chaque fonctionnalité a été développée sur sa propre branche, puis fusionnée dans `dev` par une pull request (PR).
+**Une fois la PR fusionnée, sa branche est supprimée** pour garder un dépôt lisible. Rien n'est perdu : les commits
+sont dans `dev`, et GitHub garde chaque PR avec tout son contenu.
+
+
