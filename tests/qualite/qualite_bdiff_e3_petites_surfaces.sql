@@ -6,6 +6,7 @@
 -- Résultat : une ligne par département contrôlé au-dessus du seuil. Le test alerte, il ne bloque pas.
 
 -- Zone contrôlée : la Gironde par défaut (voir macros/departements_qualite.sql).
+-- Période contrôlée : 2016 et après, comme les mesures du document (la BDIFF peut être exportée depuis 2006).
 
 {{ config(severity = 'warn') }}
 
@@ -19,5 +20,6 @@ select
 
 from {{ ref('stg_bdiff_incendies') }}
 where code_departement in {{ departements_qualite() }}
+    and annee >= 2016
 group by code_departement
 having 100.0 * count(*) filter (where round(surface_parcourue_ha * 10000) <= 10) / count(*) >= 5
