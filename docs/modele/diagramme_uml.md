@@ -199,10 +199,10 @@ Le niveau de danger (`NiveauDanger`) et la météo (moyenne des `MesureMeteo` de
 | Commune | `staging.stg_cog_communes` + `staging.stg_geo_communes` (attributs repris dans `fct_feux`) | silver |
 | Departement, Region | `staging.stg_cog_departements`, `staging.stg_cog_regions` | silver |
 | StationMeteo, MesureMeteo | `staging.stg_meteo_quotidienne` ; moyennes dans `intermediate.int_meteo_departement_jour` ; vent par station dans `marts.fct_vent_stations` (gold, pour la carte) | silver |
-| AccesSecours | `staging.stg_temps_trajet` + `intermediate.int_communes_distance_point_eau` (points d'eau OSM et `staging.stg_pei_sdis`, ceux des SDIS 16, 24, 64 et 86) | silver |
+| AccesSecours | `staging.stg_temps_trajet` (par commune) + `intermediate.int_feux_distance_point_eau` (par feu, depuis `intermediate.int_feux_position` ; points d'eau OSM et `staging.stg_pei_sdis`, ceux des SDIS 16, 24, 64 et 86) | silver |
 | ControleSDIS | `marts.fct_controle_sdis_bdiff` (interventions des SIS 2016-2024 comparées à la BDIFF) | gold |
 | FeuRejete | `intermediate.int_feux_rejets` | silver |
-| ContourFeu | fichiers GeoJSON `data/raw/effis/contours_feux.geojson` (`ha_effis`, `date_effis`) et `data/raw/sentinel/contours_feux.geojson` (`ha_satellite`, `taches_comparables`, `fiable`), lus directement par la carte | hors base |
+| ContourFeu | `staging.stg_contours_feux` (centre de la surface brûlée, qui sert de position du feu) ; les fichiers GeoJSON `data/raw/sentinel/` et `data/raw/effis/` restent lus directement par la carte pour le tracé | silver |
 | Intervention, DispositifSDIS | à venir : interventions une par une à demander au SDIS 33 (le jeu national ne donne qu'un total par année, voir ControleSDIS), dispositif à saisir dans `seeds/` | — |
 
 Dans les tables de faits, les attributs des classes liées (commune, département, région, niveau de danger, accès aux
@@ -214,9 +214,9 @@ secours) sont **recopiés** dans chaque ligne (dénormalisation) : l'app lit une
 |---|---|---|
 | MASSIF (BD Forêt V2, part de pin maritime) | Pas encore construit ; les communes sont regroupées par intercommunalité. Prévu : massifs ARDFCI (accès PIGMA demandé) ou, à défaut, communes boisées à 50 % ou plus (taux de boisement IGN) | Les photos de la BD Forêt V2 datent de 2009 en Gironde |
 | CASERNE et POINT_EAU séparés | Une classe `Secours` avec `categorie` | Même source (OSM), mêmes attributs |
-| Caserne et point d'eau les plus proches portés par le feu | Portés par la commune (`AccesSecours`) | Le feu est placé au centre de sa commune |
+| Caserne et point d'eau les plus proches portés par le feu | Caserne portée par la commune ; point d'eau porté par le feu, depuis sa position | Le temps de trajet est calculé une fois par commune (OSRM) ; le feu est placé au centre de son contour quand on l'a, sinon de sa commune |
 | JOUR (calendrier national) | `JourDepartement` (un département × un jour) | Le niveau de danger et la météo sont départementaux |
-| METEO par station, rattachée à la commune | Moyenne des stations par département et par jour | Même grain que le niveau de danger |
+| METEO par station, rattachée à la commune | Moyenne d'un panel fixe de stations par département et par jour | Même grain que le niveau de danger |
 | INDICE_FWI (Copernicus) | Pas encore construit : IFM 2016-2025 en cours de téléchargement (`extract_ifm.py`), prévu en attribut `ifm` de Feu et de JourDepartement | Téléchargement long (file d'attente Copernicus) |
 | PROJECTION (Copernicus) | Pas construit | Hors du périmètre des KPI retenus |
 | INTERVENTION, DISPOSITIF_SDIS | `«à venir»` | Données SDIS à obtenir, dispositif à saisir |

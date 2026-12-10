@@ -62,17 +62,21 @@ models:
       - name: intercommunalite
         description: Intercommunalité (EPCI) de la commune actuelle.
       - name: lat
-        description: Latitude du centre de la commune actuelle.
+        description: Latitude du feu (voir source_position).
         data_tests:
           - not_null:
               config:
                 where: "code_region = '75'"
       - name: lon
-        description: Longitude du centre de la commune actuelle.
+        description: Longitude du feu (voir source_position).
         data_tests:
           - not_null:
               config:
                 where: "code_region = '75'"
+      - name: source_position
+        description: >
+          Où le feu est placé : centre de la surface brûlée (contour Sentinel-2 ou contour EFFIS) quand on a son
+          contour, sinon centre de la commune actuelle (la BDIFF ne donne pas de coordonnées).
       - name: surface_parcourue_ha
         data_tests:
           - not_null
@@ -89,8 +93,15 @@ models:
                 quote: false
       - name: couverture_indice
         description: Pourquoi le niveau est présent ou absent.
+      - name: ifm
+        description: >
+          IFM (Fire Weather Index, Copernicus) du jour de l'alerte, dans la case de 0,25° la plus proche de la position
+          du feu. Nouvelle-Aquitaine et années téléchargées seulement.
+      - name: classe_ifm
+        description: Classe de danger d'EFFIS selon l'IFM (très faible < 5,2 ; faible ; modéré ; élevé ≥ 21,3 ; très élevé ≥ 38 ; extrême ≥ 50).
       - name: minutes_trajet
-        description: Minutes de route depuis la caserne la plus proche (OSRM), Nouvelle-Aquitaine seulement.
+        description: >
+          Minutes de route de la caserne la plus proche au centre de la commune (OSRM), Nouvelle-Aquitaine seulement.
         data_tests:
           - not_null:
               config:
@@ -133,8 +144,14 @@ models:
         description: Moyenne des TX des stations du département (°C), Nouvelle-Aquitaine seulement.
       - name: humidite_min
         description: Moyenne des UN des stations du département (%), Nouvelle-Aquitaine seulement.
+      - name: ifm
+        description: >
+          IFM moyen du département (cases de la grille Copernicus les plus proches de ses communes).
+          Nouvelle-Aquitaine et années téléchargées seulement.
+      - name: classe_ifm
+        description: Classe de danger d'EFFIS selon l'IFM (très faible < 5,2 ; faible ; modéré ; élevé ≥ 21,3 ; très élevé ≥ 38 ; extrême ≥ 50).
       - name: jour_semaine
-        description: Jour de la semaine de le jour (1 = lundi ... 7 = dimanche).
+        description: Jour de la semaine du jour (1 = lundi ... 7 = dimanche).
         data_tests:
           - not_null
           - accepted_values:
@@ -202,8 +219,8 @@ models:
 
   - name: dim_secours
     description: >
-      Casernes et points d'eau incendie de Nouvelle-Aquitaine (OpenStreetMap), affichés sur la carte.
-      Grain : une caserne ou un point d'eau.
+      Casernes et points d'eau incendie de Nouvelle-Aquitaine (OpenStreetMap, et points d'eau des SDIS 16, 24
+      et 86 publiés sur PIGMA), affichés sur la carte. Grain : une caserne ou un point d'eau.
     columns:
       - name: id_secours
         data_tests:
@@ -221,6 +238,10 @@ models:
         data_tests:
           - not_null
       - name: lon
+        data_tests:
+          - not_null
+      - name: source
+        description: OpenStreetMap, ou « SDIS <département> » pour les points publiés sur PIGMA.
         data_tests:
           - not_null
       - name: est_point_eau_massif

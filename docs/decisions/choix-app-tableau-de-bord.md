@@ -15,11 +15,11 @@
 
 ## 1. En une phrase
 
-**Les scripts de `extract/` téléchargent, dbt construit la base, `main/donnees.py` lit ses marts, la carte montre où et quand, le tableau de bord dit quoi décider.**
+**Les scripts de `extract/` téléchargent et chargent les sources dans la base (schéma `raw`), dbt construit le reste, `main/donnees.py` lit ses marts, la carte montre où et quand, le tableau de bord dit quoi décider.**
 
 ```
-extract/*.py  ──►  data/raw/ (hors Git)  ──►  dbt build  ──►  data/warehouse/feux.duckdb (marts)
-                       │                                              │
+extract/*.py  ──►  data/raw/ (hors Git)  ──►  charger_raw.py, dbt build  ──►  data/warehouse/feux.duckdb (raw ─► marts)
+                       │                                                              │
                        └─ contours et images des feux ──►  main/donnees.py  ──►  main/app.py (carte)
                                                 main/geo/ (suivi)  ──┘     └►  main/tableau_de_bord.py (KPI)
 ```
@@ -36,7 +36,7 @@ extract/*.py  ──►  data/raw/ (hors Git)  ──►  dbt build  ──►  
 
 | Décision | Pourquoi |
 |---|---|
-| Chaque feu est placé **au centre de sa commune** | La BDIFF ne donne pas de coordonnées, seulement le code INSEE |
+| Chaque feu est placé **au centre de la surface brûlée** quand on a son contour, sinon **au centre de sa commune** | La BDIFF ne donne pas de coordonnées, seulement le code INSEE |
 | **Taille** : les feux de **1 ha ou plus** sont à **taille réelle** (un rond de la surface brûlée, ou le contour satellite : le nôtre tracé sur Sentinel-2 s'il est fiable, sinon celui d'EFFIS, voir `extract/calculer_contours_feux.py` et `extract/extract_effis.py`), avec un minimum de 3 pixels quand on dézoome ; la carte s'ouvre **sur la Gironde**, au contour épaissi, et les autres départements (feux compris) sont estompés par un voile clair ; la région reste accessible en dézoomant ; les **plus petits** sont un point fixe de 3 pixels ; **couleur** = jour du mois, de l'orange clair au rouge sombre | Montrer l'emprise réelle du feu sur le terrain : un rond agrandi (2,5 pixels par racine d'hectare) faisait 1 300 fois la surface brûlée pour un feu de 67 ha. En contrepartie, l'ampleur ne se lit plus en vue régionale, il faut zoomer. Les petits feux, 78 % des départs, restent visibles sans envahir la carte. 1 ha est le seuil déjà utilisé dans le tableau de bord |
 | **Curseurs mois et jour** : les feux s'ajoutent jour après jour, ceux du jour choisi sont pleins, les précédents estompés | La BDIFF ne donne pas l'évolution de chaque feu (ni contour, ni durée) : on montre l'évolution des départs |
 | **Vent en option** (bouton « Vent ») : une flèche par station Météo-France, dans le sens du vent le plus fort du jour (`DXY`, `FXY`), sa taille selon la vitesse ; elle change avec le curseur des jours | Le vent pousse le feu : on voit vers où un départ du jour pouvait s'étendre. Les mesures sont déjà dans les fichiers quotidiens téléchargés, pas de nouvelle source |
@@ -84,7 +84,7 @@ Organisé selon l'arbre des KPI de `KPI.pdf` (archivé dans `docs/kpi/archives/`
 ## 6. Limites connues
 
 - **Deux saisons de Météo des forêts** (2024 et 2025) : le seuil actuel et le nouveau doivent être confirmés sur plusieurs étés.
-- **Lieu du feu approché** par le centre de la commune ; la météo est la moyenne des stations du département.
+- **Lieu du feu approché** par le centre de la commune, sauf pour les feux dont on a le contour ; la météo est la moyenne d'un panel fixe de stations du département.
 - **Surfaces surtout estimées** dans la BDIFF : un feu de 9 ou 11 ha peut changer de côté du seuil de 10 ha.
 - **OpenStreetMap est incomplet** en forêt ; un point d'eau peut être à sec en été.
 - **Temps de trajet** calculé en voiture : un camion roule moins vite sur les pistes forestières.

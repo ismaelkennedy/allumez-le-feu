@@ -92,12 +92,14 @@ def charger_feux_carte():
 
 @st.cache_data
 def charger_secours_carte():
-    """Casernes, et points d'eau des massifs : les 30 000 poteaux incendie des bourgs seraient illisibles à cette échelle."""
+    """Casernes, et points d'eau des massifs : les 50 000 poteaux incendie des bourgs seraient illisibles à cette échelle."""
     secours = charger_secours().fillna({"nom": ""})
     casernes = secours[secours["categorie"] == "caserne"]
     eau = secours[secours["type"].isin(TYPES_EAU)]
     casernes = casernes.assign(info=[f"Caserne de pompiers\n{n}".strip() for n in casernes["nom"]])
-    eau = eau.assign(info=[f"Point d'eau : {TYPES_EAU[t]}\n{n}".strip() for t, n in zip(eau["type"], eau["nom"])])
+    eau = eau.assign(
+        info=[f"Point d'eau : {TYPES_EAU[t]}\n{n}\n{s}".replace("\n\n", "\n") for t, n, s in zip(eau["type"], eau["nom"], eau["source"])]
+    )
     return casernes[["lon", "lat", "info"]], eau[["lon", "lat", "info"]]
 
 
@@ -341,8 +343,8 @@ with carte:
     )
     st.caption(
         "La Gironde est mise en avant, les autres départements sont estompés. "
-        "Points orange à rouges : départs de feu, placés au centre de leur commune (la BDIFF ne donne pas l'emplacement "
-        "exact). Les feux de 1 ha ou plus sont à taille réelle : le rond a la surface brûlée, ou le contour vu par satellite "
+        "Points orange à rouges : départs de feu, placés au centre de la surface brûlée quand on a leur contour, sinon au "
+        "centre de leur commune (la BDIFF ne donne pas l'emplacement exact). Les feux de 1 ha ou plus sont à taille réelle : le rond a la surface brûlée, ou le contour vu par satellite "
         "quand on l'a (le nôtre tracé sur Sentinel-2 s'il est fiable, sinon celui d'EFFIS), à son vrai emplacement. "
         "Zoome pour les voir, dézoomés ils restent un point de 3 pixels. "
         "Leur couleur va de "
@@ -386,7 +388,7 @@ with presentation:
         "- **Contours des feux** : tracés par nous sur les images Sentinel-2 (avant et après l'alerte), gardés s'ils "
         "sont fiables ; sinon ceux d'EFFIS (Copernicus). En 2025, 16 des 136 feux de 1 ha ou plus en ont un, "
         "dont 3 en Gironde.\n\n"
-        "**Limites** : chaque feu est placé au centre de sa commune ; les surfaces sont "
+        "**Limites** : un feu sans contour est placé au centre de sa commune ; les surfaces sont "
         "surtout estimées ; OpenStreetMap est incomplet en forêt ; le temps de trajet n'est pas le délai "
         "d'intervention réel. Licences et mentions dans l'onglet « Sources et mentions »."
     )
@@ -421,7 +423,7 @@ with mentions:
         "Licence Ouverte 2.0 |\n"
         "| Casernes, points d'eau | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Contributeurs "
         "OpenStreetMap | ODbL |\n"
-        "| Points d'eau de Charente, Dordogne et Vienne (calcul des distances) | [PIGMA](https://www.pigma.org) | "
+        "| Points d'eau de Charente, Dordogne et Vienne | [PIGMA](https://www.pigma.org) | "
         "SDIS 16, 24 et 86 | Publiés en accès libre ; licence à vérifier |\n"
         "| Temps de trajet par la route | [OSRM](https://project-osrm.org) | Projet OSRM, routes OpenStreetMap | ODbL |\n"
         "| Communes, départements, régions et fusions de communes | [Code officiel géographique]"
@@ -460,7 +462,7 @@ with mentions:
         "officielle du SDIS 33 ni des producteurs des données.\n"
         "- **Prototype** : les chiffres sont à valider avant toute décision.\n"
         "- **Pas d'usage commercial** : les conditions de la BDIFF l'excluent.\n"
-        "- **Données transformées** : feux placés au centre de leur commune, moyennes par département, contours "
+        "- **Données transformées** : feux placés au centre de leur commune ou de leur contour, moyennes par département, contours "
         "tracés ou rattachés par nous. Les erreurs de traitement sont les nôtres, pas celles des producteurs."
     )
 

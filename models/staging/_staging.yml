@@ -277,8 +277,13 @@ models:
   - name: stg_pei_sdis
     description: >
       Points d'eau incendie des SDIS de Charente, Dordogne, Pyrénées-Atlantiques et Vienne (PIGMA), types ramenés à ceux
-      d'OpenStreetMap. Grain : un point d'eau. Servent à la distance au point d'eau, pas à la carte.
+      d'OpenStreetMap. Grain : un point d'eau. Servent à la distance au point d'eau et à la carte (dim_secours).
     columns:
+      - name: id_pei
+        description: Identifiant de l'objet dans la couche WFS du SDIS, ou à défaut empreinte du point (département + contenu).
+        data_tests:
+          - unique
+          - not_null
       - name: code_departement
         data_tests:
           - not_null
@@ -421,3 +426,36 @@ models:
           - not_null:
               config:
                 where: "code_departement not like '97%'"
+
+  - name: stg_contours_feux
+    description: >
+      Contour retenu pour chaque feu (le nôtre sur Sentinel-2 s'il est fiable, sinon EFFIS), réduit au centre
+      de la surface brûlée. Grain : un feu qui a un contour. Vide tant que les contours n'ont pas été calculés.
+    columns:
+      - name: id_feu
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_bdiff_incendies')
+                field: id_feu
+      - name: source_contour
+        description: Sentinel-2 ou EFFIS.
+      - name: lat
+        data_tests:
+          - not_null
+      - name: lon
+        data_tests:
+          - not_null
+
+  - name: stg_ifm_copernicus
+    description: >
+      IFM journalier de Copernicus sur une grille de 0,25° couvrant la Nouvelle-Aquitaine. Grain : une case x un jour.
+    columns:
+      - name: date_jour
+        data_tests:
+          - not_null
+      - name: ifm
+        data_tests:
+          - not_null

@@ -37,8 +37,8 @@ mais 99,5 % de la surface brûlée. Empêcher un feu de dépasser 1 ha, c'est le
 
 | Code | Rôle | KPI | Recommandation qu'il produit | Calculable aujourd'hui |
 |---|---|---|---|---|
-| **D** | **Décision** | **Taux d'échappement** : part des départs de feu qui atteignent 1 ha, par massif et par classe d'IFM | Où et à quel niveau de danger concentrer l'effort | Oui, sauf « par massif » et « par IFM » (à brancher) |
-| P1 | Pilotage | **Départs et échappements par jour selon l'IFM** (seuil) | R1 : déclencher le dispositif renforcé dès un seuil d'IFM | Non : IFM en cours de chargement |
+| **D** | **Décision** | **Taux d'échappement** : part des départs de feu qui atteignent 1 ha, par massif et par classe d'IFM | Où et à quel niveau de danger concentrer l'effort | Oui ; par IFM sur 2016-2019 (le reste en cours) ; pas encore par massif |
+| P1 | Pilotage | **Départs et échappements par jour selon l'IFM** (seuil) | R1 : déclencher le dispositif renforcé dès un seuil d'IFM | Oui sur 2016-2019 ; 2020-2025 en cours |
 | P2 | Pilotage | **Départs hors portée rapide** : part des départs à 15 min ou plus d'une caserne, et leur échappement | R2 : moyens avancés dans les communes concernées | Oui |
 | P3 | Pilotage | **Départs par créneau** : heure, jour, vacances, mois | R3 : patrouilles aux créneaux à risque | Oui |
 | T | Test | **Échappement selon la distance au point d'eau** | R4 : financer ou non des points d'eau | Oui |
@@ -79,6 +79,24 @@ flowchart TD
 | T | Point d'eau de massif (sans les poteaux) : < 1 km **26,2 %** (107 feux), 1-3 km **20,0 %** (380), > 3 km **21,7 %** (893) | Pas d'effet visible des points d'eau de massif |
 | C | 31 793 ha brûlés, dont 28 728 ha en 2022 (90 %) ; 35 feux de plus de 10 ha, 9 de plus de 100 ha | Un KPI en hectares est écrasé par 2022 |
 
+### Premiers résultats avec l'IFM (Gironde, 2016-2019 seulement)
+
+L'IFM est dans la base (`fct_feux.ifm`, `fct_jours_departement.ifm`, classes de danger d'EFFIS). Le téléchargement
+des années 2020-2025 est en cours : ces chiffres portent sur 664 feux et seront recalculés sur 2016-2025.
+
+| Classe d'IFM (EFFIS) | Jours | Départs par jour | Feux ≥ 1 ha par jour | Taux d'échappement |
+|---|---|---|---|---|
+| Très faible (< 5,2) | 880 | 0,10 | 0,014 | 17,6 % (102 feux) |
+| Faible (5,2-11,2) | 211 | 0,46 | 0,10 | 16,5 % (103 feux) |
+| Modéré (11,2-21,3) | 214 | 0,82 | 0,12 | 13,7 % (190 feux) |
+| **Élevé (21,3-38)** | **150** | **2,01** | **0,43** | **23,8 % (256 feux)** |
+| Très élevé (38-50) | 6 | 1,0 | 0,33 | 30,8 % (13 feux, non fiable) |
+
+**Lecture** : au-delà d'un IFM de 21,3, on compte 2,5 fois plus de départs par jour et 3,6 fois plus de feux de
+1 ha ou plus qu'en danger modéré, et les feux échappent plus souvent (23,8 % contre 13,7 %). Les 156 jours
+d'IFM ≥ 21,3 (environ 39 par an, 11 % des jours) concentrent 46 % des départs et 53 % des feux de 1 ha ou plus.
+**C'est le seuil candidat pour R1** (P1), à confirmer sur 2016-2025.
+
 **Attention** : ces écarts mélangent plusieurs causes (les communes éloignées sont aussi plus boisées, les
 après-midi d'été plus secs). Ils doivent être confirmés **à IFM égal** dès que l'IFM est dans la base.
 
@@ -97,7 +115,7 @@ effet de l'eau. C'est pourquoi T se lit sur les points d'eau de massif.
 | Formule | `nombre de feux avec depasse_1ha ÷ nombre de feux × 100`, par massif et par classe d'IFM. Filtre : `code_departement = '33'` |
 | Unité | % (toujours publié avec le nombre de feux) |
 | Sources | BDIFF ; IFM Copernicus ; massifs (voir limites) |
-| Colonnes | `fct_feux.depasse_1ha`, `code_commune`, `annee` ; à venir : `fct_feux.ifm`, `fct_feux.massif` |
+| Colonnes | `fct_feux.depasse_1ha`, `code_commune`, `annee`, `ifm`, `classe_ifm` ; à venir : `fct_feux.massif` |
 | Maille | Massif (communes regroupées) ; département pour la synthèse |
 | Période | Année civile, 2016-2025, avec et sans 2024 |
 | Type | Résultat, aval, levier |
@@ -116,11 +134,11 @@ effet de l'eau. C'est pourquoi T se lit sur les points d'eau de massif.
 | Formule | Pour chaque seuil `s` testé (pas de 5 points) : jours avec IFM ≥ `s` par an, part des feux de 1 ha ou plus tombés ces jours-là, fausses alertes = jours ≥ `s` sans feu de 1 ha ÷ jours ≥ `s` |
 | Unité | Jours par an, %, départs par jour |
 | Sources | IFM Copernicus ; BDIFF |
-| Colonnes | à venir : `fct_jours_departement.ifm` ; `nb_departs`, `nb_departs_1ha` |
+| Colonnes | `fct_jours_departement.ifm`, `classe_ifm`, `nb_departs`, `nb_departs_1ha` |
 | Maille | Département × jour |
 | Type | Réalisation, amont, levier |
 | Propriétaire | Préfecture, sur proposition du SDIS 33 |
-| Valeur actuelle | Non calculée (IFM en cours de chargement) |
+| Valeur actuelle | 2016-2019 : IFM ≥ 21,3 environ 39 jours par an (11 % des jours), qui concentrent 53 % des feux de 1 ha ou plus (section 5). 2020-2025 en cours de téléchargement |
 | Seuil d'action | Le seuil qui maximise `gain − coût`, sous un plafond de fausses alertes à fixer en équipe |
 | Limites | IFM sur une grille de ~25 km ; la décision préfectorale réelle n'est pas publiée (historique des vigilances à reconstituer à la main, sinon on raisonne en seuils d'IFM seulement) |
 
@@ -203,7 +221,7 @@ fiable » ; E : calculable avec nos sources ; R : même sens sur 2016-2020 et 20
 
 | Besoin | Débloque | État |
 |---|---|---|
-| IFM dans la base | D par classe d'IFM, P1, et le « à IFM égal » partout | Téléchargement Copernicus en cours |
+| IFM 2020-2025 | D et P1 sur toute la période, et le « à IFM égal » partout | Branché dans la base ; 2016-2019 chargées, le reste en cours de téléchargement |
 | Massifs | D par massif | Massifs officiels ARDFCI demandés sur PIGMA ; à défaut, taux de boisement IGN (téléchargé) |
 | Coûts | S | Recherche par l'équipe (rapports du Sénat 2022, Cour des comptes, budget du SDIS 33) |
 | Historique des vigilances | P1 avec la décision réelle | Arrêtés préfectoraux, à relever à la main |

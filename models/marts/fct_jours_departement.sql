@@ -11,7 +11,8 @@
 --   niveau_danger                  : depuis juin 2024, en saison, en métropole ;
 --   temperature_max, humidite_min  : départements de Nouvelle-Aquitaine seulement ;
 --   est_vacances_scolaires         : Nouvelle-Aquitaine seulement (toute la région est en zone A) ;
---   est_ferie                      : métropole seulement (jours fériés de métropole).
+--   est_ferie                      : métropole seulement (jours fériés de métropole) ;
+--   ifm, classe_ifm                : Nouvelle-Aquitaine, années de l'IFM téléchargées (Copernicus).
 
 with bornes as (
 
@@ -64,6 +65,16 @@ select
     danger.libelle_niveau_danger,
     meteo.temperature_max,
     meteo.humidite_min,
+    ifm.ifm,
+    case
+        when ifm.ifm is null then null
+        when ifm.ifm < 5.2  then '1 très faible (< 5,2)'
+        when ifm.ifm < 11.2 then '2 faible (5,2-11,2)'
+        when ifm.ifm < 21.3 then '3 modéré (11,2-21,3)'
+        when ifm.ifm < 38   then '4 élevé (21,3-38)'
+        when ifm.ifm < 50   then '5 très élevé (38-50)'
+        else '6 extrême (≥ 50)'
+    end                                                         as classe_ifm,
     cal.jour_semaine,
     cal.est_weekend,
     case when jours.code_departement not like '97%' then cal.est_ferie end            as est_ferie,
@@ -82,6 +93,9 @@ left join {{ ref('int_meteo_departement_jour') }} as meteo
     and meteo.date_jour = jours.date_jour
 left join {{ ref('int_calendrier_jours') }} as cal
     on cal.date_jour = jours.date_jour
+left join {{ ref('int_ifm_departement_jour') }} as ifm
+    on ifm.code_departement = jours.code_departement
+    and ifm.date_jour = jours.date_jour
 left join feux_par_jour as feux
     on feux.code_departement = jours.code_departement
     and feux.date_jour = jours.date_jour

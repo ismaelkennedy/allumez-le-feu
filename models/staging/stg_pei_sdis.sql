@@ -32,6 +32,9 @@ champs as (
 
     select
         code_departement,
+        -- PIGMA renumérote les points à chaque appel : extract_pei.py retire ces numéros (fichier stable).
+        -- L'identifiant est donc une empreinte du point (département + contenu), stable d'un chargement à l'autre.
+        coalesce(point ->> 'id', code_departement || '-' || md5(point::varchar)) as id_pei,
         -- La colonne du type s'appelle « type » en Vienne, « nom_typerd » (libellé) dans les
         -- Pyrénées-Atlantiques, « type_pei » ailleurs.
         case when code_departement = '86' then point -> 'properties' ->> 'type'
@@ -49,6 +52,7 @@ types as (
 
     select
         code_departement,
+        id_pei,
         case
             when code_departement = '64' then
                 case
@@ -71,7 +75,7 @@ types as (
 
 )
 
-select code_departement, type, lat, lon
+select id_pei, code_departement, type, lat, lon
 from types
 where type is not null
   and lat is not null

@@ -144,7 +144,7 @@ la BDIFF seulement les feux de forêt. Mais la part tombe à 17 % en 2024 : la B
 | `marts.fct_controle_sdis_bdiff` | gold | un département × une année | 882 | Feux de végétation SDIS, feux BDIFF et leur rapport, 2016-2024 |
 | `marts.dim_secours` | gold | une caserne ou un point d'eau | 33 038 | Secours affichés sur la carte |
 
-Les taux de boisement, les zones exposées et l'IFM sont téléchargés mais pas encore lus par dbt.
+Les taux de boisement et les zones exposées sont téléchargés mais pas encore lus par dbt. L'IFM est dans la base (`stg_ifm_copernicus`, `int_ifm_cases`, `int_ifm_departement_jour`, colonnes `ifm` et `classe_ifm` des faits), 2016-2019 chargées, le reste en cours de téléchargement.
 
 Les colonnes de chaque table sont décrites dans les fichiers `.yml` de `models/` ; `dbt docs generate` puis
 `dbt docs serve` les affiche dans un site de documentation.

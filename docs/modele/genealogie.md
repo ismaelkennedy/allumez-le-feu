@@ -20,7 +20,7 @@ flowchart LR
     INT --> GEO
     SRC --> GEO
     GEO --> APP
-    ATT["<b>Téléchargées, pas encore dans dbt</b><br/>ign/taux_boisement<br/>ardfci/zones_exposees<br/>copernicus/fwi (IFM)"]
+    ATT["<b>Téléchargées, pas encore dans dbt</b><br/>ign/taux_boisement<br/>ardfci/zones_exposees"]
     SRC --> ATT
 ```
 
@@ -49,7 +49,7 @@ flowchart LR
 | `sdis/interventions_AAAA.csv` | Interventions des SIS (data.gouv.fr) | `extract_sdis_interventions.py` |
 | `ign/taux_boisement_<dép>.json` | IGN, Observatoire des forêts (pas encore lu par dbt) | `extract_boisement.py` |
 | `ardfci/zones_exposees.geojson` | ARDFCI, WFS PIGMA (pas encore lu par dbt) | `extract_zones_exposees.py` |
-| `copernicus/fwi_AAAA.nc`, `fwi_AAAA.csv` | IFM Copernicus, EWDS (pas encore lu par dbt) | `extract_ifm.py` |
+| `copernicus/fwi_AAAA.nc`, `fwi_AAAA.csv` | IFM Copernicus, EWDS (lu par dbt : `stg_ifm_copernicus`) | `extract_ifm.py` |
 | `effis/effis_2022.geojson`, `effis_2025.geojson` | EFFIS (WFS), un fichier par année | `extract_effis.py` |
 | Images Sentinel-2 | Catalogue STAC Element 84, lues à distance (non stockées) | `calculer_contours_feux.py` |
 
