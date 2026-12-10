@@ -206,4 +206,9 @@ sont dans `dev`, et GitHub garde chaque PR avec tout son contenu.
 Le code est sous licence MIT ([LICENSE](LICENSE)). Les données gardent la licence de leur producteur :
 voir [SOURCES.md](SOURCES.md).
 
+## Diagramme d'architecture
+
+
+[![Architecture diagram of ismaelkennedy/allumez-le-feu](https://gitdiagram.com/ismaelkennedy/allumez-le-feu/diagram.png)](https://gitdiagram.com/ismaelkennedy/allumez-le-feu?utm_source=readme&utm_medium=picture)
+
 
