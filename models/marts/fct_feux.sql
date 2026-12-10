@@ -15,6 +15,12 @@ select
     feux.date_heure_alerte,
     feux.date_alerte,
 
+    -- Calendrier du jour de l'alerte (vacances : Nouvelle-Aquitaine, zone A ; fériés : métropole)
+    cal.jour_semaine,
+    cal.est_weekend,
+    case when feux.code_departement not like '97%' then cal.est_ferie end             as est_ferie,
+    case when feux.code_region = '75' then cal.est_vacances_zone_a end                 as est_vacances_scolaires,
+
     -- Territoire actuel
     feux.code_region,
     feux.nom_region,
@@ -51,6 +57,19 @@ select
     danger.libelle_niveau_danger,
     danger.couverture_indice,
 
+    -- IFM du jour de l'alerte (Copernicus, case de 0,25° la plus proche de la position du feu ;
+    -- Nouvelle-Aquitaine et années téléchargées seulement). Classes de danger d'EFFIS.
+    ifm.ifm,
+    case
+        when ifm.ifm is null then null
+        when ifm.ifm < 5.2  then '1 très faible (< 5,2)'
+        when ifm.ifm < 11.2 then '2 faible (5,2-11,2)'
+        when ifm.ifm < 21.3 then '3 modéré (11,2-21,3)'
+        when ifm.ifm < 38   then '4 élevé (21,3-38)'
+        when ifm.ifm < 50   then '5 très élevé (38-50)'
+        else '6 extrême (≥ 50)'
+    end                                                         as classe_ifm,
+
     -- Secours
     trajet.minutes_trajet,
     trajet.caserne_la_plus_proche,
@@ -68,3 +87,12 @@ left join {{ ref('stg_temps_trajet') }} as trajet
     on trajet.code_commune = feux.code_commune
 left join {{ ref('int_feux_distance_point_eau') }} as eau
     on eau.id_feu = feux.id_feu
+left join {{ ref('int_calendrier_jours') }} as cal
+    on cal.date_jour = feux.date_alerte
+left join {{ ref('int_ifm_cases') }} as case_ifm
+    on case_ifm.type_point = 'feu'
+    and case_ifm.id_point = feux.id_feu
+left join {{ ref('stg_ifm_copernicus') }} as ifm
+    on ifm.lat_case = case_ifm.lat_case
+    and ifm.lon_case = case_ifm.lon_case
+    and ifm.date_jour = feux.date_alerte

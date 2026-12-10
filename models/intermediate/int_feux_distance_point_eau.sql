@@ -2,7 +2,7 @@
 -- Grain : un feu de Nouvelle-Aquitaine. Position du feu : int_feux_position (centre de la surface brûlée
 -- ou de la commune).
 --
--- Points d'eau d'OpenStreetMap et ceux publiés par les SDIS 16, 24 et 86 (PIGMA) : un point présent
+-- Points d'eau d'OpenStreetMap et ceux publiés par les SDIS 16, 24, 64 et 86 (PIGMA) : un point présent
 -- dans les deux ne change pas le plus proche.
 -- Deux distances :
 --   km_point_eau        : tous les points d'eau, poteaux incendie (fire_hydrant) compris ;

@@ -154,7 +154,7 @@ models:
   - name: int_feux_distance_point_eau
     description: >
       Distance de chaque feu de Nouvelle-Aquitaine, depuis sa position (int_feux_position), au point d'eau
-      le plus proche (OpenStreetMap et SDIS 16, 24, 86), avec et sans les poteaux incendie, dans un rayon
+      le plus proche (OpenStreetMap et SDIS 16, 24, 64, 86), avec et sans les poteaux incendie, dans un rayon
       de 30 km. Grain : un feu de Nouvelle-Aquitaine.
     columns:
       - name: id_feu
@@ -169,6 +169,46 @@ models:
         description: >
           Distance au point d'eau le plus proche hors poteaux incendie (citerne, réserve, aspiration), en km.
           Vide s'il n'y en a aucun à 30 km.
+
+  - name: int_calendrier_jours
+    description: >
+      Pour chaque jour : jour de la semaine, week-end, vacances scolaires de la zone A et jour férié de
+      métropole. Grain : un jour, de 1990 à 2028. Sert à fct_jours_departement et fct_feux.
+    columns:
+      - name: date_jour
+        data_tests:
+          - unique
+          - not_null
+      - name: jour_semaine
+        description: 1 = lundi ... 7 = dimanche.
+        data_tests:
+          - not_null
+      - name: est_ferie
+        description: >
+          Vrai si le jour est férié en métropole. Vide hors de la période du fichier des jours fériés
+          (avant 2006) : inconnu, pas « non ».
+
+
+  - name: int_ifm_cases
+    description: >
+      Case de la grille IFM Copernicus (0,25°) la plus proche de chaque feu (sa position) et de chaque commune
+      (son centre) de Nouvelle-Aquitaine. Grain : un point.
+    columns:
+      - name: lat_case
+        data_tests:
+          - not_null
+      - name: lon_case
+        data_tests:
+          - not_null
+
+  - name: int_ifm_departement_jour
+    description: >
+      IFM moyen et maximal des cases de la grille les plus proches des communes du département.
+      Grain : un département de Nouvelle-Aquitaine x un jour (années de l'IFM téléchargées).
+    columns:
+      - name: ifm
+        data_tests:
+          - not_null
 
 unit_tests:
   - name: rattachement_communes_cas_connus

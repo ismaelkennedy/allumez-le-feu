@@ -36,13 +36,14 @@ Le script reproduit ce que fait le navigateur : il envoie les filtres au formula
 
 | Date | Obstacle | Cause | Contournement |
 |---|---|---|---|
+| 17/11/2026 | Lignes d'informations avant les titres de colonnes (2 ou 3 selon l'export) | Le portail y écrit les critères de sélection | Le script et le staging cherchent la ligne qui commence par `Année;` au lieu de sauter un nombre fixe de lignes |
 | 29/11/2026 | Erreur `CERTIFICATE_VERIFY_FAILED` en Python, alors que le site s'ouvre dans un navigateur | Le serveur envoie un certificat intermédiaire qui ne correspond pas au sien (« GEANT OV RSA CA 4 » au lieu de « GEANT TLS RSA 1 »). Les navigateurs récupèrent le bon tout seuls, Python non | Le script télécharge l'intermédiaire manquant à l'adresse indiquée dans le certificat du portail et l'ajoute aux autorités de confiance. **La vérification HTTPS n'est jamais désactivée.** Si le serveur est corrigé, le script le détecte et revient au fonctionnement normal |
 | 29/11/2026 | Le ZIP n'a jamais la même empreinte, même sans nouvelle donnée | Il est regénéré à chaque export | On conserve le CSV qu'il contient, dont l'empreinte ne change que si les données changent (idempotence) |
-| 17/11/2026 | Lignes d'informations avant les titres de colonnes (2 ou 3 selon l'export) | Le portail y écrit les critères de sélection | Le script et le staging cherchent la ligne qui commence par `Année;` au lieu de sauter un nombre fixe de lignes |
 
 ## Points à connaître pour l'analyse
 
 - **2026 n'est pas disponible** : le portail ne publie une année qu'une fois terminée (le feu de Saumos de juillet 2026 n'y est pas).
 - Surfaces en **m²** (÷ 10 000 pour les hectares).
 - Identifiant d'un feu : `Année` + `Numéro` + `Département` (le numéro seul n'est pas unique).
-- Licence Ouverte 2.0 : citer **bdiff.agriculture.gouv.fr** comme source.
+- **Pas de licence ouverte** (mentions légales du site, section 7) : usage personnel, associatif ou professionnel seulement, pas d'usage commercial ni publicitaire, données non modifiées ; citer **https://bdiff.agriculture.gouv.fr** comme source, avec la mention « droits de reproduction réservés et strictement limités ». La fiche data.gouv.fr de la BDIFF (2006-2022) affiche la Licence Ouverte 2.0, mais nos fichiers viennent du site : on applique ses conditions, les plus strictes.
+- **2024 semble incomplète** : en Gironde, 29 feux pour 175 feux de végétation du SDIS (17 %), contre 24 % à 38 % les autres années (`fct_controle_sdis_bdiff`). Calculer les indicateurs avec et sans 2024.
