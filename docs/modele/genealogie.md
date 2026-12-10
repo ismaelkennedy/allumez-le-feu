@@ -12,7 +12,7 @@ flowchart LR
     SRC["<b>Sources</b><br/>BDIFF<br/>COG INSEE<br/>Météo des forêts<br/>Météo-France quotidienne<br/>API Découpage administratif<br/>OpenStreetMap<br/>PEI des SDIS (PIGMA)<br/>OSRM<br/>Calendrier scolaire, jours fériés<br/>Interventions des SIS<br/>EFFIS<br/>Sentinel-2"]
     BRZ["<b>Bronze</b><br/>data/raw/<br/>fichiers bruts"]
     STG["<b>Silver · staging</b><br/>stg_bdiff_incendies<br/>stg_cog_communes<br/>stg_cog_communes_historique<br/>stg_cog_mouvements<br/>stg_cog_departements<br/>stg_cog_regions<br/>stg_meteo_des_forets<br/>stg_meteo_quotidienne<br/>stg_geo_communes<br/>stg_osm_secours<br/>stg_pei_sdis<br/>stg_temps_trajet<br/>stg_calendrier_vacances<br/>stg_calendrier_jours_feries<br/>stg_sdis_interventions"]
-    INT["<b>Silver · intermediate</b><br/>int_feux_rattachement_communes<br/>int_feux_communes<br/>int_feux_rejets<br/>int_feux_niveau_danger<br/>int_meteo_departement_jour<br/>int_communes_distance_point_eau<br/>int_calendrier_jours"]
+    INT["<b>Silver · intermediate</b><br/>int_feux_rattachement_communes<br/>int_feux_communes<br/>int_feux_rejets<br/>int_feux_niveau_danger<br/>int_meteo_departement_jour<br/>int_feux_position<br/>int_feux_distance_point_eau<br/>int_calendrier_jours<br/>int_ifm_cases<br/>int_ifm_departement_jour"]
     GLD["<b>Gold · marts</b><br/>fct_feux<br/>fct_jours_departement<br/>fct_vent_stations<br/>fct_controle_sdis_bdiff<br/>dim_secours"]
     APP["<b>Application</b><br/>carte<br/>tableau de bord"]
     GEO["<b>Contours · hors base</b><br/>effis/contours_feux.geojson<br/>sentinel/contours_feux.geojson"]
@@ -82,18 +82,21 @@ flowchart LR
 | `int_feux_rejets` | `stg_bdiff_incendies`, `int_feux_rattachement_communes`, `int_feux_communes` | Feux non rattachables, avec motif (0 ligne) | un feu |
 | `int_feux_niveau_danger` | `int_feux_communes`, `stg_meteo_des_forets` | Jointure sur département déclaré et date d'alerte ; motif si niveau absent | un feu |
 | `int_meteo_departement_jour` | `stg_meteo_quotidienne` | Moyenne des stations par département et par jour | un département × un jour |
-| `int_communes_distance_point_eau` | `stg_geo_communes`, `stg_osm_secours`, `stg_pei_sdis` | Distance du centre de chaque commune de Nouvelle-Aquitaine au point d'eau le plus proche, avec et sans poteaux incendie | une commune |
+| `int_feux_position` | `int_feux_communes`, `stg_contours_feux`, `stg_geo_communes` | Centre de la surface brûlée quand le feu a un contour, sinon centre de la commune actuelle | un feu |
+| `int_feux_distance_point_eau` | `int_feux_position`, `stg_osm_secours`, `stg_pei_sdis` | Distance de chaque feu de Nouvelle-Aquitaine au point d'eau le plus proche, avec et sans poteaux incendie, dans un rayon de 30 km | un feu |
+| `int_ifm_cases` | `int_feux_position`, `stg_geo_communes` | Case de la grille IFM (0,25°) la plus proche de chaque feu et de chaque commune de Nouvelle-Aquitaine | un point |
+| `int_ifm_departement_jour` | `int_ifm_cases`, `stg_ifm_copernicus` | Moyenne des cases des communes du département | un département × un jour |
 | `int_calendrier_jours` | `stg_calendrier_vacances`, `stg_calendrier_jours_feries` | Jour de la semaine, week-end, vacances zone A, jour férié (vide hors des années du fichier des jours fériés) | un jour |
 
 ### Gold · marts
 
 | Table | Entrées | Traitement | Grain |
 |---|---|---|---|
-| `fct_feux` | `int_feux_communes`, `int_feux_niveau_danger`, `stg_geo_communes`, `stg_temps_trajet`, `int_communes_distance_point_eau`, `int_calendrier_jours` | Jointures sur `id_feu`, sur la commune actuelle et sur la date d'alerte | un feu |
+| `fct_feux` | `int_feux_communes`, `int_feux_niveau_danger`, `stg_geo_communes`, `stg_temps_trajet`, `int_feux_position`, `int_feux_distance_point_eau`, `int_calendrier_jours`, `int_ifm_cases`, `stg_ifm_copernicus` | Jointures sur `id_feu`, sur la commune actuelle et sur la date d'alerte | un feu |
 | `fct_jours_departement` | `stg_cog_departements`, `int_feux_communes`, `stg_meteo_des_forets`, `int_meteo_departement_jour`, `int_calendrier_jours` | Calendrier complet (départements × jours des années BDIFF) ; agrégation des feux par jour ; 0 si aucun feu | un département × un jour |
 | `fct_vent_stations` | `stg_meteo_quotidienne` | Stations qui mesurent le vent et sa direction | une station × un jour |
 | `fct_controle_sdis_bdiff` | `stg_sdis_interventions`, `int_feux_communes`, `stg_cog_departements` | Feux de végétation SDIS et feux BDIFF par département actuel et par année, années communes aux deux sources | un département × une année |
-| `dim_secours` | `stg_osm_secours` | Ajout de l'indicateur point d'eau de massif | une caserne ou un point d'eau |
+| `dim_secours` | `stg_osm_secours`, `stg_pei_sdis` | Casernes et points d'eau OSM, plus les points d'eau des SDIS ; indicateur point d'eau de massif | une caserne ou un point d'eau |
 
 ### Hors base
 
@@ -125,7 +128,7 @@ flowchart LR
 | `code_region` | COG · v_commune · REG | stg_cog_communes → int_feux_communes | Région de la commune actuelle |
 | `nom_region` | COG · v_region · LIBELLE | stg_cog_regions → int_feux_communes | Aucune |
 | `intercommunalite` | API Découpage administratif · epci.nom | stg_geo_communes | Jointure sur la commune actuelle |
-| `lat`, `lon` | API Découpage administratif · centre.coordinates | stg_geo_communes | Centre de la commune actuelle |
+| `lat`, `lon`, `source_position` | Contours (Sentinel-2, EFFIS) ou API Découpage administratif | stg_contours_feux, stg_geo_communes → int_feux_position | Centre de la surface brûlée si le feu a un contour, sinon centre de la commune actuelle |
 | `surface_parcourue_ha` | BDIFF · Surface parcourue (m2) | stg_bdiff → int_feux_communes | ÷ 10 000 |
 | `depasse_1ha` | BDIFF · Surface parcourue (m2) | calculé dans fct_feux | `surface_parcourue_ha >= 1` |
 | `precision_surfaces` | BDIFF · Précision des surfaces | stg_bdiff → int_feux_communes | Minuscules |
@@ -144,8 +147,9 @@ flowchart LR
 | `couverture_indice` | Calculé | int_feux_niveau_danger | « couvert », « jour sans bulletin (hors saison ou avant juin 2024) » ou « outre-mer : hors indice » |
 | `minutes_trajet` | OSRM · durée | stg_temps_trajet | Secondes → minutes, depuis la caserne la plus proche du centre de la commune |
 | `caserne_la_plus_proche` | OpenStreetMap · name | stg_temps_trajet | Caserne retenue par OSRM |
-| `km_point_eau` | OpenStreetMap · position des points d'eau | stg_osm_secours → int_communes_distance_point_eau | Distance minimale au centre de la commune, tous points d'eau |
-| `km_point_eau_massif` | OpenStreetMap · position des points d'eau | stg_osm_secours → int_communes_distance_point_eau | Idem, hors `fire_hydrant` |
+| `ifm`, `classe_ifm` | Copernicus · fwinx | stg_ifm_copernicus → int_ifm_cases | IFM du jour de l'alerte dans la case la plus proche du feu ; classes de danger d'EFFIS |
+| `km_point_eau` | OpenStreetMap et PEI des SDIS · position des points d'eau | stg_osm_secours, stg_pei_sdis → int_feux_distance_point_eau | Distance minimale depuis la position du feu, tous points d'eau |
+| `km_point_eau_massif` | OpenStreetMap et PEI des SDIS · position des points d'eau | stg_osm_secours, stg_pei_sdis → int_feux_distance_point_eau | Idem, hors `fire_hydrant` |
 
 ### `fct_jours_departement`
 
@@ -189,7 +193,7 @@ flowchart LR
 | Rattachement à la commune actuelle | Le code commune déclaré dans la BDIFF est suivi dans les mouvements du COG postérieurs au feu jusqu'à une commune du millésime 2026. Un rattachement impossible ou ambigu (commune scindée) envoie le feu dans `int_feux_rejets`. |
 | Décalage du niveau de danger | Le bulletin publié le jour J donne le niveau de J+1 : `date_niveau` = date du bulletin + 1 jour. |
 | Calendrier complet | `fct_jours_departement` contient tous les jours de toutes les années BDIFF pour tous les départements, avec 0 départ les jours sans feu. |
-| Position des feux | Centre de la commune actuelle ; le temps de trajet et la distance au point d'eau sont calculés depuis ce point. |
+| Position des feux | Centre de la surface brûlée si le feu a un contour (49 feux), sinon centre de la commune actuelle. La distance au point d'eau part de cette position ; le temps de trajet part du centre de la commune. |
 | Qualité des mesures météo | Seules les mesures de code qualité 0 (protégée) ou 1 (validée) sont conservées. |
 | Département des feux | Département actuel pour les comptages ; département déclaré pour la jointure avec la Météo des forêts. |
 | Calendrier | Vacances de la zone A, renseignées seulement pour la Nouvelle-Aquitaine ; jour férié vide (et non « faux ») hors des années couvertes et en outre-mer. |
@@ -209,7 +213,7 @@ flowchart LR
 ## 6. Contrôles
 
 Tests propres au projet (`tests/`). S'y ajoutent les tests génériques déclarés dans les fichiers `.yml` de `models/`
-(`unique`, `not_null`, `accepted_values`, `relationships`) : 162 tests en tout au dernier `dbt build` (9 décembre 2026), tous réussis.
+(`unique`, `not_null`, `accepted_values`, `relationships`) , un test unitaire du rattachement aux communes et un contrôle des volumes de chaque source (`assert_volumes_sources`) : 183 tests en tout au dernier `dbt build` (10 décembre 2026), tous réussis.
 
 | Couche | Contrôle | Test |
 |---|---|---|

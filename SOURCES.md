@@ -31,6 +31,18 @@ Les sources utilisées par l'app (carte et tableau de bord). Les scripts d'extra
 | Zones exposées au feu de forêt | ARDFCI, sur PIGMA | Contours des zones exposées (Gironde, Dordogne, Landes, Lot-et-Garonne) | WFS PIGMA, couche `ardfci:feu_foret_zones_exposees_s`, sans compte | À vérifier | `extract/extract_zones_exposees.py` | Pas encore dans dbt |
 | IFM journalier (FWI) | Copernicus Emergency Management Service (ECMWF) | Indice forêt météo chaque jour, 2016-2025, grille de ~25 km | EWDS (https://ewds.climate.copernicus.eu), jeu `cems-fire-historical-v1`, compte gratuit | Licence des produits Copernicus : libre, citer la source | `extract/extract_ifm.py` | `fct_feux.ifm`, `fct_jours_departement.ifm` (2016-2019 chargées, le reste en cours) |
 
+## Documents publics utilisés pour chiffrer (pas des données téléchargées)
+
+Ces documents donnent les coûts et les seuils des recommandations. Chaque chiffre et son calcul :
+[docs/kpi/methode_calculs.md](docs/kpi/methode_calculs.md), sections 5, 6 et 9.
+
+| N° | Document | Ce qu'on en tire | Accès |
+|---|---|---|---|
+| C1 | Cour des comptes, chambre régionale Nouvelle-Aquitaine : rapport d'observations définitives sur le SDIS de la Gironde (2023, NAR2024-003) | Coûts directs des feux de 2022 (10,75 M€, p. 40), remboursements des colonnes et groupes de renfort (tableau 9, p. 40), zones d'appui (3 M€, p. 41), guet aérien (p. 29) | https://www.ccomptes.fr/sites/default/files/2024-01/NAR2024-003.pdf |
+| C2 | Sénat, rapport d'information n° 856 (2021-2022) sur les feux de forêt | 20 800 ha brûlés en Gironde en 2022 ; reconstitution de la forêt, 2 000 à 4 000 €/ha (DGPE) | https://www.senat.fr/rap/r21-856/r21-856_mono.html |
+| C3 | Arrêté du 26 septembre 2023, indemnité horaire des sapeurs-pompiers volontaires (NOR IOME2321525A) | 8,61 €/h (sapeur) à 10,43 €/h (sous-officier) ; revalorisé d'environ 1 % depuis | Légifrance, recherche par NOR |
+| C4 | EFFIS (Copernicus), classes de danger de l'IFM | Limites 5,2 / 11,2 / 21,3 / 38 / 50 ; seuil de R1 = 21,3 | https://forest-fire.emergency.copernicus.eu/about-effis/technical-background/fire-danger-forecast |
+
 ## Pistes, pas encore téléchargées
 
 | Source | Producteur | Ce qu'on en tire | Accès | Licence | Script | Pourquoi |
