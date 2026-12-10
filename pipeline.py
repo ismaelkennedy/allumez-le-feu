@@ -25,6 +25,10 @@ EXTRACTION = [
     ["extract/extract_geo_communes.py"],
     ["extract/extract_osm.py"],
     ["extract/extract_pei.py"],
+    ["extract/extract_calendrier.py"],             # vacances scolaires et jours fériés
+    ["extract/extract_sdis_interventions.py"],     # contrôle de volume SDIS / BDIFF
+    ["extract/extract_boisement.py"],              # taux de boisement (massifs, pas encore dans dbt)
+    ["extract/extract_zones_exposees.py"],         # zones exposées ARDFCI (pas encore dans dbt)
     ["extract/calculer_temps_trajet.py"],  # a besoin des communes (geo) et des casernes (OSM)
 ]
 CONSTRUCTION = [

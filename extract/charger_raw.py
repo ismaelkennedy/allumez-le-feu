@@ -56,6 +56,14 @@ TABLES = {
     "pei_sdis": "read_text('data/raw/pei/pei_*.geojson')",
     "geo_communes": "read_json('data/raw/geo/communes.json', maximum_object_size = 100000000)",
     "osrm_temps_trajet": "read_csv('data/raw/osrm/temps_trajet_communes.csv', all_varchar = true)",
+    # Calendrier : un jour par ligne (vacances) ; objet JSON { date : nom } gardé en texte (jours fériés).
+    "calendrier_vacances": "read_csv('data/raw/calendrier/vacances_scolaires_zones.csv', all_varchar = true)",
+    "calendrier_jours_feries": "read_text('data/raw/calendrier/jours_feries_metropole.json')",
+    # Interventions des SDIS : Windows-1252, séparateurs de milliers variables, nettoyés dans le staging.
+    "sdis_interventions": (
+        "read_csv('data/raw/sdis/interventions_*.csv', delim = ';', encoding = 'latin-1', header = true, "
+        "all_varchar = true, union_by_name = true)"
+    ),
     # Une ligne par téléchargement (date, fichier, statut, empreinte) : d'où vient chaque donnée.
     "journal_chargement": "read_csv('data/raw/_journal_chargement.csv', all_varchar = true)",
 }
@@ -67,6 +75,11 @@ CONTOURS = {
 
 def main():
     os.chdir(RACINE)  # chemins relatifs : la colonne filename garde « data/raw/... », quel que soit le poste
+    # IFM Copernicus : téléchargé à part (compte EWDS, extract_ifm.py). Absent, sa table est créée vide.
+    if list((RACINE / "data/raw/copernicus").glob("fwi_*.csv")):
+        TABLES["ifm_copernicus"] = "read_csv('data/raw/copernicus/fwi_*.csv', all_varchar = true)"
+    else:
+        TABLES["ifm_copernicus"] = "(select '' as date, '' as lat, '' as lon, '' as ifm limit 0)"
     for table, chemin in CONTOURS.items():
         existe = (RACINE / chemin).exists()
         TABLES[table] = f"read_text('{chemin}')" if existe else "(select '' as filename, '' as content limit 0)"

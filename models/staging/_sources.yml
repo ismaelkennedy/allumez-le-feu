@@ -97,7 +97,7 @@ sources:
 
   - name: pei
     description: >
-      Points d'eau incendie publiés par les SDIS de Charente, Dordogne et Vienne sur PIGMA (service WFS,
+      Points d'eau incendie publiés par les SDIS de Charente, Dordogne, Pyrénées-Atlantiques et Vienne sur PIGMA (service WFS,
       sans compte ; publiés en accès libre, licence à vérifier). Les autres SDIS de la région ne publient
       pas les leurs. Extraction : extract/extract_pei.py
     schema: raw
@@ -154,3 +154,47 @@ sources:
     tables:
       - name: chargements
         identifier: journal_chargement
+
+  - name: calendrier
+    description: >
+      Vacances scolaires et jours fériés. Extraction : extract/extract_calendrier.py
+    schema: raw
+    config: *fraicheur
+    tables:
+      - name: vacances
+        identifier: calendrier_vacances
+        description: >
+          Jeu « Vacances scolaires par zones » (data.gouv.fr) : un jour par ligne de 1990 à 2028, vacances
+          oui/non pour les zones A, B et C. Choisi parce que le calendrier de l'Éducation nationale ne couvre
+          la métropole qu'à partir de 2017-2018.
+      - name: jours_feries
+        identifier: calendrier_jours_feries
+        description: >
+          API calendrier.api.gouv.fr (Etalab, Licence Ouverte), métropole : un objet JSON
+          { date : nom du jour férié }, de 2006 à 5 ans après l'année en cours. Gardé en texte.
+
+  - name: sdis
+    description: >
+      Interventions réalisées par les services d'incendie et de secours (ministère de l'Intérieur, DGSCGC,
+      data.gouv.fr, Licence Ouverte). Un fichier par année, une ligne par SDIS. Extraction :
+      extract/extract_sdis_interventions.py
+    schema: raw
+    config: *fraicheur
+    tables:
+      - name: interventions
+        identifier: sdis_interventions
+        description: >
+          Encodage Windows-1252, séparateur « ; ». Les nombres ont un séparateur des milliers variable
+          (espace en 2016, « ? » en 2024) : tout est en texte et nettoyé dans stg_sdis_interventions.
+
+  - name: copernicus
+    description: >
+      IFM journalier (Fire Weather Index) du Copernicus Emergency Management Service (ECMWF), jeu
+      cems-fire-historical-v1 (réanalyse ERA5), grille de 0,25° sur la Nouvelle-Aquitaine. Compte EWDS gratuit.
+      Extraction : extract/extract_ifm.py (un fichier par année, converti du NetCDF en CSV).
+    schema: raw
+    config: *fraicheur
+    tables:
+      - name: ifm
+        identifier: ifm_copernicus
+        description: Une ligne par case de la grille et par jour (date, lat, lon, ifm). Vide tant que l'IFM n'est pas téléchargé.
