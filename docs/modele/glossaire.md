@@ -94,3 +94,18 @@ Quand une définition dépend d'un choix du projet, la colonne « Dans le projet
 | **Test dbt** | Requête qui vérifie une règle de qualité ; elle échoue si elle trouve des lignes fautives. | 183 tests (dernier `dbt build`, 10 décembre 2026), dont « aucun feu perdu entre les couches ». |
 | **Rejet** | Feu écarté du pipeline faute de pouvoir le rattacher, gardé avec son motif. | `int_feux_rejets` : vide avec la BDIFF 2016-2025 et le COG 2026. |
 | **Glossaire / catalogue / généalogie** | Le glossaire définit les mots ; le catalogue décrit les sources (origine, licence, contenu) ; la généalogie (*data lineage*) décrit le chemin d'une donnée de la source au résultat. | Les trois fichiers de `docs/modele/`. |
+
+## 7. Après le feu (ouverture)
+
+Détail et chiffres : `docs/kpi/ouverture_apres_feu.md`.
+
+| Terme | Définition | Dans le projet |
+|---|---|---|
+| **Bois sur pied** | Arbre vendu debout : l'acheteur paie la coupe et le transport. Son prix est donné en € par m³. | Pin maritime : 53 €/m³ en 2025 (France Bois Forêt). |
+| **Décote du bois brûlé** | Baisse du prix d'un bois brûlé par rapport à un bois sain. Elle augmente avec le temps (insectes, bleuissement). | 15 à 40 % selon la presse ; c'est le KPI A2 (délai de récolte) qui la fait varier. |
+| **Reconstitution** | Replantation d'une forêt détruite (feu, tempête, maladie). Obligatoire pour une forêt gérée durablement. | 2 000 à 4 000 €/ha (Sénat). |
+| **Label bas-carbone** | Label de l'État : une entreprise finance un projet (ici une replantation) et reçoit des certificats pour le CO₂ stocké. | Environ 159 t de CO₂ certifiées par ha replanté, à 35 € la tonne (I4CE 2025). |
+| **Rabais** (Label bas-carbone) | Part des tonnes de CO₂ qu'on ne certifie pas, par prudence (risque de feu, de tempête...). | 22 % en moyenne. |
+| **ASA de DFCI** | Association syndicale autorisée de défense des forêts contre l'incendie : les propriétaires du massif landais, regroupés depuis le feu de 1949, entretiennent pistes et points d'eau. | Acteur de la piste O3. |
+| **Sinistre de grande ampleur** | Arrêté qui permet aux propriétaires d'abattre les arbres brûlés sans autorisation préalable. | Pris en 2022 et en 2026 en Gironde. |
+| **NBR** (*Normalized Burn Ratio*) | Indice calculé sur une image satellite, qui baisse quand la végétation brûle et remonte quand elle repousse. | Déjà utilisé pour les contours ; servirait au KPI A6 (repousse). |

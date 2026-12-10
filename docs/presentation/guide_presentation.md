@@ -7,7 +7,8 @@ Pour chaque slide, il donne :
 - d'où vient chaque chiffre ;
 - les questions qu'on risque de nous poser, avec la réponse.
 
-**Durée visée** : 8 minutes pour 10 slides, soit environ 45 secondes par slide. On garde 1 minute pour la synthèse.
+**Durée visée** : 8 à 9 minutes pour 11 slides, soit environ 45 secondes par slide. On garde 1 minute pour la
+synthèse et 45 secondes pour l'ouverture (slide 11). Si le temps manque, la slide 11 se dit en une phrase.
 
 **Pour aller plus loin** :
 - chaque calcul pas à pas : [docs/kpi/methode_calculs.md](../kpi/methode_calculs.md) ;
@@ -43,6 +44,10 @@ Pour chaque slide, il donne :
 | C2 | Sénat, rapport n° 856 (2022) : https://www.senat.fr/rap/r21-856/r21-856_mono.html | Surface de 2022, coût de reconstitution |
 | C3 | Arrêté du 26 septembre 2023 (NOR IOME2321525A) | Coût d'une heure de pompier volontaire |
 | C4 | Classes de danger EFFIS : https://forest-fire.emergency.copernicus.eu/about-effis/technical-background/fire-danger-forecast | Seuil d'IFM de 21,3 |
+| C6 | I4CE, Label bas-carbone, bilan (juin 2025) : https://www.i4ce.org/wp-content/uploads/2025/06/Le-Label-bas-carbone-quel-bilan-apres-6-ans-dexistence_V1.pdf | Carbone par ha replanté, surfaces replantées après 2022 |
+| C7 | France Bois Forêt, prix des bois sur pied 2026 : https://franceboisforet.fr/wp-content/uploads/2026/05/FBF_PRIX_PIED_2026_11_web.pdf | Prix du pin maritime |
+| C8 | Ministère de l'Agriculture, 6 août 2026 : https://agriculture.gouv.fr/incendies-en-gironde-et-dans-les-landes-reconnaissance-dun-sinistre-de-grande-ampleur-pour-les | Feu de Saumos 2026 |
+| P1 | Presse, 2022 (source faible) | Décote du bois brûlé |
 
 ---
 
@@ -196,3 +201,33 @@ Pour chaque slide, il donne :
   - 45 ha = 211 k€ ÷ 4 661 €/ha ; 118 ha = 313 k€ ÷ 2 661 €/ha.
 - **Question possible** : *Pourquoi ne pas additionner les gains ?* R1 et R3 visent en partie les mêmes jours
   d'été. Les additionner compterait deux fois les mêmes feux évités.
+
+## Slide 11 · Ouverture : après le feu
+
+- **Message** : un hectare brûlé garde de la valeur, à condition d'agir vite. La Gironde a les atouts pour la
+  récupérer : une filière bois sur place, des propriétaires organisés en ASA de DFCI, un label carbone qui a déjà
+  servi après 2022.
+- **À l'oral** : « Une partie des feux échappera toujours. Que faire des hectares brûlés ? D'abord récolter le bois
+  vite : un hectare brûlé contient jusqu'à 5 100 euros de pin, et en 2022, entre 16 et 42 millions d'euros ont été
+  perdus selon la vitesse de récolte. Ensuite, financer la replantation par le carbone : un hectare replanté
+  rapporte environ 5 600 euros de certificats, plus que les 2 000 à 4 000 euros qu'il coûte. Après 2022, seulement
+  13 % des surfaces en ont profité. Enfin, replanter plus résistant, en plaçant pistes et coupures là où nos KPI
+  montrent des secours lointains. C'est urgent : le feu de Saumos a brûlé près de 40 000 hectares en juillet
+  2026. »
+- **D'où viennent les chiffres** (calculs détaillés : `docs/kpi/methode_calculs.md`, section 10) :
+  - 96 m³ par ha = 2 millions de m³ brûlés en 2022 ÷ 20 800 ha (C2) ;
+  - 5 100 € = 96 m³ × 53 €/m³ (C7) ; c'est un plafond, car ce prix vient de ventes de gros bois ;
+  - 16 à 42 M€ = 106 M€ de bois × une décote de 15 à 40 % (P1, presse) ;
+  - 5 600 € = 1,02 Mt de CO₂ ÷ 5 000 ha × (1 − 22 % de rabais) × 35 €/t (C6) ;
+  - 13 % = 3 800 ha replantés avec le Label ÷ 30 000 ha touchés (C6) ;
+  - 86 % = part du pin maritime dans les replantations du Label (C6) ;
+  - 39 800 ha = feu de Saumos (C8) ; 200 M€ = 39 800 ha × 96 m³ × 53 €, en supposant la même densité qu'en 2022.
+- **Questions possibles** :
+  - *Ce feu de 2026 est-il dans vos données ?* Non. La BDIFF s'arrête en 2025, donc il n'entre dans aucun KPI. On
+    l'utilise seulement pour donner l'ordre de grandeur de l'enjeu.
+  - *Le carbone paie-t-il vraiment la replantation ?* Les 35 € sont payés par l'entreprise. Une partie va aux
+    intermédiaires, et les certificats portent sur 30 ans : il faut donc un préfinancement. L'ordre de grandeur
+    reste favorable.
+  - *Pourquoi replanter du pin maritime, s'il brûle ?* Sur les sables des Landes, c'est l'essence la plus adaptée.
+    La résistance vient surtout du mélange avec des feuillus en lisière et des coupures, comme le demande le Sénat
+    (recommandation n° 67).

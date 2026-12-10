@@ -240,6 +240,25 @@ fiable » ; E : calculable avec nos sources ; R : même sens sur 2016-2020 et 20
 | T | ✔ | ✔ | ⚠ | ✔ | ⚠ | OSM incomplet | Conclure sur la donnée disponible |
 | S | ✔ | ⚠ | ⚠ | ⚠ | ⚠ | Coûts et efficacité supposés | Trois scénarios |
 
+## 7 bis. Ouverture : après le feu
+
+Les KPI ci-dessus portent sur **avant et pendant** le feu. Ce qui a brûlé garde une valeur. Les pistes de l'après-feu
+sont dans [ouverture_apres_feu.md](ouverture_apres_feu.md) :
+
+| Piste | Chiffre clé | Source |
+|---|---|---|
+| O1 · Récolter le bois brûlé dans l'année | ~5 100 € de bois par ha au maximum ; 16 à 42 M€ perdus en 2022 selon la décote | Sénat, France Bois Forêt, presse |
+| O2 · Financer la replantation par le Label bas-carbone | ~5 600 € de certificats par ha, pour 2 000 à 4 000 € de replantation ; 13 % des surfaces de 2022 | I4CE 2025 |
+| O3 · Replanter plus résistant, avec pistes et coupures placées grâce à P2 | 86 % de pin maritime replanté après 2022 | I4CE 2025, Sénat |
+| O4 · Suivre la repousse par satellite | Coût nul (Sentinel-2, déjà dans le projet) | — |
+
+KPI proposés (à construire) : A1 valeur de bois sauvée, A2 délai de récolte, A3 taux de replantation à 3 ans
+(28 à 41 % après 2022), A4 part financée par le carbone (13 %), A5 diversité replantée (86 % de pin maritime),
+A6 repousse mesurée par satellite.
+
+Contexte : le feu de Saumos (juillet 2026, ~39 800 ha) est postérieur à nos données. Il rend ces pistes urgentes :
+jusqu'à 200 M€ de bois à sauver et 80 à 160 M€ de replantation.
+
 ## 8. Ce qu'il reste à faire
 
 | Besoin | Débloque | État |

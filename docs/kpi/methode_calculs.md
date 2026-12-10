@@ -3,7 +3,7 @@
 Ce document explique, pas à pas et avec les vrais nombres, chaque KPI et chaque recommandation de
 [kpi.md](kpi.md). Tout se recalcule dans [notebooks/analyse_kpi.ipynb](../../notebooks/analyse_kpi.ipynb).
 Les chiffres portent sur la **Gironde** (`code_departement = '33'`).
-Les références complètes ([C1] à [C4] pour les coûts, [D1] à [D6] pour les données) sont en [section 9](#9-références--doù-vient-chaque-chiffre).
+Les références complètes ([C1] à [C8] et [P1] pour les documents, [D1] à [D6] pour les données) sont en [section 9](#9-références--doù-vient-chaque-chiffre).
 
 **Légende** : **mesuré** = compté dans les données ; **source** = repris d'un document public ;
 **hypothèse** = choisi par nous, et dit comme tel.
@@ -263,7 +263,12 @@ recommandation seule, et l'ensemble par son coût et son seuil de rentabilité, 
 | [C1] | Cour des comptes, chambre régionale Nouvelle-Aquitaine : rapport d'observations définitives sur le SDIS de la Gironde (2023, publié en 2024, NAR2024-003) | p. 29 : guet aérien, 3,58 M€ sur 2017-2022 ; p. 40 : 10,75 M€ de coûts directs des feux de 2022, et tableau 9 (remboursements des colonnes et groupes de renfort) ; p. 41 : 3 M€ de zones d'appui pour la Gironde | https://www.ccomptes.fr/sites/default/files/2024-01/NAR2024-003.pdf |
 | [C2] | Sénat, rapport d'information n° 856 (2021-2022) sur les feux de forêt | 20 800 ha brûlés en Gironde en 2022 ; coût de reconstitution de la forêt, 2 000 à 4 000 €/ha (chiffre du ministère de l'Agriculture, DGPE, partie H.1) | https://www.senat.fr/rap/r21-856/r21-856_mono.html |
 | [C3] | Arrêté du 26 septembre 2023 fixant le montant de l'indemnité horaire de base des sapeurs-pompiers volontaires (NOR IOME2321525A, JO du 30 septembre 2023) | 8,61 €/h pour un sapeur, 10,43 €/h pour un sous-officier | Légifrance, recherche par NOR ; montants repris par https://blog.landot-avocats.net/2023/10/01/majoration-de-lindemnite-horaire-de-base-des-sapeurs-pompiers-volontaires/ |
-| [C4] | EFFIS (Copernicus) : classes de danger de l'IFM | Limites 5,2 ; 11,2 ; 21,3 ; 38 ; 50. Le seuil de 21,3 est le début de la classe « élevé » | https://forest-fire.emergency.copernicus.eu/about-effis/technical-background/fire-danger-forecast ; mêmes classes chez l'Agence européenne pour l'environnement : https://climate-adapt.eea.europa.eu/en/metadata/indicators/fire-weather-index-days-with-high-fire-danger-2011-2099 |
+| [C4] | EFFIS (Copernicus) : classes de danger de l'IFM | Limites 5,2 ; 11,2 ; 21,3 ; 38 ; 50. Le seuil de 21,3 est le début de la classe « élevé » | https://forest-fire.emergency.copernicus.eu/about-effis/technical-background/fire-danger-forecast ; mêmes classes chez l'Agence européenne pour l'environnement [C5] |
+| [C5] | Agence européenne pour l'environnement, Climate-ADAPT : mêmes classes d'IFM que [C4] | Confirmation des limites des classes | https://climate-adapt.eea.europa.eu/en/metadata/indicators/fire-weather-index-days-with-high-fire-danger-2011-2099 |
+| [C6] | I4CE, *Le Label bas-carbone : quel bilan après 6 ans d'existence ?* (juin 2025) | p. 7 : 5 000 ha replantés après incendie pour 1,02 MtCO₂, 2,5 essences par projet ; p. 8 : prix moyen 35 €/tCO₂, 22 % de rabais ; p. 22 : 3 800 ha replantés avec le Label et ~8 500 ha avec les aides publiques sur 30 000 ha touchés en Gironde ; p. 30 : 86 % de pin maritime | https://www.i4ce.org/wp-content/uploads/2025/06/Le-Label-bas-carbone-quel-bilan-apres-6-ans-dexistence_V1.pdf |
+| [C7] | France Bois Forêt, *Prix de vente des bois sur pied en forêt privée*, indicateur 2026 | p. 28-29 : pin maritime à 53 €/m³ sur pied en 2025 (ventes groupées, surtout dans le nord-ouest) | https://franceboisforet.fr/wp-content/uploads/2026/05/FBF_PRIX_PIED_2026_11_web.pdf |
+| [C8] | Ministère de l'Agriculture, communiqué du 6 août 2026 : sinistre de grande ampleur en Gironde et dans les Landes | Feu de Saumos (22 juillet 2026) : ~39 800 ha ; Biscarrosse : ~3 600 ha ; abattage des arbres brûlés sans autorisation préalable | https://agriculture.gouv.fr/incendies-en-gironde-et-dans-les-landes-reconnaissance-dun-sinistre-de-grande-ampleur-pour-les |
+| [P1] | Presse, septembre 2022 (reprise d'une dépêche) | Décote du bois brûlé : 15-20 % (un exploitant) à 30-40 % (prix) ; **source la plus faible du projet** | https://lecourrier.vn/apres-les-incendies-le-devenir-incertain-du-bois-brule/1074964.html |
 
 **À savoir sur [C3]** : l'indemnité a été revalorisée depuis (arrêté du 17 novembre 2025, puis arrêté du
 29 septembre 2026), d'environ 1 %. Le coût de R3 est donc un peu sous-estimé, de moins de 1 k€ par an :
@@ -298,3 +303,29 @@ utilisées ici sont celles publiées par EFFIS et reprises par l'Agence europée
 | Colonne 4 529 à 6 964 €/jour, groupe 1 697 à 2 911 €/jour | [C1] p. 40, tableau 9 |
 | 8,61 à 10,43 €/h | [C3] |
 | Efficacité des mesures (scénarios) | Aucune : **hypothèse**, dite comme telle |
+| 96 m³ de bois par ha brûlé (après-feu) | 2 millions de m³ [C2] ÷ 20 800 ha [C2] |
+| 5 100 €/ha de bois, 53 €/m³ | 96 × 53 ; prix [C7] |
+| Décote du bois brûlé 15 à 40 % | [P1] (presse) |
+| 5 600 €/ha de certificats carbone | 1,02 MtCO₂ ÷ 5 000 ha × (1 − 22 %) × 35 € [C6] |
+| 13 %, 28 à 41 %, 86 % (après 2022) | [C6] |
+| 39 800 ha (Saumos, 2026) | [C8] |
+
+## 10. Ouverture : après le feu (calculs)
+
+Le détail et les pistes sont dans [ouverture_apres_feu.md](ouverture_apres_feu.md). Ici, seulement les calculs.
+
+| Chiffre | Calcul | Statut |
+|---|---|---|
+| Bois par hectare brûlé | 2 000 000 m³ ÷ 20 800 ha = **96 m³/ha** | Calcul sur [C2] |
+| Valeur du bois d'un hectare | 96 m³ × 53 €/m³ = **5 100 €/ha** (plafond : prix de gros bois) | Calcul sur [C2] et [C7] |
+| Valeur du bois brûlé en 2022 | 2 000 000 m³ × 53 € = **106 M€** | Calcul |
+| Perte par décote | 106 M€ × 15 % = 16 M€ à 106 M€ × 40 % = **42 M€** | Hypothèse fondée sur [P1] |
+| CO₂ par hectare replanté | 1 020 000 t ÷ 5 000 ha = 204 t, puis × (1 − 0,22) = **159 t/ha** | Calcul sur [C6] |
+| Certificats par hectare | 159 t × 35 € = **5 600 €/ha** (4 900 € au prix réglementaire de 30,7 €) | Calcul sur [C6] |
+| Couverture du coût de replantation | 5 600 ÷ 4 000 = 1,4 à 5 600 ÷ 2 000 = **2,8** | Calcul sur [C2] et [C6] |
+| Taux de replantation 2022 à 3 ans | 8 500 ÷ 30 000 = **28 %** à (8 500 + 3 800) ÷ 30 000 = **41 %** | Calcul sur [C6] ; recouvrement inconnu |
+| Part financée par le carbone | 3 800 ÷ 30 000 = **13 %** | Calcul sur [C6] |
+| Bois brûlé en 2026 | 39 800 ha × 96 m³ = **3,8 M m³**, × 53 € = **200 M€** au plus | Hypothèse : même densité qu'en 2022 |
+| Perte possible en 2026 | 200 M€ × 15 à 40 % = **30 à 80 M€** | Hypothèse |
+| Replantation 2026 | 39 800 ha × 2 000 à 4 000 € = **80 à 160 M€** | Calcul sur [C2] et [C8] |
+| Carbone 2026, si 13 % comme en 2022 | 5 200 ha × 5 600 € = **29 M€** | Hypothèse |

@@ -39,15 +39,23 @@ Ces documents donnent les coûts et les seuils des recommandations. Chaque chiff
 | N° | Document | Ce qu'on en tire | Accès |
 |---|---|---|---|
 | C1 | Cour des comptes, chambre régionale Nouvelle-Aquitaine : rapport d'observations définitives sur le SDIS de la Gironde (2023, NAR2024-003) | Coûts directs des feux de 2022 (10,75 M€, p. 40), remboursements des colonnes et groupes de renfort (tableau 9, p. 40), zones d'appui (3 M€, p. 41), guet aérien (p. 29) | https://www.ccomptes.fr/sites/default/files/2024-01/NAR2024-003.pdf |
-| C2 | Sénat, rapport d'information n° 856 (2021-2022) sur les feux de forêt | 20 800 ha brûlés en Gironde en 2022 ; reconstitution de la forêt, 2 000 à 4 000 €/ha (DGPE) | https://www.senat.fr/rap/r21-856/r21-856_mono.html |
+| C2 | Sénat, rapport d'information n° 856 (2021-2022) sur les feux de forêt | 20 800 ha brûlés en Gironde en 2022 ; reconstitution de la forêt, 2 000 à 4 000 €/ha (DGPE) ; 2 millions de m³ de bois brûlé (après-feu) | https://www.senat.fr/rap/r21-856/r21-856_mono.html |
 | C3 | Arrêté du 26 septembre 2023, indemnité horaire des sapeurs-pompiers volontaires (NOR IOME2321525A) | 8,61 €/h (sapeur) à 10,43 €/h (sous-officier) ; revalorisé d'environ 1 % depuis | Légifrance, recherche par NOR |
 | C4 | EFFIS (Copernicus), classes de danger de l'IFM | Limites 5,2 / 11,2 / 21,3 / 38 / 50 ; seuil de R1 = 21,3 | https://forest-fire.emergency.copernicus.eu/about-effis/technical-background/fire-danger-forecast |
+| C5 | Agence européenne pour l'environnement (Climate-ADAPT) | Confirme les classes d'IFM de C4 | https://climate-adapt.eea.europa.eu/en/metadata/indicators/fire-weather-index-days-with-high-fire-danger-2011-2099 |
+| C6 | I4CE, *Le Label bas-carbone : quel bilan après 6 ans d'existence ?* (juin 2025) | Après-feu : CO₂ par ha replanté, prix des certificats (35 €/t), surfaces replantées en Gironde après 2022 | https://www.i4ce.org/wp-content/uploads/2025/06/Le-Label-bas-carbone-quel-bilan-apres-6-ans-dexistence_V1.pdf |
+| C7 | France Bois Forêt, prix des bois sur pied en forêt privée, indicateur 2026 | Après-feu : pin maritime à 53 €/m³ en 2025 | https://franceboisforet.fr/wp-content/uploads/2026/05/FBF_PRIX_PIED_2026_11_web.pdf |
+| C8 | Ministère de l'Agriculture, communiqué du 6 août 2026 | Après-feu : feu de Saumos (~39 800 ha), arrêté de sinistre de grande ampleur | https://agriculture.gouv.fr/incendies-en-gironde-et-dans-les-landes-reconnaissance-dun-sinistre-de-grande-ampleur-pour-les |
+| P1 | Presse, septembre 2022 | Après-feu : décote du bois brûlé (15 à 40 %). Source faible, à remplacer | https://lecourrier.vn/apres-les-incendies-le-devenir-incertain-du-bois-brule/1074964.html |
 
 ## Pistes, pas encore téléchargées
 
 | Source | Producteur | Ce qu'on en tire | Accès | Licence | Script | Pourquoi |
 |---|---|---|---|---|---|---|
 | FIRMS (satellite VIIRS S-NPP) | NASA | Points chauds détectés par satellite, avec date et heure | https://firms.modaps.eosdis.nasa.gov/ | Données NASA, libres d'utilisation, citation demandée | Aucun | Pour suivre l'avancée des grands feux, une prochaine étape |
+| Registre du Label bas-carbone | Ministère de la Transition écologique | Projets de replantation après incendie : commune, surface, tonnes de CO₂ (KPI A3, A4, A5 de l'après-feu) | https://label-bas-carbone.ecologie.gouv.fr/projets | À vérifier | Aucun | Ouverture « après le feu » |
+| Récolte de bois par département | Agreste (ministère de l'Agriculture), enquête annuelle de branche | Volume de bois récolté en Gironde, pour mesurer le bois brûlé sauvé (KPI A1) | https://agreste.agriculture.gouv.fr | Licence Ouverte, à vérifier | Aucun | Ouverture « après le feu » |
+| Sentinel-2, suivi annuel | Copernicus | Repousse de la végétation sur les contours déjà calculés (KPI A6) | Comme Sentinel-2 ci-dessus | Libre, citer Copernicus | `extract/calculer_contours_feux.py`, à adapter | Ouverture « après le feu » |
 
 ## Pas en open data, à demander
 
@@ -56,3 +64,4 @@ Ces documents donnent les coûts et les seuils des recommandations. Chaque chiff
 | Heures d'alerte, de départ et d'arrivée des pompiers | SDIS | Délai d'intervention réel (Q1) |
 | Points d'eau DFCI, avec leur état | GIP ATGeRi (plateforme PIGMA), DFCI | Couverture en eau des massifs (`KPI.pdf`, fiche 3 ; remplacée par le test de l'eau dans `docs/kpi/kpi.md`) |
 | Contours des feux | SDIS, DFCI. EFFIS n'en donne que 38 sur 356 feux de 1 ha ou plus (2022 et 2025), et nos contours Sentinel-2 ne sont fiables que pour 19 sur 338 | Feux passés à moins de 200 m d'une maison |
+| Coût d'un km de piste DFCI ou d'une coupure, récolte des bois brûlés par parcelle | ASA de DFCI, CNPF Nouvelle-Aquitaine, ONF | Chiffrer la piste O3 et le KPI A2 (délai de récolte) de l'après-feu (`docs/kpi/ouverture_apres_feu.md`) |
