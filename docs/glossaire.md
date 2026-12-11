@@ -48,7 +48,8 @@ Quand une définition dépend d'un choix du projet, la colonne « Dans le projet
 | Terme | Définition | Dans le projet |
 |---|---|---|
 | **Météo des forêts** | Bulletin de Météo-France qui donne, par département, le niveau de danger de feu de forêt. | Disponible du 04/06/2024 au 06/10/2026 dans nos fichiers, en saison seulement (juin à septembre environ), en métropole. |
-| **IFM (indice forêt météo)** | Indice calculé par Météo-France à partir de la température, de l'humidité, du vent et des pluies. Il mesure un danger météorologique, **pas une probabilité de feu**. | Notre jeu ne contient que les **niveaux** du bulletin (1 à 4), pas la valeur numérique de l'IFM. À préciser dans chaque fiche KPI. |
+| **IFM (indice forêt météo)** | Version française du FWI canadien (*Fire Weather Index*). Indice calculé chaque jour à partir de la température, de l'humidité, du vent et des pluies des jours précédents : plus il est haut, plus un feu part et se propage facilement. Il mesure un danger météorologique, **pas une probabilité de feu**. | Valeur numérique de Copernicus (jeu `cems-fire-historical-v1`, variable `fwinx`, maille de ~25 km), téléchargée par `extract/extract_ifm.py` : `fct_feux.ifm` (IFM à l'endroit du feu) et `fct_jours_departement.ifm` (moyenne du département). Sert aux KPI D et P1. Ne pas confondre avec les **niveaux** 1 à 4 de la Météo des forêts. |
+| **Classe d'IFM** | Tranche de danger d'EFFIS selon la valeur de l'IFM : très faible (< 5,2), faible, modéré, élevé (≥ 21,3), très élevé (≥ 38), extrême (≥ 50). | `classe_ifm` dans `fct_feux` et `fct_jours_departement`. |
 | **Niveau de danger** | Niveau de la Météo des forêts : 1 faible, 2 modéré, 3 élevé, 4 très élevé. | `niveau_danger`. Le niveau du jour J est celui annoncé par le bulletin publié la veille (`niveau_j1`). |
 | **Jour de danger élevé** | Jour où le niveau de danger du département atteint le seuil retenu. | Proposition : niveau 3 ou plus. Dénominateur du KPI de décision. Choix du projet, à justifier. |
 | **Seuil de danger** | Niveau à partir duquel un jour est compté « à risque ». | À ne pas confondre avec le **seuil d'action**. Le test de sensibilité le fait varier (niveau 3 ou plus contre niveau 4). |
@@ -134,7 +135,7 @@ Quand une définition dépend d'un choix du projet, la colonne « Dans le projet
 
 ## Points de vigilance à garder en tête
 
-1. **Historique du danger court.** La Météo des forêts ne couvre que 2024-2026, alors que la BDIFF couvre 2016-2025. Un KPI « par jour de danger élevé » ne se calcule donc que sur environ deux saisons complètes (2024 et 2025). À déclarer comme limite, avec une base de repli pour le test de sensibilité (surface forestière, par exemple).
-2. **Seuil de danger.** Avec des niveaux 1 à 4 et non l'IFM numérique, le test de sensibilité se limite à « niveau 3 ou plus » contre « niveau 4 ».
+1. **Historique du danger court.** La Météo des forêts ne couvre que 2024-2026, alors que la BDIFF couvre 2016-2025. Un KPI « par jour de danger élevé » ne se calcule donc que sur environ deux saisons complètes (2024 et 2025). À déclarer comme limite, avec une base de repli pour le test de sensibilité (surface forestière, par exemple). L'IFM de Copernicus, disponible dès 2016, sert de repli pour comparer les feux « à météo égale ».
+2. **Seuil de danger.** Avec les niveaux 1 à 4 de la Météo des forêts, le test de sensibilité se limite à « niveau 3 ou plus » contre « niveau 4 ». L'IFM numérique de Copernicus permet un seuil plus fin (KPI P1) et couvre toutes les années de la BDIFF ; les premiers résultats ne portent que sur 2016-2019 (voir [kpi.md](kpi/kpi.md)).
 3. **Points d'eau.** Ils viennent d'OpenStreetMap et non de la liste DFCI officielle : proxy à déclarer, avec le biais de complétude.
 4. **Définitions opérationnelles** (feu fixé, circonscrit, maîtrisé) et informations internes au SDIS 33 (seuil actuel, dispositif renforcé) : à sourcer ou à déclarer comme hypothèses.

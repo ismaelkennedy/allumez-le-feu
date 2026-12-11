@@ -209,6 +209,6 @@ voir [SOURCES.md](SOURCES.md).
 ## Diagramme d'architecture
 
 
-[![Architecture diagram of ismaelkennedy/allumez-le-feu](https://gitdiagram.com/ismaelkennedy/allumez-le-feu/diagram.png)](https://gitdiagram.com/ismaelkennedy/allumez-le-feu?utm_source=readme&utm_medium=picture)
+[![Diagramme d'architecture de allumez-le-feu](docs/viz/ismaelkennedy-allumez-le-feu-diagram.png)](https://gitdiagram.com/ismaelkennedy/allumez-le-feu?utm_source=readme&utm_medium=picture)
 
 
